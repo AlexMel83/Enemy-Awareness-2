@@ -1,0 +1,2530 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>тест-обізнаність 16.26 01.01.26</name>
+    <description>Тестові дані – вигадані обʼєкти на круглих координатах.</description>
+    <Folder>
+      <name>Умовний район</name>
+      <Placemark id="AW-1001">
+        <name>2С3 «Акація» (розрахунок)</name>
+        <description><![CDATA[Тип: САУ<br>Кількість: 2]]></description>
+        <ExtendedData>
+          <Data name="Тип"><value>САУ</value></Data>
+          <Data name="Кількість"><value>2</value></Data>
+        </ExtendedData>
+        <TimeStamp><when>2026-01-01T16:10:00Z</when></TimeStamp>
+        <Point><coordinates>36.600683,49.300445,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-1002">
+        <name>Спостережний пункт</name>
+        <description><![CDATA[Тип: СП<br>Кількість: 1]]></description>
+        <ExtendedData>
+          <Data name="Тип"><value>СП</value></Data>
+          <Data name="Кількість"><value>1</value></Data>
+        </ExtendedData>
+        <TimeStamp><when>2026-01-01T15:52:00Z</when></TimeStamp>
+        <Point><coordinates>36.398861,49.500427,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-1003">
+        <name>Мінометний розрахунок 82мм</name>
+        <description><![CDATA[Тип: Міномет<br>Кількість: 1]]></description>
+        <ExtendedData>
+          <Data name="Тип"><value>Міномет</value></Data>
+          <Data name="Кількість"><value>1</value></Data>
+        </ExtendedData>
+        <TimeStamp><when>2026-01-01T16:04:00Z</when></TimeStamp>
+        <Point><coordinates>37.800824,47.999538,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-1004">
+        <name>Пункт запуску Mavic</name>
+        <description><![CDATA[Тип: БпЛА<br>Кількість: 1]]></description>
+        <ExtendedData>
+          <Data name="Тип"><value>БпЛА</value></Data>
+          <Data name="Кількість"><value>1</value></Data>
+        </ExtendedData>
+        <TimeStamp><when>2026-01-01T16:18:00Z</when></TimeStamp>
+        <Point><coordinates>38.199596,48.099533,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-001">
+        <name>AW-BG фон 1</name>
+        
+        <Point><coordinates>36.670833,49.333316,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-002">
+        <name>AW-BG фон 2</name>
+        
+        <Point><coordinates>38.355827,48.366387,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-003">
+        <name>AW-BG фон 3</name>
+        
+        <Point><coordinates>36.047974,49.485244,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-004">
+        <name>AW-BG фон 4</name>
+        
+        <Point><coordinates>38.336056,48.016147,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-005">
+        <name>AW-BG фон 5</name>
+        
+        <Point><coordinates>36.701653,49.280506,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-006">
+        <name>AW-BG фон 6</name>
+        
+        <Point><coordinates>38.269598,48.170288,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-007">
+        <name>AW-BG фон 7</name>
+        
+        <Point><coordinates>36.748694,49.478261,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-008">
+        <name>AW-BG фон 8</name>
+        
+        <Point><coordinates>37.345632,48.383866,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-009">
+        <name>AW-BG фон 9</name>
+        
+        <Point><coordinates>37.023294,49.598314,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-010">
+        <name>AW-BG фон 10</name>
+        
+        <Point><coordinates>38.216864,48.454123,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-011">
+        <name>AW-BG фон 11</name>
+        
+        <Point><coordinates>36.086128,49.516717,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-012">
+        <name>AW-BG фон 12</name>
+        
+        <Point><coordinates>37.210848,48.274712,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-013">
+        <name>AW-BG фон 13</name>
+        
+        <Point><coordinates>36.657326,49.350118,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-014">
+        <name>AW-BG фон 14</name>
+        
+        <Point><coordinates>37.271006,48.337812,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-015">
+        <name>AW-BG фон 15</name>
+        
+        <Point><coordinates>36.29809,49.764793,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-016">
+        <name>AW-BG фон 16</name>
+        
+        <Point><coordinates>38.062671,48.395938,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-017">
+        <name>AW-BG фон 17</name>
+        
+        <Point><coordinates>36.652706,49.183155,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-018">
+        <name>AW-BG фон 18</name>
+        
+        <Point><coordinates>38.335171,48.012816,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-019">
+        <name>AW-BG фон 19</name>
+        
+        <Point><coordinates>37.112229,49.403546,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-020">
+        <name>AW-BG фон 20</name>
+        
+        <Point><coordinates>38.265394,48.175982,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-021">
+        <name>AW-BG фон 21</name>
+        
+        <Point><coordinates>36.264287,49.35519,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-022">
+        <name>AW-BG фон 22</name>
+        
+        <Point><coordinates>37.939408,48.243007,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-023">
+        <name>AW-BG фон 23</name>
+        
+        <Point><coordinates>36.325743,49.307577,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-024">
+        <name>AW-BG фон 24</name>
+        
+        <Point><coordinates>37.236104,47.962829,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-025">
+        <name>AW-BG фон 25</name>
+        
+        <Point><coordinates>36.761355,49.661157,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-026">
+        <name>AW-BG фон 26</name>
+        
+        <Point><coordinates>38.256935,48.116215,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-027">
+        <name>AW-BG фон 27</name>
+        
+        <Point><coordinates>36.205209,49.430594,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-028">
+        <name>AW-BG фон 28</name>
+        
+        <Point><coordinates>37.534383,48.024729,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-029">
+        <name>AW-BG фон 29</name>
+        
+        <Point><coordinates>36.987594,49.499365,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-030">
+        <name>AW-BG фон 30</name>
+        
+        <Point><coordinates>37.268272,48.391135,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-031">
+        <name>AW-BG фон 31</name>
+        
+        <Point><coordinates>36.438263,49.305011,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-032">
+        <name>AW-BG фон 32</name>
+        
+        <Point><coordinates>38.016656,48.229975,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-033">
+        <name>AW-BG фон 33</name>
+        
+        <Point><coordinates>36.312374,49.343596,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-034">
+        <name>AW-BG фон 34</name>
+        
+        <Point><coordinates>37.673256,48.269283,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-035">
+        <name>AW-BG фон 35</name>
+        
+        <Point><coordinates>36.94919,49.64082,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-036">
+        <name>AW-BG фон 36</name>
+        
+        <Point><coordinates>37.750884,48.441566,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-037">
+        <name>AW-BG фон 37</name>
+        
+        <Point><coordinates>37.115179,49.244255,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-038">
+        <name>AW-BG фон 38</name>
+        
+        <Point><coordinates>38.176391,48.39388,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-039">
+        <name>AW-BG фон 39</name>
+        
+        <Point><coordinates>36.680186,49.497193,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-040">
+        <name>AW-BG фон 40</name>
+        
+        <Point><coordinates>37.408669,48.500434,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-041">
+        <name>AW-BG фон 41</name>
+        
+        <Point><coordinates>36.065802,49.788484,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-042">
+        <name>AW-BG фон 42</name>
+        
+        <Point><coordinates>37.222846,48.46941,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-043">
+        <name>AW-BG фон 43</name>
+        
+        <Point><coordinates>37.031853,49.296426,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-044">
+        <name>AW-BG фон 44</name>
+        
+        <Point><coordinates>37.455261,48.078419,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-045">
+        <name>AW-BG фон 45</name>
+        
+        <Point><coordinates>36.093913,49.685668,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-046">
+        <name>AW-BG фон 46</name>
+        
+        <Point><coordinates>37.494255,48.288385,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-047">
+        <name>AW-BG фон 47</name>
+        
+        <Point><coordinates>36.551477,49.366934,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-048">
+        <name>AW-BG фон 48</name>
+        
+        <Point><coordinates>37.810427,48.36965,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-049">
+        <name>AW-BG фон 49</name>
+        
+        <Point><coordinates>37.211745,49.812962,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-050">
+        <name>AW-BG фон 50</name>
+        
+        <Point><coordinates>37.420094,48.363822,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-051">
+        <name>AW-BG фон 51</name>
+        
+        <Point><coordinates>36.282871,49.53231,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-052">
+        <name>AW-BG фон 52</name>
+        
+        <Point><coordinates>38.395493,48.191999,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-053">
+        <name>AW-BG фон 53</name>
+        
+        <Point><coordinates>36.397773,49.339052,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-054">
+        <name>AW-BG фон 54</name>
+        
+        <Point><coordinates>37.377799,47.897002,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-055">
+        <name>AW-BG фон 55</name>
+        
+        <Point><coordinates>36.568365,49.288567,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-056">
+        <name>AW-BG фон 56</name>
+        
+        <Point><coordinates>38.277611,48.114248,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-057">
+        <name>AW-BG фон 57</name>
+        
+        <Point><coordinates>36.05459,49.311557,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-058">
+        <name>AW-BG фон 58</name>
+        
+        <Point><coordinates>37.854602,48.105318,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-059">
+        <name>AW-BG фон 59</name>
+        
+        <Point><coordinates>37.183512,49.321019,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-060">
+        <name>AW-BG фон 60</name>
+        
+        <Point><coordinates>37.445492,48.126779,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-061">
+        <name>AW-BG фон 61</name>
+        
+        <Point><coordinates>36.270648,49.240545,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-062">
+        <name>AW-BG фон 62</name>
+        
+        <Point><coordinates>37.909127,48.398596,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-063">
+        <name>AW-BG фон 63</name>
+        
+        <Point><coordinates>36.946996,49.673991,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-064">
+        <name>AW-BG фон 64</name>
+        
+        <Point><coordinates>37.322986,48.28728,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-065">
+        <name>AW-BG фон 65</name>
+        
+        <Point><coordinates>36.637615,49.49133,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-066">
+        <name>AW-BG фон 66</name>
+        
+        <Point><coordinates>38.131413,47.990732,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-067">
+        <name>AW-BG фон 67</name>
+        
+        <Point><coordinates>36.383108,49.246173,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-068">
+        <name>AW-BG фон 68</name>
+        
+        <Point><coordinates>37.717897,48.519616,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-069">
+        <name>AW-BG фон 69</name>
+        
+        <Point><coordinates>36.0824,49.607325,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-070">
+        <name>AW-BG фон 70</name>
+        
+        <Point><coordinates>37.898473,48.500824,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-071">
+        <name>AW-BG фон 71</name>
+        
+        <Point><coordinates>36.827839,49.279791,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-072">
+        <name>AW-BG фон 72</name>
+        
+        <Point><coordinates>37.724323,48.357102,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-073">
+        <name>AW-BG фон 73</name>
+        
+        <Point><coordinates>36.674845,49.286525,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-074">
+        <name>AW-BG фон 74</name>
+        
+        <Point><coordinates>37.355814,48.160657,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-075">
+        <name>AW-BG фон 75</name>
+        
+        <Point><coordinates>36.341311,49.534688,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-076">
+        <name>AW-BG фон 76</name>
+        
+        <Point><coordinates>38.408512,47.936165,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-077">
+        <name>AW-BG фон 77</name>
+        
+        <Point><coordinates>36.992735,49.786129,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-078">
+        <name>AW-BG фон 78</name>
+        
+        <Point><coordinates>38.346236,48.168587,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-079">
+        <name>AW-BG фон 79</name>
+        
+        <Point><coordinates>36.928243,49.370479,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-080">
+        <name>AW-BG фон 80</name>
+        
+        <Point><coordinates>37.246619,48.042899,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-081">
+        <name>AW-BG фон 81</name>
+        
+        <Point><coordinates>37.012076,49.350689,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-082">
+        <name>AW-BG фон 82</name>
+        
+        <Point><coordinates>38.015653,48.117815,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-083">
+        <name>AW-BG фон 83</name>
+        
+        <Point><coordinates>36.485865,49.291457,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-084">
+        <name>AW-BG фон 84</name>
+        
+        <Point><coordinates>37.385925,48.232684,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-085">
+        <name>AW-BG фон 85</name>
+        
+        <Point><coordinates>36.194393,49.738289,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-086">
+        <name>AW-BG фон 86</name>
+        
+        <Point><coordinates>37.25787,47.883981,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-087">
+        <name>AW-BG фон 87</name>
+        
+        <Point><coordinates>36.377418,49.720295,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-088">
+        <name>AW-BG фон 88</name>
+        
+        <Point><coordinates>38.077474,48.374539,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-089">
+        <name>AW-BG фон 89</name>
+        
+        <Point><coordinates>36.119025,49.652955,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-090">
+        <name>AW-BG фон 90</name>
+        
+        <Point><coordinates>37.790987,47.940335,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-091">
+        <name>AW-BG фон 91</name>
+        
+        <Point><coordinates>35.983882,49.650161,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-092">
+        <name>AW-BG фон 92</name>
+        
+        <Point><coordinates>37.49165,48.446915,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-093">
+        <name>AW-BG фон 93</name>
+        
+        <Point><coordinates>36.797973,49.3605,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-094">
+        <name>AW-BG фон 94</name>
+        
+        <Point><coordinates>37.609414,48.025266,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-095">
+        <name>AW-BG фон 95</name>
+        
+        <Point><coordinates>36.21169,49.753539,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-096">
+        <name>AW-BG фон 96</name>
+        
+        <Point><coordinates>37.555383,47.94059,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-097">
+        <name>AW-BG фон 97</name>
+        
+        <Point><coordinates>36.315177,49.377932,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-098">
+        <name>AW-BG фон 98</name>
+        
+        <Point><coordinates>37.957137,48.207096,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-099">
+        <name>AW-BG фон 99</name>
+        
+        <Point><coordinates>36.530713,49.339969,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-100">
+        <name>AW-BG фон 100</name>
+        
+        <Point><coordinates>38.045369,48.481167,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-101">
+        <name>AW-BG фон 101</name>
+        
+        <Point><coordinates>36.788212,49.39753,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-102">
+        <name>AW-BG фон 102</name>
+        
+        <Point><coordinates>38.192711,48.291326,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-103">
+        <name>AW-BG фон 103</name>
+        
+        <Point><coordinates>36.160894,49.480443,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-104">
+        <name>AW-BG фон 104</name>
+        
+        <Point><coordinates>37.713302,47.983398,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-105">
+        <name>AW-BG фон 105</name>
+        
+        <Point><coordinates>36.903138,49.395469,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-106">
+        <name>AW-BG фон 106</name>
+        
+        <Point><coordinates>38.09895,47.903302,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-107">
+        <name>AW-BG фон 107</name>
+        
+        <Point><coordinates>36.348262,49.646246,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-108">
+        <name>AW-BG фон 108</name>
+        
+        <Point><coordinates>37.352817,48.219939,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-109">
+        <name>AW-BG фон 109</name>
+        
+        <Point><coordinates>36.56838,49.619917,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-110">
+        <name>AW-BG фон 110</name>
+        
+        <Point><coordinates>37.216332,48.202604,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-111">
+        <name>AW-BG фон 111</name>
+        
+        <Point><coordinates>36.285324,49.483579,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-112">
+        <name>AW-BG фон 112</name>
+        
+        <Point><coordinates>38.23213,48.450639,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-113">
+        <name>AW-BG фон 113</name>
+        
+        <Point><coordinates>36.51659,49.670096,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-114">
+        <name>AW-BG фон 114</name>
+        
+        <Point><coordinates>38.022576,48.417434,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-115">
+        <name>AW-BG фон 115</name>
+        
+        <Point><coordinates>36.889157,49.407262,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-116">
+        <name>AW-BG фон 116</name>
+        
+        <Point><coordinates>38.350906,48.273564,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-117">
+        <name>AW-BG фон 117</name>
+        
+        <Point><coordinates>36.97072,49.7447,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-118">
+        <name>AW-BG фон 118</name>
+        
+        <Point><coordinates>37.845127,48.338405,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-119">
+        <name>AW-BG фон 119</name>
+        
+        <Point><coordinates>37.1621,49.336788,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-120">
+        <name>AW-BG фон 120</name>
+        
+        <Point><coordinates>38.291371,48.441333,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-121">
+        <name>AW-BG фон 121</name>
+        
+        <Point><coordinates>37.147242,49.787899,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-122">
+        <name>AW-BG фон 122</name>
+        
+        <Point><coordinates>38.123898,48.401721,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-123">
+        <name>AW-BG фон 123</name>
+        
+        <Point><coordinates>36.823217,49.732408,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-124">
+        <name>AW-BG фон 124</name>
+        
+        <Point><coordinates>38.315089,48.508945,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-125">
+        <name>AW-BG фон 125</name>
+        
+        <Point><coordinates>35.99022,49.794691,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-126">
+        <name>AW-BG фон 126</name>
+        
+        <Point><coordinates>38.068191,48.08238,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-127">
+        <name>AW-BG фон 127</name>
+        
+        <Point><coordinates>36.569153,49.681896,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-128">
+        <name>AW-BG фон 128</name>
+        
+        <Point><coordinates>37.717733,48.056738,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-129">
+        <name>AW-BG фон 129</name>
+        
+        <Point><coordinates>35.990245,49.807079,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-130">
+        <name>AW-BG фон 130</name>
+        
+        <Point><coordinates>37.344842,48.259715,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-131">
+        <name>AW-BG фон 131</name>
+        
+        <Point><coordinates>37.082241,49.701091,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-132">
+        <name>AW-BG фон 132</name>
+        
+        <Point><coordinates>37.877728,48.129141,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-133">
+        <name>AW-BG фон 133</name>
+        
+        <Point><coordinates>36.001141,49.650436,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-134">
+        <name>AW-BG фон 134</name>
+        
+        <Point><coordinates>37.231341,48.462927,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-135">
+        <name>AW-BG фон 135</name>
+        
+        <Point><coordinates>36.13938,49.586302,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-136">
+        <name>AW-BG фон 136</name>
+        
+        <Point><coordinates>37.192184,48.228925,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-137">
+        <name>AW-BG фон 137</name>
+        
+        <Point><coordinates>36.26229,49.527853,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-138">
+        <name>AW-BG фон 138</name>
+        
+        <Point><coordinates>38.19166,48.425953,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-139">
+        <name>AW-BG фон 139</name>
+        
+        <Point><coordinates>36.609356,49.226612,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-140">
+        <name>AW-BG фон 140</name>
+        
+        <Point><coordinates>37.204069,48.378695,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-141">
+        <name>AW-BG фон 141</name>
+        
+        <Point><coordinates>37.07261,49.703901,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-142">
+        <name>AW-BG фон 142</name>
+        
+        <Point><coordinates>37.864313,48.172335,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-143">
+        <name>AW-BG фон 143</name>
+        
+        <Point><coordinates>36.442888,49.520739,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-144">
+        <name>AW-BG фон 144</name>
+        
+        <Point><coordinates>37.614768,48.059714,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-145">
+        <name>AW-BG фон 145</name>
+        
+        <Point><coordinates>36.674179,49.731174,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-146">
+        <name>AW-BG фон 146</name>
+        
+        <Point><coordinates>38.12361,48.456097,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-147">
+        <name>AW-BG фон 147</name>
+        
+        <Point><coordinates>36.963028,49.39702,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-148">
+        <name>AW-BG фон 148</name>
+        
+        <Point><coordinates>38.417851,48.160546,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-149">
+        <name>AW-BG фон 149</name>
+        
+        <Point><coordinates>36.454572,49.299839,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-150">
+        <name>AW-BG фон 150</name>
+        
+        <Point><coordinates>37.237143,48.511992,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-151">
+        <name>AW-BG фон 151</name>
+        
+        <Point><coordinates>36.147291,49.79916,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-152">
+        <name>AW-BG фон 152</name>
+        
+        <Point><coordinates>37.311897,48.290715,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-153">
+        <name>AW-BG фон 153</name>
+        
+        <Point><coordinates>36.441856,49.482243,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-154">
+        <name>AW-BG фон 154</name>
+        
+        <Point><coordinates>37.672026,48.128074,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-155">
+        <name>AW-BG фон 155</name>
+        
+        <Point><coordinates>36.358899,49.345099,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-156">
+        <name>AW-BG фон 156</name>
+        
+        <Point><coordinates>37.361887,48.507987,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-157">
+        <name>AW-BG фон 157</name>
+        
+        <Point><coordinates>36.568013,49.787592,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-158">
+        <name>AW-BG фон 158</name>
+        
+        <Point><coordinates>38.250519,48.435387,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-159">
+        <name>AW-BG фон 159</name>
+        
+        <Point><coordinates>36.790634,49.371768,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-160">
+        <name>AW-BG фон 160</name>
+        
+        <Point><coordinates>37.643099,48.265234,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-161">
+        <name>AW-BG фон 161</name>
+        
+        <Point><coordinates>37.136733,49.650121,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-162">
+        <name>AW-BG фон 162</name>
+        
+        <Point><coordinates>37.348971,48.251703,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-163">
+        <name>AW-BG фон 163</name>
+        
+        <Point><coordinates>36.351915,49.64369,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-164">
+        <name>AW-BG фон 164</name>
+        
+        <Point><coordinates>37.728714,48.201101,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-165">
+        <name>AW-BG фон 165</name>
+        
+        <Point><coordinates>36.895876,49.711859,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-166">
+        <name>AW-BG фон 166</name>
+        
+        <Point><coordinates>37.768358,48.10708,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-167">
+        <name>AW-BG фон 167</name>
+        
+        <Point><coordinates>36.004045,49.315904,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-168">
+        <name>AW-BG фон 168</name>
+        
+        <Point><coordinates>37.244983,48.505981,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-169">
+        <name>AW-BG фон 169</name>
+        
+        <Point><coordinates>36.796634,49.671114,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-170">
+        <name>AW-BG фон 170</name>
+        
+        <Point><coordinates>38.096814,47.94992,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-171">
+        <name>AW-BG фон 171</name>
+        
+        <Point><coordinates>36.120228,49.277812,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-172">
+        <name>AW-BG фон 172</name>
+        
+        <Point><coordinates>38.19016,48.473628,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-173">
+        <name>AW-BG фон 173</name>
+        
+        <Point><coordinates>36.705055,49.819313,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-174">
+        <name>AW-BG фон 174</name>
+        
+        <Point><coordinates>37.736313,48.091118,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-175">
+        <name>AW-BG фон 175</name>
+        
+        <Point><coordinates>36.941367,49.639308,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-176">
+        <name>AW-BG фон 176</name>
+        
+        <Point><coordinates>38.015539,48.198105,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-177">
+        <name>AW-BG фон 177</name>
+        
+        <Point><coordinates>37.192665,49.620475,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-178">
+        <name>AW-BG фон 178</name>
+        
+        <Point><coordinates>37.930726,48.068139,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-179">
+        <name>AW-BG фон 179</name>
+        
+        <Point><coordinates>36.342464,49.481564,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-180">
+        <name>AW-BG фон 180</name>
+        
+        <Point><coordinates>38.051015,48.24997,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-181">
+        <name>AW-BG фон 181</name>
+        
+        <Point><coordinates>37.11053,49.241325,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-182">
+        <name>AW-BG фон 182</name>
+        
+        <Point><coordinates>38.045329,48.080231,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-183">
+        <name>AW-BG фон 183</name>
+        
+        <Point><coordinates>36.464091,49.492425,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-184">
+        <name>AW-BG фон 184</name>
+        
+        <Point><coordinates>37.257754,48.157505,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-185">
+        <name>AW-BG фон 185</name>
+        
+        <Point><coordinates>36.630247,49.183088,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-186">
+        <name>AW-BG фон 186</name>
+        
+        <Point><coordinates>38.252247,48.10913,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-187">
+        <name>AW-BG фон 187</name>
+        
+        <Point><coordinates>37.191771,49.464094,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-188">
+        <name>AW-BG фон 188</name>
+        
+        <Point><coordinates>37.585433,48.435625,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-189">
+        <name>AW-BG фон 189</name>
+        
+        <Point><coordinates>36.485988,49.246216,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-190">
+        <name>AW-BG фон 190</name>
+        
+        <Point><coordinates>37.62265,47.938635,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-191">
+        <name>AW-BG фон 191</name>
+        
+        <Point><coordinates>37.211191,49.201347,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-192">
+        <name>AW-BG фон 192</name>
+        
+        <Point><coordinates>38.357063,48.510693,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-193">
+        <name>AW-BG фон 193</name>
+        
+        <Point><coordinates>37.077427,49.185299,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-194">
+        <name>AW-BG фон 194</name>
+        
+        <Point><coordinates>37.425234,47.971421,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-195">
+        <name>AW-BG фон 195</name>
+        
+        <Point><coordinates>36.781584,49.4362,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-196">
+        <name>AW-BG фон 196</name>
+        
+        <Point><coordinates>37.994763,48.500921,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-197">
+        <name>AW-BG фон 197</name>
+        
+        <Point><coordinates>36.181464,49.318642,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-198">
+        <name>AW-BG фон 198</name>
+        
+        <Point><coordinates>38.064197,48.41785,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-199">
+        <name>AW-BG фон 199</name>
+        
+        <Point><coordinates>36.504094,49.470852,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-200">
+        <name>AW-BG фон 200</name>
+        
+        <Point><coordinates>38.410828,48.51218,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-201">
+        <name>AW-BG фон 201</name>
+        
+        <Point><coordinates>36.475334,49.691633,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-202">
+        <name>AW-BG фон 202</name>
+        
+        <Point><coordinates>37.406052,48.094211,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-203">
+        <name>AW-BG фон 203</name>
+        
+        <Point><coordinates>37.009191,49.404914,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-204">
+        <name>AW-BG фон 204</name>
+        
+        <Point><coordinates>38.138086,48.424113,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-205">
+        <name>AW-BG фон 205</name>
+        
+        <Point><coordinates>37.117218,49.301645,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-206">
+        <name>AW-BG фон 206</name>
+        
+        <Point><coordinates>37.981314,47.917483,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-207">
+        <name>AW-BG фон 207</name>
+        
+        <Point><coordinates>36.266128,49.481461,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-208">
+        <name>AW-BG фон 208</name>
+        
+        <Point><coordinates>37.767217,48.105593,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-209">
+        <name>AW-BG фон 209</name>
+        
+        <Point><coordinates>36.670303,49.793831,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-210">
+        <name>AW-BG фон 210</name>
+        
+        <Point><coordinates>37.488295,48.221987,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-211">
+        <name>AW-BG фон 211</name>
+        
+        <Point><coordinates>35.985792,49.749695,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-212">
+        <name>AW-BG фон 212</name>
+        
+        <Point><coordinates>37.223493,48.220234,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-213">
+        <name>AW-BG фон 213</name>
+        
+        <Point><coordinates>36.12173,49.390911,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-214">
+        <name>AW-BG фон 214</name>
+        
+        <Point><coordinates>37.668056,47.979893,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-215">
+        <name>AW-BG фон 215</name>
+        
+        <Point><coordinates>37.162009,49.329496,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-216">
+        <name>AW-BG фон 216</name>
+        
+        <Point><coordinates>37.438673,48.001421,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-217">
+        <name>AW-BG фон 217</name>
+        
+        <Point><coordinates>36.186052,49.680168,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-218">
+        <name>AW-BG фон 218</name>
+        
+        <Point><coordinates>38.102882,48.161724,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-219">
+        <name>AW-BG фон 219</name>
+        
+        <Point><coordinates>36.012073,49.648412,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-220">
+        <name>AW-BG фон 220</name>
+        
+        <Point><coordinates>37.204545,48.139165,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-221">
+        <name>AW-BG фон 221</name>
+        
+        <Point><coordinates>36.334206,49.35002,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-222">
+        <name>AW-BG фон 222</name>
+        
+        <Point><coordinates>38.138195,48.265495,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-223">
+        <name>AW-BG фон 223</name>
+        
+        <Point><coordinates>36.609091,49.658206,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-224">
+        <name>AW-BG фон 224</name>
+        
+        <Point><coordinates>38.264381,47.914378,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-225">
+        <name>AW-BG фон 225</name>
+        
+        <Point><coordinates>36.932565,49.484435,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-226">
+        <name>AW-BG фон 226</name>
+        
+        <Point><coordinates>37.96468,48.305245,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-227">
+        <name>AW-BG фон 227</name>
+        
+        <Point><coordinates>36.913303,49.445352,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-228">
+        <name>AW-BG фон 228</name>
+        
+        <Point><coordinates>37.93785,48.391632,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-229">
+        <name>AW-BG фон 229</name>
+        
+        <Point><coordinates>36.556796,49.185958,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-230">
+        <name>AW-BG фон 230</name>
+        
+        <Point><coordinates>37.78743,48.082104,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-231">
+        <name>AW-BG фон 231</name>
+        
+        <Point><coordinates>36.561196,49.76581,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-232">
+        <name>AW-BG фон 232</name>
+        
+        <Point><coordinates>37.404301,47.982445,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-233">
+        <name>AW-BG фон 233</name>
+        
+        <Point><coordinates>36.218263,49.504581,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-234">
+        <name>AW-BG фон 234</name>
+        
+        <Point><coordinates>37.560332,48.016947,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-235">
+        <name>AW-BG фон 235</name>
+        
+        <Point><coordinates>37.083881,49.349509,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-236">
+        <name>AW-BG фон 236</name>
+        
+        <Point><coordinates>37.865689,48.295117,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-237">
+        <name>AW-BG фон 237</name>
+        
+        <Point><coordinates>36.579154,49.672896,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-238">
+        <name>AW-BG фон 238</name>
+        
+        <Point><coordinates>38.307852,48.312119,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-239">
+        <name>AW-BG фон 239</name>
+        
+        <Point><coordinates>37.019652,49.743101,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-240">
+        <name>AW-BG фон 240</name>
+        
+        <Point><coordinates>37.41102,48.408653,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-241">
+        <name>AW-BG фон 241</name>
+        
+        <Point><coordinates>36.381038,49.284087,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-242">
+        <name>AW-BG фон 242</name>
+        
+        <Point><coordinates>37.312112,48.188354,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-243">
+        <name>AW-BG фон 243</name>
+        
+        <Point><coordinates>36.981448,49.393647,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-244">
+        <name>AW-BG фон 244</name>
+        
+        <Point><coordinates>38.173363,48.498482,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-245">
+        <name>AW-BG фон 245</name>
+        
+        <Point><coordinates>36.521006,49.29769,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-246">
+        <name>AW-BG фон 246</name>
+        
+        <Point><coordinates>38.288135,47.89339,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-247">
+        <name>AW-BG фон 247</name>
+        
+        <Point><coordinates>36.40771,49.785521,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-248">
+        <name>AW-BG фон 248</name>
+        
+        <Point><coordinates>38.1328,48.484538,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-249">
+        <name>AW-BG фон 249</name>
+        
+        <Point><coordinates>36.561551,49.180733,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-250">
+        <name>AW-BG фон 250</name>
+        
+        <Point><coordinates>37.726865,48.261361,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-251">
+        <name>AW-BG фон 251</name>
+        
+        <Point><coordinates>36.326286,49.426559,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-252">
+        <name>AW-BG фон 252</name>
+        
+        <Point><coordinates>37.745393,48.231799,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-253">
+        <name>AW-BG фон 253</name>
+        
+        <Point><coordinates>36.511054,49.742674,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-254">
+        <name>AW-BG фон 254</name>
+        
+        <Point><coordinates>37.192132,48.2902,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-255">
+        <name>AW-BG фон 255</name>
+        
+        <Point><coordinates>36.869407,49.471017,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-256">
+        <name>AW-BG фон 256</name>
+        
+        <Point><coordinates>38.184155,47.985164,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-257">
+        <name>AW-BG фон 257</name>
+        
+        <Point><coordinates>36.547454,49.630431,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-258">
+        <name>AW-BG фон 258</name>
+        
+        <Point><coordinates>38.097828,48.089914,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-259">
+        <name>AW-BG фон 259</name>
+        
+        <Point><coordinates>36.792822,49.274695,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-260">
+        <name>AW-BG фон 260</name>
+        
+        <Point><coordinates>37.595802,48.366133,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-261">
+        <name>AW-BG фон 261</name>
+        
+        <Point><coordinates>37.148446,49.809536,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-262">
+        <name>AW-BG фон 262</name>
+        
+        <Point><coordinates>38.331011,47.979385,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-263">
+        <name>AW-BG фон 263</name>
+        
+        <Point><coordinates>36.652397,49.653874,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-264">
+        <name>AW-BG фон 264</name>
+        
+        <Point><coordinates>37.78719,47.886086,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-265">
+        <name>AW-BG фон 265</name>
+        
+        <Point><coordinates>37.06894,49.263608,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-266">
+        <name>AW-BG фон 266</name>
+        
+        <Point><coordinates>37.710114,48.40065,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-267">
+        <name>AW-BG фон 267</name>
+        
+        <Point><coordinates>36.905521,49.494375,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-268">
+        <name>AW-BG фон 268</name>
+        
+        <Point><coordinates>37.621843,48.404808,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-269">
+        <name>AW-BG фон 269</name>
+        
+        <Point><coordinates>36.392173,49.684685,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-270">
+        <name>AW-BG фон 270</name>
+        
+        <Point><coordinates>37.483546,48.291114,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-271">
+        <name>AW-BG фон 271</name>
+        
+        <Point><coordinates>36.167256,49.240581,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-272">
+        <name>AW-BG фон 272</name>
+        
+        <Point><coordinates>38.395745,48.111827,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-273">
+        <name>AW-BG фон 273</name>
+        
+        <Point><coordinates>36.488326,49.741863,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-274">
+        <name>AW-BG фон 274</name>
+        
+        <Point><coordinates>37.229066,48.093903,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-275">
+        <name>AW-BG фон 275</name>
+        
+        <Point><coordinates>36.335841,49.594956,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-276">
+        <name>AW-BG фон 276</name>
+        
+        <Point><coordinates>38.151893,48.332816,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-277">
+        <name>AW-BG фон 277</name>
+        
+        <Point><coordinates>36.024463,49.276616,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-278">
+        <name>AW-BG фон 278</name>
+        
+        <Point><coordinates>37.220995,48.372502,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-279">
+        <name>AW-BG фон 279</name>
+        
+        <Point><coordinates>37.064427,49.561213,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-280">
+        <name>AW-BG фон 280</name>
+        
+        <Point><coordinates>38.027099,48.494459,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-281">
+        <name>AW-BG фон 281</name>
+        
+        <Point><coordinates>36.848694,49.321261,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-282">
+        <name>AW-BG фон 282</name>
+        
+        <Point><coordinates>37.372457,48.279955,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-283">
+        <name>AW-BG фон 283</name>
+        
+        <Point><coordinates>36.908039,49.200224,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-284">
+        <name>AW-BG фон 284</name>
+        
+        <Point><coordinates>37.801753,48.187059,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-285">
+        <name>AW-BG фон 285</name>
+        
+        <Point><coordinates>36.629375,49.643537,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-286">
+        <name>AW-BG фон 286</name>
+        
+        <Point><coordinates>38.195208,48.013131,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-287">
+        <name>AW-BG фон 287</name>
+        
+        <Point><coordinates>36.119547,49.562707,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-288">
+        <name>AW-BG фон 288</name>
+        
+        <Point><coordinates>37.815866,48.175893,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-289">
+        <name>AW-BG фон 289</name>
+        
+        <Point><coordinates>36.84777,49.546175,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-290">
+        <name>AW-BG фон 290</name>
+        
+        <Point><coordinates>37.660658,48.110144,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-291">
+        <name>AW-BG фон 291</name>
+        
+        <Point><coordinates>37.145604,49.549466,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-292">
+        <name>AW-BG фон 292</name>
+        
+        <Point><coordinates>38.175401,48.280701,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-293">
+        <name>AW-BG фон 293</name>
+        
+        <Point><coordinates>36.023311,49.722913,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-294">
+        <name>AW-BG фон 294</name>
+        
+        <Point><coordinates>38.392087,48.157664,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-295">
+        <name>AW-BG фон 295</name>
+        
+        <Point><coordinates>36.383167,49.184388,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-296">
+        <name>AW-BG фон 296</name>
+        
+        <Point><coordinates>37.659315,48.324395,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-297">
+        <name>AW-BG фон 297</name>
+        
+        <Point><coordinates>36.324731,49.321143,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-298">
+        <name>AW-BG фон 298</name>
+        
+        <Point><coordinates>37.673468,47.902571,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-299">
+        <name>AW-BG фон 299</name>
+        
+        <Point><coordinates>36.730342,49.633706,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-300">
+        <name>AW-BG фон 300</name>
+        
+        <Point><coordinates>38.36569,48.182069,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-301">
+        <name>AW-BG фон 301</name>
+        
+        <Point><coordinates>37.029987,49.504563,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-302">
+        <name>AW-BG фон 302</name>
+        
+        <Point><coordinates>37.954175,48.245797,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-303">
+        <name>AW-BG фон 303</name>
+        
+        <Point><coordinates>37.179704,49.249755,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-304">
+        <name>AW-BG фон 304</name>
+        
+        <Point><coordinates>37.484875,47.902681,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-305">
+        <name>AW-BG фон 305</name>
+        
+        <Point><coordinates>36.207244,49.47046,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-306">
+        <name>AW-BG фон 306</name>
+        
+        <Point><coordinates>38.107543,48.170848,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-307">
+        <name>AW-BG фон 307</name>
+        
+        <Point><coordinates>37.02146,49.410728,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-308">
+        <name>AW-BG фон 308</name>
+        
+        <Point><coordinates>38.024308,48.47353,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-309">
+        <name>AW-BG фон 309</name>
+        
+        <Point><coordinates>36.219439,49.778691,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-310">
+        <name>AW-BG фон 310</name>
+        
+        <Point><coordinates>37.550341,48.228983,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-311">
+        <name>AW-BG фон 311</name>
+        
+        <Point><coordinates>37.08577,49.750989,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-312">
+        <name>AW-BG фон 312</name>
+        
+        <Point><coordinates>37.580808,47.926694,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-313">
+        <name>AW-BG фон 313</name>
+        
+        <Point><coordinates>36.064235,49.551658,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-314">
+        <name>AW-BG фон 314</name>
+        
+        <Point><coordinates>38.085592,48.024354,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-315">
+        <name>AW-BG фон 315</name>
+        
+        <Point><coordinates>37.087312,49.392625,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-316">
+        <name>AW-BG фон 316</name>
+        
+        <Point><coordinates>37.77663,47.905947,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-317">
+        <name>AW-BG фон 317</name>
+        
+        <Point><coordinates>36.625685,49.280715,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-318">
+        <name>AW-BG фон 318</name>
+        
+        <Point><coordinates>37.527431,48.270786,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-319">
+        <name>AW-BG фон 319</name>
+        
+        <Point><coordinates>36.48437,49.810635,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-320">
+        <name>AW-BG фон 320</name>
+        
+        <Point><coordinates>37.6216,47.887242,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-321">
+        <name>AW-BG фон 321</name>
+        
+        <Point><coordinates>36.060335,49.480316,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-322">
+        <name>AW-BG фон 322</name>
+        
+        <Point><coordinates>38.274499,48.379037,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-323">
+        <name>AW-BG фон 323</name>
+        
+        <Point><coordinates>37.121933,49.185081,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-324">
+        <name>AW-BG фон 324</name>
+        
+        <Point><coordinates>37.923392,48.143309,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-325">
+        <name>AW-BG фон 325</name>
+        
+        <Point><coordinates>36.144875,49.702803,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-326">
+        <name>AW-BG фон 326</name>
+        
+        <Point><coordinates>38.167199,48.261862,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-327">
+        <name>AW-BG фон 327</name>
+        
+        <Point><coordinates>36.209481,49.398163,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-328">
+        <name>AW-BG фон 328</name>
+        
+        <Point><coordinates>37.320015,48.058533,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-329">
+        <name>AW-BG фон 329</name>
+        
+        <Point><coordinates>36.007862,49.654616,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-330">
+        <name>AW-BG фон 330</name>
+        
+        <Point><coordinates>37.755321,48.197165,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-331">
+        <name>AW-BG фон 331</name>
+        
+        <Point><coordinates>36.992966,49.718306,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-332">
+        <name>AW-BG фон 332</name>
+        
+        <Point><coordinates>38.006562,48.078123,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-333">
+        <name>AW-BG фон 333</name>
+        
+        <Point><coordinates>37.14438,49.640146,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-334">
+        <name>AW-BG фон 334</name>
+        
+        <Point><coordinates>37.789927,48.443909,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-335">
+        <name>AW-BG фон 335</name>
+        
+        <Point><coordinates>35.986317,49.28019,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-336">
+        <name>AW-BG фон 336</name>
+        
+        <Point><coordinates>37.912194,48.148906,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-337">
+        <name>AW-BG фон 337</name>
+        
+        <Point><coordinates>36.222897,49.75175,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-338">
+        <name>AW-BG фон 338</name>
+        
+        <Point><coordinates>38.320014,48.440484,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-339">
+        <name>AW-BG фон 339</name>
+        
+        <Point><coordinates>36.544891,49.327314,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-340">
+        <name>AW-BG фон 340</name>
+        
+        <Point><coordinates>37.929376,47.943318,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-341">
+        <name>AW-BG фон 341</name>
+        
+        <Point><coordinates>35.983779,49.461474,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-342">
+        <name>AW-BG фон 342</name>
+        
+        <Point><coordinates>37.534158,48.486219,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-343">
+        <name>AW-BG фон 343</name>
+        
+        <Point><coordinates>36.207512,49.589207,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-344">
+        <name>AW-BG фон 344</name>
+        
+        <Point><coordinates>38.358936,48.184044,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-345">
+        <name>AW-BG фон 345</name>
+        
+        <Point><coordinates>36.051486,49.332616,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-346">
+        <name>AW-BG фон 346</name>
+        
+        <Point><coordinates>38.088507,48.050026,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-347">
+        <name>AW-BG фон 347</name>
+        
+        <Point><coordinates>36.925694,49.470337,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-348">
+        <name>AW-BG фон 348</name>
+        
+        <Point><coordinates>37.624707,48.309341,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-349">
+        <name>AW-BG фон 349</name>
+        
+        <Point><coordinates>36.927889,49.254751,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-350">
+        <name>AW-BG фон 350</name>
+        
+        <Point><coordinates>38.117445,47.9407,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-351">
+        <name>AW-BG фон 351</name>
+        
+        <Point><coordinates>36.648071,49.46159,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-352">
+        <name>AW-BG фон 352</name>
+        
+        <Point><coordinates>37.267803,48.309318,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-353">
+        <name>AW-BG фон 353</name>
+        
+        <Point><coordinates>36.945393,49.640162,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-354">
+        <name>AW-BG фон 354</name>
+        
+        <Point><coordinates>38.232502,48.468476,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-355">
+        <name>AW-BG фон 355</name>
+        
+        <Point><coordinates>36.390257,49.292456,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-356">
+        <name>AW-BG фон 356</name>
+        
+        <Point><coordinates>38.113662,48.049812,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-357">
+        <name>AW-BG фон 357</name>
+        
+        <Point><coordinates>37.106664,49.324602,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-358">
+        <name>AW-BG фон 358</name>
+        
+        <Point><coordinates>38.32094,47.907939,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-359">
+        <name>AW-BG фон 359</name>
+        
+        <Point><coordinates>36.894527,49.587038,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-360">
+        <name>AW-BG фон 360</name>
+        
+        <Point><coordinates>38.116141,48.159107,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-361">
+        <name>AW-BG фон 361</name>
+        
+        <Point><coordinates>36.656043,49.598236,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-362">
+        <name>AW-BG фон 362</name>
+        
+        <Point><coordinates>38.192615,48.273723,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-363">
+        <name>AW-BG фон 363</name>
+        
+        <Point><coordinates>37.078655,49.40174,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-364">
+        <name>AW-BG фон 364</name>
+        
+        <Point><coordinates>37.740438,48.320332,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-365">
+        <name>AW-BG фон 365</name>
+        
+        <Point><coordinates>36.979278,49.564423,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-366">
+        <name>AW-BG фон 366</name>
+        
+        <Point><coordinates>38.395589,47.980808,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-367">
+        <name>AW-BG фон 367</name>
+        
+        <Point><coordinates>36.370074,49.571044,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-368">
+        <name>AW-BG фон 368</name>
+        
+        <Point><coordinates>38.20896,47.89396,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-369">
+        <name>AW-BG фон 369</name>
+        
+        <Point><coordinates>36.378046,49.70769,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-370">
+        <name>AW-BG фон 370</name>
+        
+        <Point><coordinates>37.893772,48.498365,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-371">
+        <name>AW-BG фон 371</name>
+        
+        <Point><coordinates>36.734331,49.61237,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-372">
+        <name>AW-BG фон 372</name>
+        
+        <Point><coordinates>38.193332,47.961033,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-373">
+        <name>AW-BG фон 373</name>
+        
+        <Point><coordinates>37.210688,49.361691,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-374">
+        <name>AW-BG фон 374</name>
+        
+        <Point><coordinates>38.323519,48.417189,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-375">
+        <name>AW-BG фон 375</name>
+        
+        <Point><coordinates>36.401757,49.650595,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-376">
+        <name>AW-BG фон 376</name>
+        
+        <Point><coordinates>37.638459,47.94695,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-377">
+        <name>AW-BG фон 377</name>
+        
+        <Point><coordinates>36.337947,49.650856,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-378">
+        <name>AW-BG фон 378</name>
+        
+        <Point><coordinates>38.328896,48.12805,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-379">
+        <name>AW-BG фон 379</name>
+        
+        <Point><coordinates>37.042246,49.41813,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-380">
+        <name>AW-BG фон 380</name>
+        
+        <Point><coordinates>37.801653,47.908713,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-381">
+        <name>AW-BG фон 381</name>
+        
+        <Point><coordinates>36.57065,49.727486,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-382">
+        <name>AW-BG фон 382</name>
+        
+        <Point><coordinates>37.586363,47.924211,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-383">
+        <name>AW-BG фон 383</name>
+        
+        <Point><coordinates>36.301732,49.748829,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-384">
+        <name>AW-BG фон 384</name>
+        
+        <Point><coordinates>38.331551,48.477623,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-385">
+        <name>AW-BG фон 385</name>
+        
+        <Point><coordinates>36.891669,49.517614,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-386">
+        <name>AW-BG фон 386</name>
+        
+        <Point><coordinates>37.583497,48.155715,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-387">
+        <name>AW-BG фон 387</name>
+        
+        <Point><coordinates>36.404212,49.457904,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-388">
+        <name>AW-BG фон 388</name>
+        
+        <Point><coordinates>37.575969,48.331718,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-389">
+        <name>AW-BG фон 389</name>
+        
+        <Point><coordinates>36.733873,49.368759,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-390">
+        <name>AW-BG фон 390</name>
+        
+        <Point><coordinates>37.902697,47.907192,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-391">
+        <name>AW-BG фон 391</name>
+        
+        <Point><coordinates>36.985883,49.202127,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-392">
+        <name>AW-BG фон 392</name>
+        
+        <Point><coordinates>37.946846,48.170503,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-393">
+        <name>AW-BG фон 393</name>
+        
+        <Point><coordinates>37.017787,49.65082,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-394">
+        <name>AW-BG фон 394</name>
+        
+        <Point><coordinates>37.603523,48.332518,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-395">
+        <name>AW-BG фон 395</name>
+        
+        <Point><coordinates>36.08979,49.31681,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-396">
+        <name>AW-BG фон 396</name>
+        
+        <Point><coordinates>37.684075,48.218725,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-397">
+        <name>AW-BG фон 397</name>
+        
+        <Point><coordinates>36.926157,49.609861,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-398">
+        <name>AW-BG фон 398</name>
+        
+        <Point><coordinates>37.247977,48.506793,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-399">
+        <name>AW-BG фон 399</name>
+        
+        <Point><coordinates>36.735637,49.658314,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-400">
+        <name>AW-BG фон 400</name>
+        
+        <Point><coordinates>38.156192,47.887139,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-401">
+        <name>AW-BG фон 401</name>
+        
+        <Point><coordinates>36.937049,49.786097,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-402">
+        <name>AW-BG фон 402</name>
+        
+        <Point><coordinates>37.567496,48.340989,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-403">
+        <name>AW-BG фон 403</name>
+        
+        <Point><coordinates>36.398634,49.265583,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-404">
+        <name>AW-BG фон 404</name>
+        
+        <Point><coordinates>38.126663,48.074285,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-405">
+        <name>AW-BG фон 405</name>
+        
+        <Point><coordinates>36.06364,49.422326,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-406">
+        <name>AW-BG фон 406</name>
+        
+        <Point><coordinates>37.282071,48.085982,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-407">
+        <name>AW-BG фон 407</name>
+        
+        <Point><coordinates>36.647636,49.659609,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-408">
+        <name>AW-BG фон 408</name>
+        
+        <Point><coordinates>37.99511,48.216772,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-409">
+        <name>AW-BG фон 409</name>
+        
+        <Point><coordinates>36.443262,49.692136,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-410">
+        <name>AW-BG фон 410</name>
+        
+        <Point><coordinates>37.891925,48.186582,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-411">
+        <name>AW-BG фон 411</name>
+        
+        <Point><coordinates>35.998668,49.254641,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-412">
+        <name>AW-BG фон 412</name>
+        
+        <Point><coordinates>38.179712,48.449978,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-413">
+        <name>AW-BG фон 413</name>
+        
+        <Point><coordinates>36.8361,49.698037,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-414">
+        <name>AW-BG фон 414</name>
+        
+        <Point><coordinates>37.607974,48.404329,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-415">
+        <name>AW-BG фон 415</name>
+        
+        <Point><coordinates>36.243739,49.32944,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-416">
+        <name>AW-BG фон 416</name>
+        
+        <Point><coordinates>37.952319,48.013362,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-417">
+        <name>AW-BG фон 417</name>
+        
+        <Point><coordinates>36.87742,49.632239,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-418">
+        <name>AW-BG фон 418</name>
+        
+        <Point><coordinates>38.293961,47.980801,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-419">
+        <name>AW-BG фон 419</name>
+        
+        <Point><coordinates>36.48768,49.480572,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-420">
+        <name>AW-BG фон 420</name>
+        
+        <Point><coordinates>38.005716,47.90014,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-421">
+        <name>AW-BG фон 421</name>
+        
+        <Point><coordinates>36.030049,49.686399,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-422">
+        <name>AW-BG фон 422</name>
+        
+        <Point><coordinates>38.222245,48.475713,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-423">
+        <name>AW-BG фон 423</name>
+        
+        <Point><coordinates>36.527944,49.238673,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-424">
+        <name>AW-BG фон 424</name>
+        
+        <Point><coordinates>37.392369,48.476242,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-425">
+        <name>AW-BG фон 425</name>
+        
+        <Point><coordinates>36.730854,49.451211,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-426">
+        <name>AW-BG фон 426</name>
+        
+        <Point><coordinates>38.351825,48.031126,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-427">
+        <name>AW-BG фон 427</name>
+        
+        <Point><coordinates>36.210756,49.257027,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-428">
+        <name>AW-BG фон 428</name>
+        
+        <Point><coordinates>37.290431,48.26779,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-429">
+        <name>AW-BG фон 429</name>
+        
+        <Point><coordinates>36.550548,49.57793,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-430">
+        <name>AW-BG фон 430</name>
+        
+        <Point><coordinates>38.394742,48.335643,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-431">
+        <name>AW-BG фон 431</name>
+        
+        <Point><coordinates>36.802153,49.220808,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-432">
+        <name>AW-BG фон 432</name>
+        
+        <Point><coordinates>38.211574,48.025012,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-433">
+        <name>AW-BG фон 433</name>
+        
+        <Point><coordinates>36.02832,49.783863,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-434">
+        <name>AW-BG фон 434</name>
+        
+        <Point><coordinates>38.055454,47.968791,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-435">
+        <name>AW-BG фон 435</name>
+        
+        <Point><coordinates>36.223872,49.597991,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-436">
+        <name>AW-BG фон 436</name>
+        
+        <Point><coordinates>37.828547,48.360867,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-437">
+        <name>AW-BG фон 437</name>
+        
+        <Point><coordinates>36.12787,49.600716,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-438">
+        <name>AW-BG фон 438</name>
+        
+        <Point><coordinates>37.43033,48.368935,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-439">
+        <name>AW-BG фон 439</name>
+        
+        <Point><coordinates>36.568987,49.237052,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-440">
+        <name>AW-BG фон 440</name>
+        
+        <Point><coordinates>38.344915,47.959282,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-441">
+        <name>AW-BG фон 441</name>
+        
+        <Point><coordinates>36.15569,49.33791,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-442">
+        <name>AW-BG фон 442</name>
+        
+        <Point><coordinates>38.108494,48.051078,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-443">
+        <name>AW-BG фон 443</name>
+        
+        <Point><coordinates>36.550305,49.757562,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-444">
+        <name>AW-BG фон 444</name>
+        
+        <Point><coordinates>37.520873,47.985908,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-445">
+        <name>AW-BG фон 445</name>
+        
+        <Point><coordinates>36.049114,49.20074,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-446">
+        <name>AW-BG фон 446</name>
+        
+        <Point><coordinates>37.96273,47.979977,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-447">
+        <name>AW-BG фон 447</name>
+        
+        <Point><coordinates>36.926617,49.199045,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-448">
+        <name>AW-BG фон 448</name>
+        
+        <Point><coordinates>38.383261,48.44438,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-449">
+        <name>AW-BG фон 449</name>
+        
+        <Point><coordinates>36.911528,49.717979,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-450">
+        <name>AW-BG фон 450</name>
+        
+        <Point><coordinates>37.678212,47.998335,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-451">
+        <name>AW-BG фон 451</name>
+        
+        <Point><coordinates>36.545806,49.296145,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-452">
+        <name>AW-BG фон 452</name>
+        
+        <Point><coordinates>38.409772,47.924872,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-453">
+        <name>AW-BG фон 453</name>
+        
+        <Point><coordinates>36.862748,49.185859,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-454">
+        <name>AW-BG фон 454</name>
+        
+        <Point><coordinates>37.633834,48.199628,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-455">
+        <name>AW-BG фон 455</name>
+        
+        <Point><coordinates>35.988259,49.334405,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-456">
+        <name>AW-BG фон 456</name>
+        
+        <Point><coordinates>37.427478,48.206957,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-457">
+        <name>AW-BG фон 457</name>
+        
+        <Point><coordinates>36.810724,49.629526,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-458">
+        <name>AW-BG фон 458</name>
+        
+        <Point><coordinates>37.531612,48.116667,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-459">
+        <name>AW-BG фон 459</name>
+        
+        <Point><coordinates>36.520399,49.269347,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-460">
+        <name>AW-BG фон 460</name>
+        
+        <Point><coordinates>37.712815,48.407074,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-461">
+        <name>AW-BG фон 461</name>
+        
+        <Point><coordinates>36.4117,49.642575,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-462">
+        <name>AW-BG фон 462</name>
+        
+        <Point><coordinates>38.061314,48.38963,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-463">
+        <name>AW-BG фон 463</name>
+        
+        <Point><coordinates>36.460454,49.704721,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-464">
+        <name>AW-BG фон 464</name>
+        
+        <Point><coordinates>37.694982,48.318709,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-465">
+        <name>AW-BG фон 465</name>
+        
+        <Point><coordinates>37.053146,49.811828,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-466">
+        <name>AW-BG фон 466</name>
+        
+        <Point><coordinates>38.293389,48.228687,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-467">
+        <name>AW-BG фон 467</name>
+        
+        <Point><coordinates>36.60466,49.413271,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-468">
+        <name>AW-BG фон 468</name>
+        
+        <Point><coordinates>37.719229,48.223939,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-469">
+        <name>AW-BG фон 469</name>
+        
+        <Point><coordinates>36.998001,49.548425,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-470">
+        <name>AW-BG фон 470</name>
+        
+        <Point><coordinates>38.388324,48.318839,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-471">
+        <name>AW-BG фон 471</name>
+        
+        <Point><coordinates>37.074305,49.486665,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-472">
+        <name>AW-BG фон 472</name>
+        
+        <Point><coordinates>38.279619,48.277762,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-473">
+        <name>AW-BG фон 473</name>
+        
+        <Point><coordinates>36.042827,49.767365,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-474">
+        <name>AW-BG фон 474</name>
+        
+        <Point><coordinates>37.925457,48.095084,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-475">
+        <name>AW-BG фон 475</name>
+        
+        <Point><coordinates>36.801667,49.755273,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-476">
+        <name>AW-BG фон 476</name>
+        
+        <Point><coordinates>38.075086,48.326128,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-477">
+        <name>AW-BG фон 477</name>
+        
+        <Point><coordinates>36.989686,49.377476,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-478">
+        <name>AW-BG фон 478</name>
+        
+        <Point><coordinates>38.041295,48.323107,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-479">
+        <name>AW-BG фон 479</name>
+        
+        <Point><coordinates>37.080566,49.790871,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW-BG-480">
+        <name>AW-BG фон 480</name>
+        
+        <Point><coordinates>37.204691,48.445183,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-001">
+        <name>AW1 фон 1</name>
+        
+        <Point><coordinates>37.071754,49.276682,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-002">
+        <name>AW1 фон 2</name>
+        
+        <Point><coordinates>38.120743,47.940418,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-003">
+        <name>AW1 фон 3</name>
+        
+        <Point><coordinates>37.026044,49.701139,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-004">
+        <name>AW1 фон 4</name>
+        
+        <Point><coordinates>37.884162,48.001676,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-005">
+        <name>AW1 фон 5</name>
+        
+        <Point><coordinates>36.495426,49.580955,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-006">
+        <name>AW1 фон 6</name>
+        
+        <Point><coordinates>37.362838,48.098621,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-007">
+        <name>AW1 фон 7</name>
+        
+        <Point><coordinates>36.096859,49.494426,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-008">
+        <name>AW1 фон 8</name>
+        
+        <Point><coordinates>37.607357,47.947765,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-009">
+        <name>AW1 фон 9</name>
+        
+        <Point><coordinates>36.785103,49.637072,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-010">
+        <name>AW1 фон 10</name>
+        
+        <Point><coordinates>37.284417,48.155485,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-011">
+        <name>AW1 фон 11</name>
+        
+        <Point><coordinates>36.725454,49.363133,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-012">
+        <name>AW1 фон 12</name>
+        
+        <Point><coordinates>37.497304,48.464638,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-013">
+        <name>AW1 фон 13</name>
+        
+        <Point><coordinates>36.856417,49.212414,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-014">
+        <name>AW1 фон 14</name>
+        
+        <Point><coordinates>38.191637,48.517141,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-015">
+        <name>AW1 фон 15</name>
+        
+        <Point><coordinates>36.964887,49.364595,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="AW1-016">
+        <name>AW1 фон 16</name>
+        
+        <Point><coordinates>37.887057,48.318474,0</coordinates></Point>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>

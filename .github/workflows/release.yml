@@ -1,0 +1,97 @@
+# =============================================================================
+# Реліз: збирає деліверабл із джерел, доводить відтворюваність і публікує його
+# разом із хешем та підтвердженням походження.
+#
+# Навіщо: хеш у репозиторії каже «цей файл зібрано з цього коду» лише за умови,
+# що хтось це справді перевірив. Тут перевіряє GitHub: обидва збирачі дають
+# байт-у-байт однаковий файл, хеш збігається з тим, що в SHA256SUMS, а
+# attest-build-provenance підписує звʼязок «артефакт - коміт - робочий процес»
+# ключем, якого немає ні в кого з людей.
+#
+# Запуск: тег виду v1.4.0 або вручну.
+# =============================================================================
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write        # для підпису походження
+  attestations: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Тести
+        run: node tests/unit.mjs
+
+      - name: Збірка (Node)
+        run: node build.mjs
+
+      - name: Копія для звірки
+        run: cp enemy-awareness.html /tmp/node-build.html
+
+      - name: Збірка (Python) і звірка байт у байт
+        run: |
+          python3 build.py
+          cmp /tmp/node-build.html enemy-awareness.html
+          echo "обидва збирачі дали однаковий файл"
+
+      - name: Хеш збігається з опублікованим
+        run: |
+          sha256sum -c SHA256SUMS
+          echo "SHA256SUMS у репозиторії описує саме цей файл"
+
+      - name: Версія відповідає тегу
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tag="${GITHUB_REF#refs/tags/v}"
+          ver=$(grep -o "APP_VERSION: '[^']*'" src/const.js | cut -d"'" -f2)
+          test "$tag" = "$ver" || {
+            echo "тег v$tag не збігається з APP_VERSION $ver"; exit 1;
+          }
+
+      # Підтвердження походження доступне лише публічним репозиторіям (і
+      # приватним в організаціях на відповідному тарифі). Поки репозиторій
+      # приватний під особистим акаунтом, крок падає - і доти блокував сам
+      # реліз, тобто не було ні атестації, НІ файла.
+      #
+      # `continue-on-error` цю гарантію не повертає, а свідомо послаблює: без
+      # атестації не доводиться, що саме цей воркфлоу зібрав цей файл із цього
+      # коміта. Лишається те, що можна перевірити руками: SHA256SUMS, підпис
+      # усередині файла й відтворювана збірка з джерел тега. Станеться
+      # репозиторій публічним - рядок прибрати, і перевірка знову стане
+      # обовʼязковою.
+      - name: Підтвердження походження
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-path: enemy-awareness.html
+
+      - name: Реліз
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            enemy-awareness.html
+            SHA256SUMS
+          body: |
+            Деліверабл зібрано з джерел цього тега. Перевірити:
+
+                sha256sum -c SHA256SUMS
+
+            Підтвердження походження є лише там, де воно доступне репозиторію:
+
+                gh attestation verify enemy-awareness.html --repo ${{ github.repository }}
+
+            Або зібрати самому: `node build.mjs` (чи `python build.py`) і звірити хеш.

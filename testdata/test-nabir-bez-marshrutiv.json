@@ -1,0 +1,101 @@
+{
+  "format": "enemy-awareness/bundle",
+  "version": 1,
+  "createdAt": "2026-01-01T09:00:00.000Z",
+  "app": "1.14.1",
+  "encrypted": false,
+  "counts": {
+    "poi": 2,
+    "gazetteer": 0,
+    "awareness": 0,
+    "planned": 0,
+    "mining": 0
+  },
+  "data": {
+    "poi": {
+      "category": "poi",
+      "fileName": "дві точки.csv",
+      "sourceUrl": null,
+      "fileSize": 200,
+      "fileType": "CSV",
+      "sourceTime": null,
+      "importedAt": 1767258000000,
+      "pointCount": 2,
+      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "skippedCount": 0,
+      "duplicateCount": 0,
+      "meta": {},
+      "points": [
+        {
+          "id": "TI-001",
+          "name": "Клен-1",
+          "lat": 49.3,
+          "lon": 36.2,
+          "settlement": "Вербове",
+          "desc": "",
+          "time": null,
+          "extra": {}
+        },
+        {
+          "id": "TI-002",
+          "name": "Верба-2",
+          "lat": 49.3,
+          "lon": 36.4,
+          "settlement": "Кленове",
+          "desc": "",
+          "time": null,
+          "extra": {}
+        }
+      ]
+    },
+    "files": {
+      "awareness": null,
+      "planned": null,
+      "mining": null
+    },
+    "sets": {
+      "awareness": [],
+      "planned": [],
+      "mining": [],
+      "poi": [
+        {
+          "category": "poi",
+          "fileName": "дві точки.csv",
+          "sourceUrl": null,
+          "fileSize": 200,
+          "fileType": "CSV",
+          "sourceTime": null,
+          "importedAt": 1767258000000,
+          "pointCount": 2,
+          "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "skippedCount": 0,
+          "duplicateCount": 0,
+          "meta": {},
+          "points": [
+            {
+              "id": "TI-001",
+              "name": "Клен-1",
+              "lat": 49.3,
+              "lon": 36.2,
+              "settlement": "Вербове",
+              "desc": "",
+              "time": null,
+              "extra": {}
+            },
+            {
+              "id": "TI-002",
+              "name": "Верба-2",
+              "lat": 49.3,
+              "lon": 36.4,
+              "settlement": "Кленове",
+              "desc": "",
+              "time": null,
+              "extra": {}
+            }
+          ]
+        }
+      ]
+    },
+    "gazetteer": null
+  }
+}

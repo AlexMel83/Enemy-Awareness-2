@@ -1,0 +1,2535 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>тест-планові 16.00 01.01.26</name>
+    <description>Тестові дані – вигадані обʼєкти на круглих координатах.</description>
+    <Folder>
+      <name>Умовний район</name>
+      <Placemark id="PT-2001">
+        <name>Ціль 101 – вузол доріг</name>
+        <description><![CDATA[Тип: Інфраструктура<br>Кількість: 2]]></description>
+        <ExtendedData>
+          <Data name="Тип"><value>Інфраструктура</value></Data>
+          <Data name="Пріоритет"><value>2</value></Data>
+        </ExtendedData>
+        <TimeStamp><when>2026-01-01T16:00:00Z</when></TimeStamp>
+        <Point><coordinates>36.199342,49.399753,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PT-2002">
+        <name>Ціль 102 – переправа</name>
+        <description><![CDATA[Тип: Переправа<br>Кількість: 1]]></description>
+        <ExtendedData>
+          <Data name="Тип"><value>Переправа</value></Data>
+          <Data name="Пріоритет"><value>1</value></Data>
+        </ExtendedData>
+        <TimeStamp><when>2026-01-01T16:00:00Z</when></TimeStamp>
+        <Point><coordinates>37.001173,49.499933,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PT-2003">
+        <name>Ціль 103 – ПУ</name>
+        <description><![CDATA[Тип: ПУ<br>Кількість: 1]]></description>
+        <ExtendedData>
+          <Data name="Тип"><value>ПУ</value></Data>
+          <Data name="Пріоритет"><value>1</value></Data>
+        </ExtendedData>
+        <TimeStamp><when>2026-01-01T16:00:00Z</when></TimeStamp>
+        <Point><coordinates>38.200262,48.200652,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PT-2004">
+        <name>Ціль 104 – склад</name>
+        <description><![CDATA[Тип: Склад<br>Кількість: 3]]></description>
+        <ExtendedData>
+          <Data name="Тип"><value>Склад</value></Data>
+          <Data name="Пріоритет"><value>3</value></Data>
+        </ExtendedData>
+        <TimeStamp><when>2026-01-01T16:00:00Z</when></TimeStamp>
+        <Point><coordinates>37.801267,48.400148,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PT-2005">
+        <name>Ціль 105 – опорний пункт</name>
+        <description><![CDATA[Тип: ОП<br>Кількість: 2]]></description>
+        <ExtendedData>
+          <Data name="Тип"><value>ОП</value></Data>
+          <Data name="Пріоритет"><value>2</value></Data>
+        </ExtendedData>
+        <TimeStamp><when>2026-01-01T16:00:00Z</when></TimeStamp>
+        <Point><coordinates>36.406256,49.695177,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-001">
+        <name>PL-BG фон 1</name>
+        
+        <Point><coordinates>36.722716,49.717306,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-002">
+        <name>PL-BG фон 2</name>
+        
+        <Point><coordinates>37.937022,48.176562,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-003">
+        <name>PL-BG фон 3</name>
+        
+        <Point><coordinates>36.929458,49.473543,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-004">
+        <name>PL-BG фон 4</name>
+        
+        <Point><coordinates>37.694222,48.259317,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-005">
+        <name>PL-BG фон 5</name>
+        
+        <Point><coordinates>37.195725,49.180956,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-006">
+        <name>PL-BG фон 6</name>
+        
+        <Point><coordinates>37.850905,48.386613,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-007">
+        <name>PL-BG фон 7</name>
+        
+        <Point><coordinates>36.519887,49.273034,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-008">
+        <name>PL-BG фон 8</name>
+        
+        <Point><coordinates>37.492335,48.332611,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-009">
+        <name>PL-BG фон 9</name>
+        
+        <Point><coordinates>36.713262,49.784051,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-010">
+        <name>PL-BG фон 10</name>
+        
+        <Point><coordinates>37.654087,48.108669,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-011">
+        <name>PL-BG фон 11</name>
+        
+        <Point><coordinates>36.873709,49.274553,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-012">
+        <name>PL-BG фон 12</name>
+        
+        <Point><coordinates>37.581296,48.078607,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-013">
+        <name>PL-BG фон 13</name>
+        
+        <Point><coordinates>36.910625,49.358562,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-014">
+        <name>PL-BG фон 14</name>
+        
+        <Point><coordinates>37.874395,48.493194,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-015">
+        <name>PL-BG фон 15</name>
+        
+        <Point><coordinates>36.877338,49.423989,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-016">
+        <name>PL-BG фон 16</name>
+        
+        <Point><coordinates>38.348756,48.206805,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-017">
+        <name>PL-BG фон 17</name>
+        
+        <Point><coordinates>35.997833,49.386877,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-018">
+        <name>PL-BG фон 18</name>
+        
+        <Point><coordinates>37.384189,48.413814,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-019">
+        <name>PL-BG фон 19</name>
+        
+        <Point><coordinates>36.392349,49.349375,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-020">
+        <name>PL-BG фон 20</name>
+        
+        <Point><coordinates>37.347499,48.279305,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-021">
+        <name>PL-BG фон 21</name>
+        
+        <Point><coordinates>36.3295,49.250488,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-022">
+        <name>PL-BG фон 22</name>
+        
+        <Point><coordinates>38.025315,48.084823,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-023">
+        <name>PL-BG фон 23</name>
+        
+        <Point><coordinates>37.148683,49.22642,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-024">
+        <name>PL-BG фон 24</name>
+        
+        <Point><coordinates>37.623158,48.37501,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-025">
+        <name>PL-BG фон 25</name>
+        
+        <Point><coordinates>37.197686,49.519632,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-026">
+        <name>PL-BG фон 26</name>
+        
+        <Point><coordinates>37.355234,48.130275,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-027">
+        <name>PL-BG фон 27</name>
+        
+        <Point><coordinates>36.250041,49.612555,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-028">
+        <name>PL-BG фон 28</name>
+        
+        <Point><coordinates>38.015107,48.184855,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-029">
+        <name>PL-BG фон 29</name>
+        
+        <Point><coordinates>36.146081,49.770819,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-030">
+        <name>PL-BG фон 30</name>
+        
+        <Point><coordinates>37.671276,48.443313,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-031">
+        <name>PL-BG фон 31</name>
+        
+        <Point><coordinates>36.071531,49.289918,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-032">
+        <name>PL-BG фон 32</name>
+        
+        <Point><coordinates>38.085919,48.267337,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-033">
+        <name>PL-BG фон 33</name>
+        
+        <Point><coordinates>36.572378,49.462034,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-034">
+        <name>PL-BG фон 34</name>
+        
+        <Point><coordinates>37.317063,47.953474,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-035">
+        <name>PL-BG фон 35</name>
+        
+        <Point><coordinates>36.519838,49.301849,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-036">
+        <name>PL-BG фон 36</name>
+        
+        <Point><coordinates>37.972844,48.248303,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-037">
+        <name>PL-BG фон 37</name>
+        
+        <Point><coordinates>36.236939,49.792569,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-038">
+        <name>PL-BG фон 38</name>
+        
+        <Point><coordinates>37.828039,48.153285,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-039">
+        <name>PL-BG фон 39</name>
+        
+        <Point><coordinates>36.613498,49.769142,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-040">
+        <name>PL-BG фон 40</name>
+        
+        <Point><coordinates>38.393755,48.19361,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-041">
+        <name>PL-BG фон 41</name>
+        
+        <Point><coordinates>36.638985,49.500226,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-042">
+        <name>PL-BG фон 42</name>
+        
+        <Point><coordinates>37.727645,47.972428,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-043">
+        <name>PL-BG фон 43</name>
+        
+        <Point><coordinates>36.661254,49.379037,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-044">
+        <name>PL-BG фон 44</name>
+        
+        <Point><coordinates>37.299203,47.988758,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-045">
+        <name>PL-BG фон 45</name>
+        
+        <Point><coordinates>36.576362,49.780791,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-046">
+        <name>PL-BG фон 46</name>
+        
+        <Point><coordinates>38.046415,48.454232,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-047">
+        <name>PL-BG фон 47</name>
+        
+        <Point><coordinates>36.00146,49.733155,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-048">
+        <name>PL-BG фон 48</name>
+        
+        <Point><coordinates>37.946471,48.253856,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-049">
+        <name>PL-BG фон 49</name>
+        
+        <Point><coordinates>36.74063,49.523951,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-050">
+        <name>PL-BG фон 50</name>
+        
+        <Point><coordinates>38.279035,48.169052,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-051">
+        <name>PL-BG фон 51</name>
+        
+        <Point><coordinates>36.150231,49.250812,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-052">
+        <name>PL-BG фон 52</name>
+        
+        <Point><coordinates>37.480514,47.959771,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-053">
+        <name>PL-BG фон 53</name>
+        
+        <Point><coordinates>36.779745,49.699496,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-054">
+        <name>PL-BG фон 54</name>
+        
+        <Point><coordinates>37.391852,47.944015,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-055">
+        <name>PL-BG фон 55</name>
+        
+        <Point><coordinates>36.331543,49.80102,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-056">
+        <name>PL-BG фон 56</name>
+        
+        <Point><coordinates>37.312647,48.157892,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-057">
+        <name>PL-BG фон 57</name>
+        
+        <Point><coordinates>37.197916,49.348233,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-058">
+        <name>PL-BG фон 58</name>
+        
+        <Point><coordinates>37.505564,48.364493,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-059">
+        <name>PL-BG фон 59</name>
+        
+        <Point><coordinates>37.172728,49.701397,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-060">
+        <name>PL-BG фон 60</name>
+        
+        <Point><coordinates>37.926479,47.991349,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-061">
+        <name>PL-BG фон 61</name>
+        
+        <Point><coordinates>36.467886,49.679105,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-062">
+        <name>PL-BG фон 62</name>
+        
+        <Point><coordinates>37.479173,48.166809,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-063">
+        <name>PL-BG фон 63</name>
+        
+        <Point><coordinates>36.788768,49.236716,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-064">
+        <name>PL-BG фон 64</name>
+        
+        <Point><coordinates>37.360047,48.306485,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-065">
+        <name>PL-BG фон 65</name>
+        
+        <Point><coordinates>36.473258,49.726451,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-066">
+        <name>PL-BG фон 66</name>
+        
+        <Point><coordinates>37.547026,48.430733,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-067">
+        <name>PL-BG фон 67</name>
+        
+        <Point><coordinates>36.129018,49.59448,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-068">
+        <name>PL-BG фон 68</name>
+        
+        <Point><coordinates>37.404979,48.187597,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-069">
+        <name>PL-BG фон 69</name>
+        
+        <Point><coordinates>36.875802,49.667447,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-070">
+        <name>PL-BG фон 70</name>
+        
+        <Point><coordinates>37.687315,47.983417,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-071">
+        <name>PL-BG фон 71</name>
+        
+        <Point><coordinates>36.196052,49.739187,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-072">
+        <name>PL-BG фон 72</name>
+        
+        <Point><coordinates>37.251255,48.164851,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-073">
+        <name>PL-BG фон 73</name>
+        
+        <Point><coordinates>36.398286,49.674948,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-074">
+        <name>PL-BG фон 74</name>
+        
+        <Point><coordinates>37.464806,48.512186,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-075">
+        <name>PL-BG фон 75</name>
+        
+        <Point><coordinates>36.93036,49.210994,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-076">
+        <name>PL-BG фон 76</name>
+        
+        <Point><coordinates>38.27314,48.45878,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-077">
+        <name>PL-BG фон 77</name>
+        
+        <Point><coordinates>36.0901,49.364481,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-078">
+        <name>PL-BG фон 78</name>
+        
+        <Point><coordinates>38.301875,48.046802,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-079">
+        <name>PL-BG фон 79</name>
+        
+        <Point><coordinates>36.343879,49.37971,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-080">
+        <name>PL-BG фон 80</name>
+        
+        <Point><coordinates>37.304003,48.280383,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-081">
+        <name>PL-BG фон 81</name>
+        
+        <Point><coordinates>36.666576,49.752009,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-082">
+        <name>PL-BG фон 82</name>
+        
+        <Point><coordinates>37.238537,48.186481,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-083">
+        <name>PL-BG фон 83</name>
+        
+        <Point><coordinates>36.494519,49.543596,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-084">
+        <name>PL-BG фон 84</name>
+        
+        <Point><coordinates>38.193785,48.476717,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-085">
+        <name>PL-BG фон 85</name>
+        
+        <Point><coordinates>36.831247,49.181696,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-086">
+        <name>PL-BG фон 86</name>
+        
+        <Point><coordinates>37.899076,48.508036,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-087">
+        <name>PL-BG фон 87</name>
+        
+        <Point><coordinates>37.032268,49.51475,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-088">
+        <name>PL-BG фон 88</name>
+        
+        <Point><coordinates>38.330349,48.380754,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-089">
+        <name>PL-BG фон 89</name>
+        
+        <Point><coordinates>36.082392,49.389863,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-090">
+        <name>PL-BG фон 90</name>
+        
+        <Point><coordinates>37.726256,48.015046,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-091">
+        <name>PL-BG фон 91</name>
+        
+        <Point><coordinates>36.571176,49.769159,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-092">
+        <name>PL-BG фон 92</name>
+        
+        <Point><coordinates>37.513441,48.240317,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-093">
+        <name>PL-BG фон 93</name>
+        
+        <Point><coordinates>36.737046,49.199353,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-094">
+        <name>PL-BG фон 94</name>
+        
+        <Point><coordinates>37.94814,48.496243,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-095">
+        <name>PL-BG фон 95</name>
+        
+        <Point><coordinates>36.203194,49.614385,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-096">
+        <name>PL-BG фон 96</name>
+        
+        <Point><coordinates>38.011766,48.453055,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-097">
+        <name>PL-BG фон 97</name>
+        
+        <Point><coordinates>36.749188,49.572466,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-098">
+        <name>PL-BG фон 98</name>
+        
+        <Point><coordinates>37.355151,48.22605,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-099">
+        <name>PL-BG фон 99</name>
+        
+        <Point><coordinates>36.672655,49.523242,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-100">
+        <name>PL-BG фон 100</name>
+        
+        <Point><coordinates>37.569185,48.132186,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-101">
+        <name>PL-BG фон 101</name>
+        
+        <Point><coordinates>36.576522,49.578931,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-102">
+        <name>PL-BG фон 102</name>
+        
+        <Point><coordinates>37.533334,48.137716,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-103">
+        <name>PL-BG фон 103</name>
+        
+        <Point><coordinates>36.147155,49.605808,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-104">
+        <name>PL-BG фон 104</name>
+        
+        <Point><coordinates>37.436847,48.496097,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-105">
+        <name>PL-BG фон 105</name>
+        
+        <Point><coordinates>37.011909,49.61747,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-106">
+        <name>PL-BG фон 106</name>
+        
+        <Point><coordinates>38.223043,48.489275,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-107">
+        <name>PL-BG фон 107</name>
+        
+        <Point><coordinates>36.976432,49.333206,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-108">
+        <name>PL-BG фон 108</name>
+        
+        <Point><coordinates>37.59871,48.156309,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-109">
+        <name>PL-BG фон 109</name>
+        
+        <Point><coordinates>37.106573,49.202914,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-110">
+        <name>PL-BG фон 110</name>
+        
+        <Point><coordinates>37.331337,47.972847,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-111">
+        <name>PL-BG фон 111</name>
+        
+        <Point><coordinates>36.225152,49.52797,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-112">
+        <name>PL-BG фон 112</name>
+        
+        <Point><coordinates>37.977793,48.145853,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-113">
+        <name>PL-BG фон 113</name>
+        
+        <Point><coordinates>36.771297,49.538741,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-114">
+        <name>PL-BG фон 114</name>
+        
+        <Point><coordinates>38.344572,48.207363,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-115">
+        <name>PL-BG фон 115</name>
+        
+        <Point><coordinates>36.798314,49.423657,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-116">
+        <name>PL-BG фон 116</name>
+        
+        <Point><coordinates>38.336831,48.002894,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-117">
+        <name>PL-BG фон 117</name>
+        
+        <Point><coordinates>36.067359,49.29667,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-118">
+        <name>PL-BG фон 118</name>
+        
+        <Point><coordinates>37.284725,48.392784,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-119">
+        <name>PL-BG фон 119</name>
+        
+        <Point><coordinates>36.529658,49.732244,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-120">
+        <name>PL-BG фон 120</name>
+        
+        <Point><coordinates>38.324686,47.948232,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-121">
+        <name>PL-BG фон 121</name>
+        
+        <Point><coordinates>36.183517,49.367799,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-122">
+        <name>PL-BG фон 122</name>
+        
+        <Point><coordinates>38.32104,48.129087,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-123">
+        <name>PL-BG фон 123</name>
+        
+        <Point><coordinates>36.618034,49.791556,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-124">
+        <name>PL-BG фон 124</name>
+        
+        <Point><coordinates>37.422053,48.25934,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-125">
+        <name>PL-BG фон 125</name>
+        
+        <Point><coordinates>36.679552,49.245703,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-126">
+        <name>PL-BG фон 126</name>
+        
+        <Point><coordinates>37.885053,48.476509,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-127">
+        <name>PL-BG фон 127</name>
+        
+        <Point><coordinates>36.026513,49.583419,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-128">
+        <name>PL-BG фон 128</name>
+        
+        <Point><coordinates>37.308693,48.444636,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-129">
+        <name>PL-BG фон 129</name>
+        
+        <Point><coordinates>36.31785,49.808421,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-130">
+        <name>PL-BG фон 130</name>
+        
+        <Point><coordinates>37.464256,48.268498,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-131">
+        <name>PL-BG фон 131</name>
+        
+        <Point><coordinates>36.789249,49.735934,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-132">
+        <name>PL-BG фон 132</name>
+        
+        <Point><coordinates>38.138524,48.42964,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-133">
+        <name>PL-BG фон 133</name>
+        
+        <Point><coordinates>36.32471,49.447889,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-134">
+        <name>PL-BG фон 134</name>
+        
+        <Point><coordinates>38.234177,48.328711,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-135">
+        <name>PL-BG фон 135</name>
+        
+        <Point><coordinates>36.291984,49.427224,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-136">
+        <name>PL-BG фон 136</name>
+        
+        <Point><coordinates>37.615792,47.930731,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-137">
+        <name>PL-BG фон 137</name>
+        
+        <Point><coordinates>36.509544,49.294109,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-138">
+        <name>PL-BG фон 138</name>
+        
+        <Point><coordinates>38.016963,48.009689,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-139">
+        <name>PL-BG фон 139</name>
+        
+        <Point><coordinates>36.783583,49.739867,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-140">
+        <name>PL-BG фон 140</name>
+        
+        <Point><coordinates>37.771319,48.425995,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-141">
+        <name>PL-BG фон 141</name>
+        
+        <Point><coordinates>37.063745,49.216928,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-142">
+        <name>PL-BG фон 142</name>
+        
+        <Point><coordinates>38.378396,48.440236,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-143">
+        <name>PL-BG фон 143</name>
+        
+        <Point><coordinates>36.156302,49.673375,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-144">
+        <name>PL-BG фон 144</name>
+        
+        <Point><coordinates>38.250795,47.906411,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-145">
+        <name>PL-BG фон 145</name>
+        
+        <Point><coordinates>36.269998,49.537318,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-146">
+        <name>PL-BG фон 146</name>
+        
+        <Point><coordinates>37.862497,48.169242,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-147">
+        <name>PL-BG фон 147</name>
+        
+        <Point><coordinates>35.992601,49.321615,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-148">
+        <name>PL-BG фон 148</name>
+        
+        <Point><coordinates>38.291299,48.115281,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-149">
+        <name>PL-BG фон 149</name>
+        
+        <Point><coordinates>36.905563,49.408871,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-150">
+        <name>PL-BG фон 150</name>
+        
+        <Point><coordinates>38.349455,48.174421,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-151">
+        <name>PL-BG фон 151</name>
+        
+        <Point><coordinates>37.094065,49.637476,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-152">
+        <name>PL-BG фон 152</name>
+        
+        <Point><coordinates>37.547731,48.051043,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-153">
+        <name>PL-BG фон 153</name>
+        
+        <Point><coordinates>36.759631,49.600944,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-154">
+        <name>PL-BG фон 154</name>
+        
+        <Point><coordinates>37.657125,47.97831,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-155">
+        <name>PL-BG фон 155</name>
+        
+        <Point><coordinates>36.700382,49.499971,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-156">
+        <name>PL-BG фон 156</name>
+        
+        <Point><coordinates>37.960783,47.915452,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-157">
+        <name>PL-BG фон 157</name>
+        
+        <Point><coordinates>35.995323,49.430085,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-158">
+        <name>PL-BG фон 158</name>
+        
+        <Point><coordinates>37.315088,48.396171,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-159">
+        <name>PL-BG фон 159</name>
+        
+        <Point><coordinates>36.725791,49.455143,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-160">
+        <name>PL-BG фон 160</name>
+        
+        <Point><coordinates>38.289921,48.388568,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-161">
+        <name>PL-BG фон 161</name>
+        
+        <Point><coordinates>36.567551,49.64446,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-162">
+        <name>PL-BG фон 162</name>
+        
+        <Point><coordinates>38.392903,48.01253,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-163">
+        <name>PL-BG фон 163</name>
+        
+        <Point><coordinates>37.006584,49.502145,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-164">
+        <name>PL-BG фон 164</name>
+        
+        <Point><coordinates>38.114564,48.012449,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-165">
+        <name>PL-BG фон 165</name>
+        
+        <Point><coordinates>36.002267,49.785372,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-166">
+        <name>PL-BG фон 166</name>
+        
+        <Point><coordinates>38.332831,47.968762,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-167">
+        <name>PL-BG фон 167</name>
+        
+        <Point><coordinates>36.940042,49.816473,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-168">
+        <name>PL-BG фон 168</name>
+        
+        <Point><coordinates>37.639972,48.427466,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-169">
+        <name>PL-BG фон 169</name>
+        
+        <Point><coordinates>36.017478,49.282002,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-170">
+        <name>PL-BG фон 170</name>
+        
+        <Point><coordinates>38.120724,48.128679,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-171">
+        <name>PL-BG фон 171</name>
+        
+        <Point><coordinates>36.079806,49.288723,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-172">
+        <name>PL-BG фон 172</name>
+        
+        <Point><coordinates>37.874481,48.132559,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-173">
+        <name>PL-BG фон 173</name>
+        
+        <Point><coordinates>36.328116,49.485831,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-174">
+        <name>PL-BG фон 174</name>
+        
+        <Point><coordinates>37.365313,48.068781,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-175">
+        <name>PL-BG фон 175</name>
+        
+        <Point><coordinates>36.515347,49.236702,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-176">
+        <name>PL-BG фон 176</name>
+        
+        <Point><coordinates>37.240697,48.402684,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-177">
+        <name>PL-BG фон 177</name>
+        
+        <Point><coordinates>36.601367,49.359452,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-178">
+        <name>PL-BG фон 178</name>
+        
+        <Point><coordinates>37.445201,48.317192,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-179">
+        <name>PL-BG фон 179</name>
+        
+        <Point><coordinates>36.342186,49.392181,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-180">
+        <name>PL-BG фон 180</name>
+        
+        <Point><coordinates>37.660006,48.364146,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-181">
+        <name>PL-BG фон 181</name>
+        
+        <Point><coordinates>36.343964,49.437496,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-182">
+        <name>PL-BG фон 182</name>
+        
+        <Point><coordinates>37.28488,48.234205,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-183">
+        <name>PL-BG фон 183</name>
+        
+        <Point><coordinates>37.01916,49.623648,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-184">
+        <name>PL-BG фон 184</name>
+        
+        <Point><coordinates>37.570645,48.205572,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-185">
+        <name>PL-BG фон 185</name>
+        
+        <Point><coordinates>36.827139,49.784187,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-186">
+        <name>PL-BG фон 186</name>
+        
+        <Point><coordinates>38.138469,48.340962,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-187">
+        <name>PL-BG фон 187</name>
+        
+        <Point><coordinates>36.762683,49.75195,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-188">
+        <name>PL-BG фон 188</name>
+        
+        <Point><coordinates>38.13121,48.102894,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-189">
+        <name>PL-BG фон 189</name>
+        
+        <Point><coordinates>37.210264,49.576724,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-190">
+        <name>PL-BG фон 190</name>
+        
+        <Point><coordinates>37.369592,48.161057,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-191">
+        <name>PL-BG фон 191</name>
+        
+        <Point><coordinates>36.639269,49.188713,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-192">
+        <name>PL-BG фон 192</name>
+        
+        <Point><coordinates>37.722943,47.912771,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-193">
+        <name>PL-BG фон 193</name>
+        
+        <Point><coordinates>36.232529,49.360084,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-194">
+        <name>PL-BG фон 194</name>
+        
+        <Point><coordinates>38.099084,48.171886,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-195">
+        <name>PL-BG фон 195</name>
+        
+        <Point><coordinates>36.291945,49.423068,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-196">
+        <name>PL-BG фон 196</name>
+        
+        <Point><coordinates>37.493416,48.27788,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-197">
+        <name>PL-BG фон 197</name>
+        
+        <Point><coordinates>36.784523,49.781891,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-198">
+        <name>PL-BG фон 198</name>
+        
+        <Point><coordinates>38.09793,47.881821,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-199">
+        <name>PL-BG фон 199</name>
+        
+        <Point><coordinates>36.817445,49.808907,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-200">
+        <name>PL-BG фон 200</name>
+        
+        <Point><coordinates>38.055591,48.490906,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-201">
+        <name>PL-BG фон 201</name>
+        
+        <Point><coordinates>35.994258,49.401351,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-202">
+        <name>PL-BG фон 202</name>
+        
+        <Point><coordinates>37.487389,47.96376,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-203">
+        <name>PL-BG фон 203</name>
+        
+        <Point><coordinates>37.018485,49.740046,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-204">
+        <name>PL-BG фон 204</name>
+        
+        <Point><coordinates>37.358883,48.45699,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-205">
+        <name>PL-BG фон 205</name>
+        
+        <Point><coordinates>36.824611,49.639296,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-206">
+        <name>PL-BG фон 206</name>
+        
+        <Point><coordinates>37.757535,47.964912,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-207">
+        <name>PL-BG фон 207</name>
+        
+        <Point><coordinates>36.088846,49.257261,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-208">
+        <name>PL-BG фон 208</name>
+        
+        <Point><coordinates>38.125702,48.105415,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-209">
+        <name>PL-BG фон 209</name>
+        
+        <Point><coordinates>35.998552,49.410162,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-210">
+        <name>PL-BG фон 210</name>
+        
+        <Point><coordinates>37.854872,48.1212,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-211">
+        <name>PL-BG фон 211</name>
+        
+        <Point><coordinates>36.234369,49.379172,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-212">
+        <name>PL-BG фон 212</name>
+        
+        <Point><coordinates>38.060366,48.133749,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-213">
+        <name>PL-BG фон 213</name>
+        
+        <Point><coordinates>36.195972,49.348522,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-214">
+        <name>PL-BG фон 214</name>
+        
+        <Point><coordinates>38.077359,47.940045,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-215">
+        <name>PL-BG фон 215</name>
+        
+        <Point><coordinates>36.786361,49.297016,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-216">
+        <name>PL-BG фон 216</name>
+        
+        <Point><coordinates>37.284471,48.258591,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-217">
+        <name>PL-BG фон 217</name>
+        
+        <Point><coordinates>36.320082,49.672223,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-218">
+        <name>PL-BG фон 218</name>
+        
+        <Point><coordinates>38.148002,48.174913,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-219">
+        <name>PL-BG фон 219</name>
+        
+        <Point><coordinates>36.017768,49.792394,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-220">
+        <name>PL-BG фон 220</name>
+        
+        <Point><coordinates>38.36248,47.986097,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-221">
+        <name>PL-BG фон 221</name>
+        
+        <Point><coordinates>36.304538,49.57911,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-222">
+        <name>PL-BG фон 222</name>
+        
+        <Point><coordinates>38.09784,48.324901,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-223">
+        <name>PL-BG фон 223</name>
+        
+        <Point><coordinates>36.196802,49.777957,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-224">
+        <name>PL-BG фон 224</name>
+        
+        <Point><coordinates>37.437751,48.093905,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-225">
+        <name>PL-BG фон 225</name>
+        
+        <Point><coordinates>36.916598,49.248739,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-226">
+        <name>PL-BG фон 226</name>
+        
+        <Point><coordinates>37.436777,48.244057,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-227">
+        <name>PL-BG фон 227</name>
+        
+        <Point><coordinates>37.17372,49.742951,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-228">
+        <name>PL-BG фон 228</name>
+        
+        <Point><coordinates>38.215535,48.080947,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-229">
+        <name>PL-BG фон 229</name>
+        
+        <Point><coordinates>36.680544,49.340848,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-230">
+        <name>PL-BG фон 230</name>
+        
+        <Point><coordinates>37.207919,48.196468,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-231">
+        <name>PL-BG фон 231</name>
+        
+        <Point><coordinates>36.084748,49.219954,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-232">
+        <name>PL-BG фон 232</name>
+        
+        <Point><coordinates>37.185375,48.163607,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-233">
+        <name>PL-BG фон 233</name>
+        
+        <Point><coordinates>36.040679,49.704924,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-234">
+        <name>PL-BG фон 234</name>
+        
+        <Point><coordinates>37.590406,48.467173,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-235">
+        <name>PL-BG фон 235</name>
+        
+        <Point><coordinates>36.196124,49.683596,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-236">
+        <name>PL-BG фон 236</name>
+        
+        <Point><coordinates>37.727279,48.129283,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-237">
+        <name>PL-BG фон 237</name>
+        
+        <Point><coordinates>36.123655,49.296191,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-238">
+        <name>PL-BG фон 238</name>
+        
+        <Point><coordinates>37.333584,48.400398,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-239">
+        <name>PL-BG фон 239</name>
+        
+        <Point><coordinates>35.987346,49.522741,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-240">
+        <name>PL-BG фон 240</name>
+        
+        <Point><coordinates>37.191113,48.387432,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-241">
+        <name>PL-BG фон 241</name>
+        
+        <Point><coordinates>36.431518,49.528767,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-242">
+        <name>PL-BG фон 242</name>
+        
+        <Point><coordinates>37.395817,48.489486,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-243">
+        <name>PL-BG фон 243</name>
+        
+        <Point><coordinates>37.159166,49.537831,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-244">
+        <name>PL-BG фон 244</name>
+        
+        <Point><coordinates>38.05094,48.456025,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-245">
+        <name>PL-BG фон 245</name>
+        
+        <Point><coordinates>36.598833,49.737067,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-246">
+        <name>PL-BG фон 246</name>
+        
+        <Point><coordinates>37.529886,48.185278,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-247">
+        <name>PL-BG фон 247</name>
+        
+        <Point><coordinates>36.288407,49.456125,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-248">
+        <name>PL-BG фон 248</name>
+        
+        <Point><coordinates>37.751592,48.093828,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-249">
+        <name>PL-BG фон 249</name>
+        
+        <Point><coordinates>37.010154,49.241354,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-250">
+        <name>PL-BG фон 250</name>
+        
+        <Point><coordinates>38.307478,47.958307,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-251">
+        <name>PL-BG фон 251</name>
+        
+        <Point><coordinates>36.807335,49.733306,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-252">
+        <name>PL-BG фон 252</name>
+        
+        <Point><coordinates>38.175345,48.131217,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-253">
+        <name>PL-BG фон 253</name>
+        
+        <Point><coordinates>37.13172,49.450037,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-254">
+        <name>PL-BG фон 254</name>
+        
+        <Point><coordinates>37.314714,47.909218,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-255">
+        <name>PL-BG фон 255</name>
+        
+        <Point><coordinates>36.272875,49.319221,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-256">
+        <name>PL-BG фон 256</name>
+        
+        <Point><coordinates>37.274915,48.21541,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-257">
+        <name>PL-BG фон 257</name>
+        
+        <Point><coordinates>36.047054,49.670483,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-258">
+        <name>PL-BG фон 258</name>
+        
+        <Point><coordinates>38.054333,48.080172,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-259">
+        <name>PL-BG фон 259</name>
+        
+        <Point><coordinates>36.091644,49.38847,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-260">
+        <name>PL-BG фон 260</name>
+        
+        <Point><coordinates>37.426842,48.305159,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-261">
+        <name>PL-BG фон 261</name>
+        
+        <Point><coordinates>36.721336,49.533796,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-262">
+        <name>PL-BG фон 262</name>
+        
+        <Point><coordinates>38.100301,48.196111,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-263">
+        <name>PL-BG фон 263</name>
+        
+        <Point><coordinates>37.143038,49.503995,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-264">
+        <name>PL-BG фон 264</name>
+        
+        <Point><coordinates>37.304273,47.927118,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-265">
+        <name>PL-BG фон 265</name>
+        
+        <Point><coordinates>36.507864,49.530746,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-266">
+        <name>PL-BG фон 266</name>
+        
+        <Point><coordinates>37.44516,48.281086,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-267">
+        <name>PL-BG фон 267</name>
+        
+        <Point><coordinates>36.955447,49.748694,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-268">
+        <name>PL-BG фон 268</name>
+        
+        <Point><coordinates>37.209848,48.366098,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-269">
+        <name>PL-BG фон 269</name>
+        
+        <Point><coordinates>37.100834,49.70321,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-270">
+        <name>PL-BG фон 270</name>
+        
+        <Point><coordinates>37.897612,48.113102,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-271">
+        <name>PL-BG фон 271</name>
+        
+        <Point><coordinates>36.846852,49.255795,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-272">
+        <name>PL-BG фон 272</name>
+        
+        <Point><coordinates>38.114211,48.354306,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-273">
+        <name>PL-BG фон 273</name>
+        
+        <Point><coordinates>36.577339,49.376599,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-274">
+        <name>PL-BG фон 274</name>
+        
+        <Point><coordinates>37.288002,48.176059,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-275">
+        <name>PL-BG фон 275</name>
+        
+        <Point><coordinates>36.32578,49.208156,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-276">
+        <name>PL-BG фон 276</name>
+        
+        <Point><coordinates>37.980375,48.508246,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-277">
+        <name>PL-BG фон 277</name>
+        
+        <Point><coordinates>36.177295,49.646943,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-278">
+        <name>PL-BG фон 278</name>
+        
+        <Point><coordinates>37.708779,48.317581,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-279">
+        <name>PL-BG фон 279</name>
+        
+        <Point><coordinates>36.390338,49.211108,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-280">
+        <name>PL-BG фон 280</name>
+        
+        <Point><coordinates>37.723649,48.112277,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-281">
+        <name>PL-BG фон 281</name>
+        
+        <Point><coordinates>36.325883,49.286054,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-282">
+        <name>PL-BG фон 282</name>
+        
+        <Point><coordinates>37.582917,48.414931,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-283">
+        <name>PL-BG фон 283</name>
+        
+        <Point><coordinates>36.648161,49.247303,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-284">
+        <name>PL-BG фон 284</name>
+        
+        <Point><coordinates>37.918756,48.496976,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-285">
+        <name>PL-BG фон 285</name>
+        
+        <Point><coordinates>36.556921,49.76629,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-286">
+        <name>PL-BG фон 286</name>
+        
+        <Point><coordinates>38.354305,47.958006,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-287">
+        <name>PL-BG фон 287</name>
+        
+        <Point><coordinates>36.531444,49.719851,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-288">
+        <name>PL-BG фон 288</name>
+        
+        <Point><coordinates>37.81916,47.925688,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-289">
+        <name>PL-BG фон 289</name>
+        
+        <Point><coordinates>36.047511,49.696122,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-290">
+        <name>PL-BG фон 290</name>
+        
+        <Point><coordinates>38.377568,48.107163,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-291">
+        <name>PL-BG фон 291</name>
+        
+        <Point><coordinates>36.864182,49.672491,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-292">
+        <name>PL-BG фон 292</name>
+        
+        <Point><coordinates>37.997497,47.929208,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-293">
+        <name>PL-BG фон 293</name>
+        
+        <Point><coordinates>36.47395,49.58018,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-294">
+        <name>PL-BG фон 294</name>
+        
+        <Point><coordinates>38.103223,48.510871,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-295">
+        <name>PL-BG фон 295</name>
+        
+        <Point><coordinates>36.840363,49.752167,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-296">
+        <name>PL-BG фон 296</name>
+        
+        <Point><coordinates>37.589208,48.277038,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-297">
+        <name>PL-BG фон 297</name>
+        
+        <Point><coordinates>36.997737,49.447202,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-298">
+        <name>PL-BG фон 298</name>
+        
+        <Point><coordinates>37.368695,48.323127,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-299">
+        <name>PL-BG фон 299</name>
+        
+        <Point><coordinates>36.135488,49.214033,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-300">
+        <name>PL-BG фон 300</name>
+        
+        <Point><coordinates>38.240045,48.159024,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-301">
+        <name>PL-BG фон 301</name>
+        
+        <Point><coordinates>36.772848,49.397839,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-302">
+        <name>PL-BG фон 302</name>
+        
+        <Point><coordinates>37.472611,48.032394,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-303">
+        <name>PL-BG фон 303</name>
+        
+        <Point><coordinates>36.178112,49.726995,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-304">
+        <name>PL-BG фон 304</name>
+        
+        <Point><coordinates>38.234755,47.905114,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-305">
+        <name>PL-BG фон 305</name>
+        
+        <Point><coordinates>36.354446,49.241337,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-306">
+        <name>PL-BG фон 306</name>
+        
+        <Point><coordinates>37.237106,48.432604,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-307">
+        <name>PL-BG фон 307</name>
+        
+        <Point><coordinates>36.327533,49.24469,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-308">
+        <name>PL-BG фон 308</name>
+        
+        <Point><coordinates>37.322944,48.426374,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-309">
+        <name>PL-BG фон 309</name>
+        
+        <Point><coordinates>36.915658,49.496312,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-310">
+        <name>PL-BG фон 310</name>
+        
+        <Point><coordinates>37.618321,48.003997,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-311">
+        <name>PL-BG фон 311</name>
+        
+        <Point><coordinates>36.522659,49.345476,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-312">
+        <name>PL-BG фон 312</name>
+        
+        <Point><coordinates>38.080134,48.391234,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-313">
+        <name>PL-BG фон 313</name>
+        
+        <Point><coordinates>36.775428,49.481455,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-314">
+        <name>PL-BG фон 314</name>
+        
+        <Point><coordinates>37.246427,48.465279,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-315">
+        <name>PL-BG фон 315</name>
+        
+        <Point><coordinates>37.138908,49.382473,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-316">
+        <name>PL-BG фон 316</name>
+        
+        <Point><coordinates>38.168072,48.083797,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-317">
+        <name>PL-BG фон 317</name>
+        
+        <Point><coordinates>37.202267,49.610104,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-318">
+        <name>PL-BG фон 318</name>
+        
+        <Point><coordinates>37.514634,48.470127,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-319">
+        <name>PL-BG фон 319</name>
+        
+        <Point><coordinates>37.038889,49.769795,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-320">
+        <name>PL-BG фон 320</name>
+        
+        <Point><coordinates>38.161199,48.144931,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-321">
+        <name>PL-BG фон 321</name>
+        
+        <Point><coordinates>36.224457,49.524287,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-322">
+        <name>PL-BG фон 322</name>
+        
+        <Point><coordinates>37.252452,48.426611,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-323">
+        <name>PL-BG фон 323</name>
+        
+        <Point><coordinates>37.204491,49.596025,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-324">
+        <name>PL-BG фон 324</name>
+        
+        <Point><coordinates>37.333783,48.431486,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-325">
+        <name>PL-BG фон 325</name>
+        
+        <Point><coordinates>36.602295,49.273672,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-326">
+        <name>PL-BG фон 326</name>
+        
+        <Point><coordinates>37.502515,48.306243,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-327">
+        <name>PL-BG фон 327</name>
+        
+        <Point><coordinates>36.532569,49.504385,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-328">
+        <name>PL-BG фон 328</name>
+        
+        <Point><coordinates>38.015867,48.423055,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-329">
+        <name>PL-BG фон 329</name>
+        
+        <Point><coordinates>36.237848,49.347095,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-330">
+        <name>PL-BG фон 330</name>
+        
+        <Point><coordinates>37.634928,48.505101,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-331">
+        <name>PL-BG фон 331</name>
+        
+        <Point><coordinates>37.17219,49.646317,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-332">
+        <name>PL-BG фон 332</name>
+        
+        <Point><coordinates>37.892384,48.415766,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-333">
+        <name>PL-BG фон 333</name>
+        
+        <Point><coordinates>36.256702,49.335331,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-334">
+        <name>PL-BG фон 334</name>
+        
+        <Point><coordinates>37.994319,48.485084,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-335">
+        <name>PL-BG фон 335</name>
+        
+        <Point><coordinates>36.066118,49.317255,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-336">
+        <name>PL-BG фон 336</name>
+        
+        <Point><coordinates>37.4922,48.486054,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-337">
+        <name>PL-BG фон 337</name>
+        
+        <Point><coordinates>36.268648,49.412496,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-338">
+        <name>PL-BG фон 338</name>
+        
+        <Point><coordinates>38.21028,48.221268,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-339">
+        <name>PL-BG фон 339</name>
+        
+        <Point><coordinates>36.644599,49.603946,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-340">
+        <name>PL-BG фон 340</name>
+        
+        <Point><coordinates>37.998931,47.883023,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-341">
+        <name>PL-BG фон 341</name>
+        
+        <Point><coordinates>36.685108,49.636395,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-342">
+        <name>PL-BG фон 342</name>
+        
+        <Point><coordinates>38.262886,48.204763,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-343">
+        <name>PL-BG фон 343</name>
+        
+        <Point><coordinates>36.162586,49.364396,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-344">
+        <name>PL-BG фон 344</name>
+        
+        <Point><coordinates>37.725118,48.224318,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-345">
+        <name>PL-BG фон 345</name>
+        
+        <Point><coordinates>37.188534,49.327359,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-346">
+        <name>PL-BG фон 346</name>
+        
+        <Point><coordinates>38.098713,48.089638,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-347">
+        <name>PL-BG фон 347</name>
+        
+        <Point><coordinates>36.854369,49.638367,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-348">
+        <name>PL-BG фон 348</name>
+        
+        <Point><coordinates>38.250529,48.516813,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-349">
+        <name>PL-BG фон 349</name>
+        
+        <Point><coordinates>37.031124,49.370523,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-350">
+        <name>PL-BG фон 350</name>
+        
+        <Point><coordinates>38.391372,48.101918,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-351">
+        <name>PL-BG фон 351</name>
+        
+        <Point><coordinates>36.171845,49.305296,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-352">
+        <name>PL-BG фон 352</name>
+        
+        <Point><coordinates>37.689107,47.909711,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-353">
+        <name>PL-BG фон 353</name>
+        
+        <Point><coordinates>36.738716,49.742869,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-354">
+        <name>PL-BG фон 354</name>
+        
+        <Point><coordinates>38.310419,48.053565,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-355">
+        <name>PL-BG фон 355</name>
+        
+        <Point><coordinates>36.282962,49.772001,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-356">
+        <name>PL-BG фон 356</name>
+        
+        <Point><coordinates>37.809878,48.415559,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-357">
+        <name>PL-BG фон 357</name>
+        
+        <Point><coordinates>36.165853,49.409434,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-358">
+        <name>PL-BG фон 358</name>
+        
+        <Point><coordinates>37.716841,48.179134,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-359">
+        <name>PL-BG фон 359</name>
+        
+        <Point><coordinates>36.863008,49.498351,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-360">
+        <name>PL-BG фон 360</name>
+        
+        <Point><coordinates>38.310106,48.095553,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-361">
+        <name>PL-BG фон 361</name>
+        
+        <Point><coordinates>37.146122,49.259279,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-362">
+        <name>PL-BG фон 362</name>
+        
+        <Point><coordinates>37.793357,47.975848,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-363">
+        <name>PL-BG фон 363</name>
+        
+        <Point><coordinates>36.066763,49.639351,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-364">
+        <name>PL-BG фон 364</name>
+        
+        <Point><coordinates>38.131308,48.048871,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-365">
+        <name>PL-BG фон 365</name>
+        
+        <Point><coordinates>37.164684,49.330745,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-366">
+        <name>PL-BG фон 366</name>
+        
+        <Point><coordinates>37.963955,48.278863,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-367">
+        <name>PL-BG фон 367</name>
+        
+        <Point><coordinates>36.003458,49.693633,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-368">
+        <name>PL-BG фон 368</name>
+        
+        <Point><coordinates>37.795092,48.197036,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-369">
+        <name>PL-BG фон 369</name>
+        
+        <Point><coordinates>36.70875,49.559659,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-370">
+        <name>PL-BG фон 370</name>
+        
+        <Point><coordinates>38.169385,48.418829,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-371">
+        <name>PL-BG фон 371</name>
+        
+        <Point><coordinates>36.465162,49.706671,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-372">
+        <name>PL-BG фон 372</name>
+        
+        <Point><coordinates>37.993307,48.44506,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-373">
+        <name>PL-BG фон 373</name>
+        
+        <Point><coordinates>36.40261,49.77087,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-374">
+        <name>PL-BG фон 374</name>
+        
+        <Point><coordinates>37.915921,47.935977,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-375">
+        <name>PL-BG фон 375</name>
+        
+        <Point><coordinates>37.006186,49.71514,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-376">
+        <name>PL-BG фон 376</name>
+        
+        <Point><coordinates>37.522502,47.9605,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-377">
+        <name>PL-BG фон 377</name>
+        
+        <Point><coordinates>36.528431,49.512196,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-378">
+        <name>PL-BG фон 378</name>
+        
+        <Point><coordinates>38.137886,48.157019,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-379">
+        <name>PL-BG фон 379</name>
+        
+        <Point><coordinates>36.267923,49.325309,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-380">
+        <name>PL-BG фон 380</name>
+        
+        <Point><coordinates>38.364675,48.460495,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-381">
+        <name>PL-BG фон 381</name>
+        
+        <Point><coordinates>36.862116,49.327543,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-382">
+        <name>PL-BG фон 382</name>
+        
+        <Point><coordinates>37.906837,48.417772,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-383">
+        <name>PL-BG фон 383</name>
+        
+        <Point><coordinates>36.431205,49.666406,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-384">
+        <name>PL-BG фон 384</name>
+        
+        <Point><coordinates>37.923759,48.265232,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-385">
+        <name>PL-BG фон 385</name>
+        
+        <Point><coordinates>36.685907,49.181552,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-386">
+        <name>PL-BG фон 386</name>
+        
+        <Point><coordinates>38.410686,47.90813,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-387">
+        <name>PL-BG фон 387</name>
+        
+        <Point><coordinates>36.694652,49.780564,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-388">
+        <name>PL-BG фон 388</name>
+        
+        <Point><coordinates>37.524115,48.018557,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-389">
+        <name>PL-BG фон 389</name>
+        
+        <Point><coordinates>36.764187,49.618223,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-390">
+        <name>PL-BG фон 390</name>
+        
+        <Point><coordinates>37.970311,48.203891,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-391">
+        <name>PL-BG фон 391</name>
+        
+        <Point><coordinates>36.289024,49.687504,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-392">
+        <name>PL-BG фон 392</name>
+        
+        <Point><coordinates>37.226528,48.092772,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-393">
+        <name>PL-BG фон 393</name>
+        
+        <Point><coordinates>36.485727,49.409343,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-394">
+        <name>PL-BG фон 394</name>
+        
+        <Point><coordinates>37.813852,48.005676,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-395">
+        <name>PL-BG фон 395</name>
+        
+        <Point><coordinates>36.719556,49.388511,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-396">
+        <name>PL-BG фон 396</name>
+        
+        <Point><coordinates>38.172809,47.947672,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-397">
+        <name>PL-BG фон 397</name>
+        
+        <Point><coordinates>36.106445,49.381497,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-398">
+        <name>PL-BG фон 398</name>
+        
+        <Point><coordinates>38.165761,48.108109,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-399">
+        <name>PL-BG фон 399</name>
+        
+        <Point><coordinates>36.641588,49.442669,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-400">
+        <name>PL-BG фон 400</name>
+        
+        <Point><coordinates>37.614621,48.07814,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-401">
+        <name>PL-BG фон 401</name>
+        
+        <Point><coordinates>37.128203,49.234738,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-402">
+        <name>PL-BG фон 402</name>
+        
+        <Point><coordinates>38.353054,48.065152,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-403">
+        <name>PL-BG фон 403</name>
+        
+        <Point><coordinates>36.400989,49.724143,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-404">
+        <name>PL-BG фон 404</name>
+        
+        <Point><coordinates>37.273603,48.398768,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-405">
+        <name>PL-BG фон 405</name>
+        
+        <Point><coordinates>36.885032,49.700044,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-406">
+        <name>PL-BG фон 406</name>
+        
+        <Point><coordinates>37.408213,48.059981,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-407">
+        <name>PL-BG фон 407</name>
+        
+        <Point><coordinates>36.513876,49.310683,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-408">
+        <name>PL-BG фон 408</name>
+        
+        <Point><coordinates>37.755245,47.973268,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-409">
+        <name>PL-BG фон 409</name>
+        
+        <Point><coordinates>36.282956,49.357697,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-410">
+        <name>PL-BG фон 410</name>
+        
+        <Point><coordinates>38.37637,48.14582,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-411">
+        <name>PL-BG фон 411</name>
+        
+        <Point><coordinates>36.19145,49.210692,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-412">
+        <name>PL-BG фон 412</name>
+        
+        <Point><coordinates>37.942063,48.016992,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-413">
+        <name>PL-BG фон 413</name>
+        
+        <Point><coordinates>36.780761,49.353051,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-414">
+        <name>PL-BG фон 414</name>
+        
+        <Point><coordinates>37.761469,48.373288,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-415">
+        <name>PL-BG фон 415</name>
+        
+        <Point><coordinates>37.161802,49.538531,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-416">
+        <name>PL-BG фон 416</name>
+        
+        <Point><coordinates>37.956347,47.881786,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-417">
+        <name>PL-BG фон 417</name>
+        
+        <Point><coordinates>36.959407,49.754644,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-418">
+        <name>PL-BG фон 418</name>
+        
+        <Point><coordinates>37.624294,48.301775,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-419">
+        <name>PL-BG фон 419</name>
+        
+        <Point><coordinates>36.964447,49.31269,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-420">
+        <name>PL-BG фон 420</name>
+        
+        <Point><coordinates>37.436133,48.136327,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-421">
+        <name>PL-BG фон 421</name>
+        
+        <Point><coordinates>37.113861,49.413696,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-422">
+        <name>PL-BG фон 422</name>
+        
+        <Point><coordinates>38.24342,48.063478,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-423">
+        <name>PL-BG фон 423</name>
+        
+        <Point><coordinates>36.523389,49.267773,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-424">
+        <name>PL-BG фон 424</name>
+        
+        <Point><coordinates>37.616147,48.214448,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-425">
+        <name>PL-BG фон 425</name>
+        
+        <Point><coordinates>36.074809,49.233967,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-426">
+        <name>PL-BG фон 426</name>
+        
+        <Point><coordinates>37.84944,48.410099,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-427">
+        <name>PL-BG фон 427</name>
+        
+        <Point><coordinates>36.467944,49.753356,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-428">
+        <name>PL-BG фон 428</name>
+        
+        <Point><coordinates>38.2486,47.889598,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-429">
+        <name>PL-BG фон 429</name>
+        
+        <Point><coordinates>36.120978,49.194973,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-430">
+        <name>PL-BG фон 430</name>
+        
+        <Point><coordinates>38.410837,48.457824,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-431">
+        <name>PL-BG фон 431</name>
+        
+        <Point><coordinates>36.849296,49.789665,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-432">
+        <name>PL-BG фон 432</name>
+        
+        <Point><coordinates>37.713791,48.010095,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-433">
+        <name>PL-BG фон 433</name>
+        
+        <Point><coordinates>36.655508,49.743095,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-434">
+        <name>PL-BG фон 434</name>
+        
+        <Point><coordinates>37.858975,47.886434,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-435">
+        <name>PL-BG фон 435</name>
+        
+        <Point><coordinates>36.131588,49.199889,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-436">
+        <name>PL-BG фон 436</name>
+        
+        <Point><coordinates>38.370366,48.297356,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-437">
+        <name>PL-BG фон 437</name>
+        
+        <Point><coordinates>36.740317,49.733927,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-438">
+        <name>PL-BG фон 438</name>
+        
+        <Point><coordinates>38.338285,48.133988,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-439">
+        <name>PL-BG фон 439</name>
+        
+        <Point><coordinates>37.154846,49.466647,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-440">
+        <name>PL-BG фон 440</name>
+        
+        <Point><coordinates>37.635497,47.932059,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-441">
+        <name>PL-BG фон 441</name>
+        
+        <Point><coordinates>36.886065,49.434515,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-442">
+        <name>PL-BG фон 442</name>
+        
+        <Point><coordinates>38.223136,48.306939,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-443">
+        <name>PL-BG фон 443</name>
+        
+        <Point><coordinates>36.358217,49.583615,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-444">
+        <name>PL-BG фон 444</name>
+        
+        <Point><coordinates>38.084434,48.17435,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-445">
+        <name>PL-BG фон 445</name>
+        
+        <Point><coordinates>36.57642,49.268634,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-446">
+        <name>PL-BG фон 446</name>
+        
+        <Point><coordinates>38.210246,48.23103,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-447">
+        <name>PL-BG фон 447</name>
+        
+        <Point><coordinates>36.759641,49.743175,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-448">
+        <name>PL-BG фон 448</name>
+        
+        <Point><coordinates>37.227178,47.914001,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-449">
+        <name>PL-BG фон 449</name>
+        
+        <Point><coordinates>37.043335,49.359283,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-450">
+        <name>PL-BG фон 450</name>
+        
+        <Point><coordinates>38.016322,48.284312,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-451">
+        <name>PL-BG фон 451</name>
+        
+        <Point><coordinates>36.359338,49.761833,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-452">
+        <name>PL-BG фон 452</name>
+        
+        <Point><coordinates>38.043725,48.239637,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-453">
+        <name>PL-BG фон 453</name>
+        
+        <Point><coordinates>36.400552,49.232177,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-454">
+        <name>PL-BG фон 454</name>
+        
+        <Point><coordinates>37.763132,48.044915,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-455">
+        <name>PL-BG фон 455</name>
+        
+        <Point><coordinates>36.956513,49.773821,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-456">
+        <name>PL-BG фон 456</name>
+        
+        <Point><coordinates>38.043202,47.933104,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-457">
+        <name>PL-BG фон 457</name>
+        
+        <Point><coordinates>36.70746,49.312248,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-458">
+        <name>PL-BG фон 458</name>
+        
+        <Point><coordinates>38.078835,48.337567,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-459">
+        <name>PL-BG фон 459</name>
+        
+        <Point><coordinates>36.213476,49.211937,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-460">
+        <name>PL-BG фон 460</name>
+        
+        <Point><coordinates>37.544534,47.972055,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-461">
+        <name>PL-BG фон 461</name>
+        
+        <Point><coordinates>36.306911,49.818168,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-462">
+        <name>PL-BG фон 462</name>
+        
+        <Point><coordinates>38.090145,48.295672,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-463">
+        <name>PL-BG фон 463</name>
+        
+        <Point><coordinates>37.169945,49.257932,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-464">
+        <name>PL-BG фон 464</name>
+        
+        <Point><coordinates>38.002972,48.222439,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-465">
+        <name>PL-BG фон 465</name>
+        
+        <Point><coordinates>36.300983,49.588448,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-466">
+        <name>PL-BG фон 466</name>
+        
+        <Point><coordinates>38.245928,48.034696,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-467">
+        <name>PL-BG фон 467</name>
+        
+        <Point><coordinates>37.158622,49.18645,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-468">
+        <name>PL-BG фон 468</name>
+        
+        <Point><coordinates>37.885369,48.116069,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-469">
+        <name>PL-BG фон 469</name>
+        
+        <Point><coordinates>36.002934,49.798308,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-470">
+        <name>PL-BG фон 470</name>
+        
+        <Point><coordinates>37.802813,47.934629,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-471">
+        <name>PL-BG фон 471</name>
+        
+        <Point><coordinates>37.111751,49.576279,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-472">
+        <name>PL-BG фон 472</name>
+        
+        <Point><coordinates>38.164218,48.187696,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-473">
+        <name>PL-BG фон 473</name>
+        
+        <Point><coordinates>37.148803,49.499631,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-474">
+        <name>PL-BG фон 474</name>
+        
+        <Point><coordinates>37.726771,48.450911,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-475">
+        <name>PL-BG фон 475</name>
+        
+        <Point><coordinates>36.508411,49.33849,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-476">
+        <name>PL-BG фон 476</name>
+        
+        <Point><coordinates>37.651471,48.342447,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-477">
+        <name>PL-BG фон 477</name>
+        
+        <Point><coordinates>36.577098,49.530983,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-478">
+        <name>PL-BG фон 478</name>
+        
+        <Point><coordinates>37.823277,48.105428,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-479">
+        <name>PL-BG фон 479</name>
+        
+        <Point><coordinates>37.055764,49.685234,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL-BG-480">
+        <name>PL-BG фон 480</name>
+        
+        <Point><coordinates>37.216526,48.512979,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-001">
+        <name>PL1 фон 1</name>
+        
+        <Point><coordinates>36.210912,49.630477,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-002">
+        <name>PL1 фон 2</name>
+        
+        <Point><coordinates>37.487001,48.357439,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-003">
+        <name>PL1 фон 3</name>
+        
+        <Point><coordinates>36.566039,49.560724,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-004">
+        <name>PL1 фон 4</name>
+        
+        <Point><coordinates>38.381586,48.065755,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-005">
+        <name>PL1 фон 5</name>
+        
+        <Point><coordinates>36.908928,49.457084,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-006">
+        <name>PL1 фон 6</name>
+        
+        <Point><coordinates>37.390816,48.23479,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-007">
+        <name>PL1 фон 7</name>
+        
+        <Point><coordinates>36.19367,49.347077,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-008">
+        <name>PL1 фон 8</name>
+        
+        <Point><coordinates>37.890642,48.510642,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-009">
+        <name>PL1 фон 9</name>
+        
+        <Point><coordinates>36.685931,49.605147,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-010">
+        <name>PL1 фон 10</name>
+        
+        <Point><coordinates>37.652807,48.125099,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-011">
+        <name>PL1 фон 11</name>
+        
+        <Point><coordinates>36.958808,49.714972,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-012">
+        <name>PL1 фон 12</name>
+        
+        <Point><coordinates>37.455537,48.246642,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-013">
+        <name>PL1 фон 13</name>
+        
+        <Point><coordinates>36.081431,49.706983,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-014">
+        <name>PL1 фон 14</name>
+        
+        <Point><coordinates>37.253885,48.273243,0</coordinates></Point>
+      </Placemark>
+      <Placemark id="PL1-015">
+        <name>PL1 фон 15</name>
+        
+        <Point><coordinates>37.205403,49.182503,0</coordinates></Point>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>

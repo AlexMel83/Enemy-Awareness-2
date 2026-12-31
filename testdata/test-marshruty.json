@@ -1,0 +1,92 @@
+{
+  "format": "ea-routes",
+  "version": 1,
+  "routes": [
+    {
+      "id": "rt-test-1",
+      "name": "Маршрут-Т1",
+      "check": true,
+      "createdAt": 1767258000000,
+      "fields": {},
+      "points": [
+        {
+          "kind": "anchor",
+          "lat": 49.49,
+          "lon": 36.46,
+          "name": ""
+        },
+        {
+          "kind": "anchor",
+          "lat": 49.49,
+          "lon": 36.53,
+          "name": ""
+        },
+        {
+          "kind": "anchor",
+          "lat": 49.47,
+          "lon": 36.58,
+          "name": ""
+        }
+      ]
+    },
+    {
+      "id": "rt-test-2",
+      "name": "Маршрут-Т2",
+      "check": true,
+      "createdAt": 1767258000000,
+      "fields": {},
+      "points": [
+        {
+          "kind": "anchor",
+          "lat": 49.35,
+          "lon": 36.25,
+          "name": ""
+        },
+        {
+          "kind": "anchor",
+          "lat": 49.30036,
+          "lon": 36.2,
+          "name": ""
+        },
+        {
+          "kind": "anchor",
+          "lat": 49.35,
+          "lon": 36.15,
+          "name": ""
+        },
+        {
+          "kind": "anchor",
+          "lat": 49.40067,
+          "lon": 36.2,
+          "name": ""
+        }
+      ]
+    }
+  ],
+  "crossings": [
+    {
+      "id": "cx-test-1",
+      "name": "Переправа-1",
+      "lat": 49.48,
+      "lon": 36.45,
+      "state": "ok",
+      "note": ""
+    },
+    {
+      "id": "cx-test-2",
+      "name": "Переправа-2",
+      "lat": 49.485,
+      "lon": 36.55,
+      "state": "limited",
+      "note": ""
+    },
+    {
+      "id": "cx-test-3",
+      "name": "Переправа-3",
+      "lat": 49.49,
+      "lon": 36.49,
+      "state": "closed",
+      "note": ""
+    }
+  ]
+}

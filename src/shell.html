@@ -1,0 +1,253 @@
+<!-- =============================================================================
+     Enemy Awareness – каркас застосунку
+     -----------------------------------------------------------------------------
+     Три колонки: дані ліворуч, мапа посередині, загрози праворуч. Ліва каже,
+     що завантажено; права - що з цього випливає; мапа лишається між ними й
+     нічим не перекрита.
+
+     Шапка несе одне речення-вердикт. Пігулки чисел казали «51 точка, 500
+     обʼєктів, 11 збігів» - три числа, з яких оператор сам складав висновок;
+     вердикт складає його за нього й називає найближче.
+
+     Ліва панель - дві вкладки, а не маршрут із кроків. Крок просять виконати
+     один раз, а дані додають щодня, тож нумерація обіцяла кінець там, де його
+     немає. Чого бракує, кажуть самі рядки даних.
+     ========================================================================== -->
+
+<div id="app">
+
+  <header class="header">
+    <!-- Шапка стоїть у кінці порядку фокуса: дії в ній рідкі. Тому перше, що
+         ловить Tab, - посилання до загроз; видно його лише у фокусі. -->
+    <a class="skip-link" href="#threatList">Перейти до загроз</a>
+
+    <div class="header__brand">
+      <span class="header__eyebrow">Аналітика обізнаності</span>
+      <div class="header__brand-row">
+        <!-- На телефоні повна назва забрала б місце в чисел, тож там
+             лишаються дві літери; читач екрана чує повну. -->
+        <h1 class="header__title" aria-label="Enemy Awareness"><span class="header__long" aria-hidden="true">Enemy <em>Awareness</em></span><span class="header__short" aria-hidden="true">E<em>A</em></span></h1>
+        <span class="header__ver" id="appVersion"></span>
+      </div>
+    </div>
+
+    <!-- Числа обстановки або підказка, чого бракує. Заповнює
+         renderHeaderStats(). Вголос їх читає #headerLive, і з паузою: протяг
+         повзунка радіуса не має зачитувати кожен крок. -->
+    <div class="header__stats" id="headerStats"></div>
+    <div class="sr-only" id="headerLive" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="header__side">
+      <div class="privacy-badge" id="privacyBadge" tabindex="0" role="status">
+        <span class="privacy-badge__dot"></span>
+        <span class="privacy-badge__lines">
+          <span id="privacyBadgeText">Офлайн-обробка</span>
+          <span class="privacy-badge__sub" id="privacyBadgeVault">дані не зашифровано</span>
+        </span>
+        <div class="tooltip" role="tooltip">
+          <strong>Усе рахується у вашому браузері.</strong>
+          Файли не завантажуються на сервер. Розпізнані точки зберігаються в IndexedDB
+          цього пристрою і нікуди не передаються.
+          <hr class="divider">
+          Зовнішніх адрес три: тайли мапи (<span id="tipTileHost" class="mono"></span>),
+          експорт карти, посилання на яку ви вставили, і дороги району для
+          маршрутів. Назовні йдуть лише номери: квадратів, карти, району.
+          Маршрут рахується тут; ваші точки й маршрути не йдуть
+          нікуди. У налаштуваннях є «Лише збережена мапа», «Без мапи» і вимикач
+          читання карт за посиланням.
+        </div>
+      </div>
+      <!-- Дія поруч із ярликом, а не в налаштуваннях: стан даних видно тут,
+           і рішення щодо нього приймається тут само. -->
+      <button class="btn btn--sm" id="btnVaultAction" type="button"></button>
+
+      <div class="header__actions">
+        <button class="btn btn--icon" id="btnTheme" type="button"></button>
+        <button class="btn btn--icon" id="btnSettings" type="button"
+                title="Налаштування" aria-label="Налаштування" aria-expanded="false"
+                data-icon="settings"></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace" data-left="open" data-right="open" data-pane="map">
+
+    <!-- =================== ЛІВА ПАНЕЛЬ =================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Дані й маршрути">
+
+      <!-- Згорнута панель: іконка розділу й головне число. Заповнює
+           renderLeftRail(). -->
+      <div class="rail" id="leftRail"></div>
+
+      <!-- Лише до 860 px: шапка шторки. Її пишуть renderSheet() і панель
+           маршрутів. -->
+      <div class="sheet__grip" aria-hidden="true"></div>
+      <div class="sheet__bar" id="sheetBar"></div>
+
+      <div class="tabs">
+       <div class="tabs__group" role="group" aria-label="Режим">
+        <button class="tabs__tab" type="button" id="tabSituation"
+                data-mode="situation" aria-pressed="true">Обстановка</button>
+        <button class="tabs__tab" type="button" id="tabRoutes"
+                data-mode="routes" aria-pressed="false">Маршрути</button>
+       </div>
+        <button class="tabs__fold" type="button" id="btnFoldLeft"
+                title="Згорнути ліву панель" aria-label="Згорнути ліву панель"
+                data-icon="chevron-left"></button>
+      </div>
+
+      <div class="sidebar__scroll">
+
+        <!-- ---- Обстановка ---- -->
+        <div class="pane" id="paneSituation">
+
+          <!-- Одна зона на всі джерела. Доти імпорт стояв у трьох місцях:
+               кнопка точок інтересу, поле посилання, кнопки в кожній
+               категорії - і оператор спершу обирав, куди класти, а вже потім
+               що. Насправді категорію майже завжди каже сама назва. -->
+          <section class="add-zone" id="addZone">
+            <h2 class="add-zone__title">Додати дані</h2>
+            <div class="add-zone__drop" id="addDrop"></div>
+            <div id="addSummary"></div>
+          </section>
+
+          <section class="radius-row">
+            <label class="radius-row__label" for="radiusNum">Радіус перевірки</label>
+            <input type="number" class="input input--num" id="radiusNum"
+                   min="10" max="500" step="10">
+            <span class="radius-row__unit">м</span>
+            <input type="range" id="radiusRange" class="range-input"
+                   min="10" max="500" step="10"
+                   aria-label="Радіус перевірки, м">
+          </section>
+
+          <!-- Чотири рядки даних: свої точки й три категорії ворога. Око в
+               рядку ховає з мапи **і** знімає зі збігів - одна дія на одне
+               рішення; два органи на «видно» й «враховується» розходяться,
+               і оператор перестає розуміти, що саме порахували. -->
+          <section class="data-rows" id="dataRows"></section>
+        </div>
+
+        <!-- ---- Маршрути ---- -->
+        <div class="pane" id="paneRoutes" hidden>
+          <div id="routesPanel"></div>
+          <div class="sr-only" id="routesLive" role="status" aria-live="polite"></div>
+        </div>
+
+      </div>
+
+      <div class="sheet__foot" id="sheetFoot"></div>
+      <footer class="footer" id="appFooter"></footer>
+    </aside>
+
+    <!-- =================== МАПА =================== -->
+    <div class="map-area" id="mapArea">
+     <!-- Доки клік по мапі щось ставить, над нею стоїть смуга, яка це каже й
+          дає вийти. Заповнює renderStrip(). -->
+     <div class="map-strip" id="mapStrip" role="status" hidden></div>
+     <div class="map-box">
+      <div id="map"></div>
+
+      <!-- Координата стоїть над мапою, а не в смузі під нею: це позначка, яку
+           ставлять, дивлячись на знімок. -->
+      <form class="coord-bar" id="coordGo" autocomplete="off">
+        <label class="sr-only" for="coordGoInput">Координата позначки</label>
+        <input class="input coord-bar__input" id="coordGoInput" type="text"
+               placeholder="MGRS, WGS84 або УСК"
+               title="MGRS, WGS84 у градусах, з хвилинами й секундами, УСК-2000 або WKT">
+        <button class="btn btn--icon coord-bar__go" type="submit" id="coordGoBtn"
+                title="Перевірити" aria-label="Перевірити" data-icon="search"></button>
+        <p class="coord-bar__err" id="coordErr" role="alert" hidden></p>
+      </form>
+
+      <!-- Лише до 860 px: там лівої панелі поруч немає, і дані відкриваються
+           аркушем знизу. -->
+      <p class="map-hint" id="mapHint" role="status" hidden></p>
+      <div class="map-mobile" id="mapMobile">
+        <button class="btn" type="button" id="btnSheetAdd"><span data-icon="plus"></span> Додати дані</button>
+        <button class="btn" type="button" id="btnSheet"><span data-icon="eye"></span> Дані й шари</button>
+      </div>
+
+     </div>
+    </div>
+
+    <!-- Етап «Запит»: на місці мапи. Будує renderAsk(). -->
+    <section class="ask" id="routeAsk" aria-label="Запит на переміщення" hidden></section>
+
+    <!-- =================== ЗАГРОЗИ =================== -->
+    <aside class="threats" id="threats" aria-label="Загрози">
+      <div class="rail" id="rightRail"></div>
+
+      <div class="threats__head">
+        <button class="tabs__fold threats__fold" type="button" id="btnFoldRight"
+                title="Згорнути праву панель" aria-label="Згорнути праву панель"
+                data-icon="chevron"></button>
+        <h2 class="threats__title" id="threatsTitle">Загрози</h2>
+        <button class="btn btn--sm" type="button" id="btnEndDiff" hidden>Завершити</button>
+        <button class="link-btn" type="button" id="btnTable"><span data-icon="table"></span> Уся таблиця</button>
+      </div>
+
+      <div class="anon-bar" id="demoBar" hidden>
+        <p>Це приклад: усі назви й координати вигадано.</p>
+        <button class="btn btn--sm" type="button" id="btnEndDemo">Прибрати приклад</button>
+      </div>
+
+      <!-- Анонімна форма одна на весь екран, і вихід із неї має стояти там,
+           де видно, що вона ввімкнена. -->
+      <div class="anon-bar" id="anonBar" hidden>
+        <p>Анонімна форма: відстані й ваші точки приховано. Маршрути й переправи видно.</p>
+        <button class="btn btn--sm" type="button" id="btnAnonOff">Показати все</button>
+      </div>
+
+      <div class="threats__filter" id="threatFilter" role="group"
+           aria-label="Фільтр за категорією"></div>
+      <div class="segmented threats__group-by" id="threatGroupBy" role="group"
+           aria-label="Групувати загрози" hidden>
+        <button type="button" data-group="type">За типом загрози</button>
+        <button type="button" data-group="own">За моїми точками</button>
+      </div>
+
+      <!-- Відповідь за координатою: перша група, над списком. -->
+      <section class="probe" id="probeBox" hidden></section>
+
+      <ul class="threats__list" id="threatList" tabindex="-1"></ul>
+
+      <div class="threats__foot">
+        <p class="threats__note" id="threatNote"></p>
+        <p class="threats__note" id="threatOnly"></p>
+        <button class="btn btn--primary btn--lg btn--block" type="button"
+                id="btnReport">Скласти доповідь</button>
+      </div>
+    </aside>
+
+    <!-- «Уся таблиця»: на місці мапи й загроз. Будує openTable(). -->
+    <section class="table-view" id="tableView" aria-label="Таблиця" hidden></section>
+
+    <!-- Картка пункту, переправи, загрози чи позначки до 860 px: шторка над
+         вкладками замість спливного вікна на мапі. -->
+    <section class="card-sheet" id="cardSheet" aria-label="Картка" hidden></section>
+
+    <!-- Вкладки - лише до 860 px: там мапа й загрози не стають поруч. -->
+    <nav class="pane-tabs" id="paneTabs" aria-label="Розділи екрана">
+      <button class="pane-tabs__tab" type="button" data-pane="map" aria-pressed="true">
+        <span data-icon="map"></span> Мапа</button>
+      <button class="pane-tabs__tab" type="button" data-pane="routes" aria-pressed="false">
+        <span data-icon="route"></span> Маршрути</button>
+      <button class="pane-tabs__tab" type="button" data-pane="threats" aria-pressed="false">
+        <span data-icon="list"></span> Загрози</button>
+    </nav>
+
+  </div>
+
+  <!-- Налаштування: на весь екран під шапкою. Будує openSettings(). -->
+  <section class="settings" id="settingsView" aria-label="Налаштування" hidden></section>
+
+  <!-- Замкнений екран: під шапкою, на місці робочого місця. -->
+  <section class="lock" id="lockView" aria-label="Дані замкнено" hidden></section>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<input type="file" id="filePicker" accept=".kml,.kmz,.csv,.txt,.xml" hidden>
+<input type="file" id="routeFile" accept=".json" hidden>

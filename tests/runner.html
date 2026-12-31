@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Enemy Awareness – тести</title>
+<!-- No CSP here on purpose: the runner must fetch fixtures from the local
+     server. The shipped application allows two hosts in connect-src. -->
+<style>
+  body { background:#0b0f08; color:#e8e8e8; font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;
+         margin:0; padding:24px; }
+  h1 { font:700 20px/1.2 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.04em;
+       color:#f17a26; margin:0 0 16px; }
+  #summary { position:sticky; top:0; background:#0b0f08; padding:12px 0 16px; border-bottom:1px solid #2a2a2a;
+             margin-bottom:16px; font:700 16px/1.4 system-ui,sans-serif; }
+  .ok { color:#5ddf7f; } .bad { color:#ff6b6b; } .grp { color:#f17a26; margin-top:14px; font-weight:700; }
+  pre { margin:0; white-space:pre-wrap; }
+  .fail-list { border-left:3px solid #ff6b6b; padding-left:12px; margin-top:16px; }
+</style>
+</head>
+<body>
+<h1>Enemy Awareness – модульні тести</h1>
+<div id="summary">завантаження…</div>
+<pre id="out"></pre>
+
+<!-- The application modules, in build order. -->
+<script src="../src/const.js"></script>
+<script src="../src/geo.js"></script>
+<script src="../src/zip.js"></script>
+<script src="../src/delta.js"></script>
+<script src="../src/parsers.js"></script>
+<script src="../src/analysis.js"></script>
+<script src="../src/report.js"></script>
+<script src="../src/gazetteer.js"></script>
+<script src="../src/gazetteer-data.js"></script>
+<script src="../src/integrity.js"></script>
+<script src="../src/changelog.js"></script>
+<script src="../src/vault.js"></script>
+<script src="../src/bundle.js"></script>
+<script src="../src/icons-vendor.js"></script>
+<script src="../src/store.js"></script>
+<script src="../src/roads-data.js"></script>
+<script src="../src/roads.js"></script>
+<script src="../src/routes.js"></script>
+<script src="suite.js"></script>
+
+<script>
+(function () {
+  'use strict';
+  var out = document.getElementById('out');
+  var summary = document.getElementById('summary');
+
+  // Mirror console.log into the page so the result is visible without devtools.
+  var realLog = console.log.bind(console);
+  console.log = function () {
+    var line = Array.prototype.join.call(arguments, ' ');
+    var cls = /✓/.test(line) ? 'ok' : /✗/.test(line) ? 'bad' : /^\n?•/.test(line) ? 'grp' : '';
+    var span = document.createElement('span');
+    if (cls) span.className = cls;
+    span.textContent = line + '\n';
+    out.appendChild(span);
+    realLog.apply(null, arguments);
+  };
+
+  /* Fixtures are pre-loaded so the suite can stay synchronous where it was. */
+  var TEXT_FIXTURES = [
+    'testdata/тест-точки інтересу 01.01.26.csv',
+    'testdata/тест-обізнаність 16.26 01.01.26.kml',
+    'testdata/тест-планові 16.00 01.01.26.kml'
+  ];
+  var BIN_FIXTURES = ['testdata/sample.kmz'];
+
+  var texts = {}, bins = {};
+
+  function loadText(p) {
+    return fetch('../' + p).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (t) { texts[p] = t; }).catch(function () { /* optional */ });
+  }
+  function loadBin(p) {
+    return fetch('../' + p).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.arrayBuffer();
+    }).then(function (b) { bins[p] = new Uint8Array(b); }).catch(function () { /* optional */ });
+  }
+
+  var ctx = {
+    readTextSync: function (path) {
+      // The suite calls this inside try/catch and skips when it throws.
+      var key = Object.keys(texts).filter(function (k) { return path.indexOf(k) >= 0 || k.indexOf(path) >= 0; })[0];
+      if (key) return texts[key];
+      throw new Error('fixture unavailable: ' + path);
+    },
+    bytes: function (path) { return bins[path] || null; },
+    deflate: function (u8) {
+      var cs = new CompressionStream('deflate-raw');
+      var stream = new Blob([u8]).stream().pipeThrough(cs);
+      return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+    }
+  };
+
+  Promise.all(TEXT_FIXTURES.map(loadText).concat(BIN_FIXTURES.map(loadBin)))
+    .then(function () {
+      summary.textContent = 'виконання…';
+      return window.EA_SUITE(ctx);
+    })
+    .then(function (res) {
+      summary.innerHTML = res.failed
+        ? '<span class="bad">ПРОВАЛЕНО ' + res.failed + '</span> · пройдено ' + res.passed
+        : '<span class="ok">УСІ ТЕСТИ ПРОЙДЕНО: ' + res.passed + '</span>';
+      window.__EA_TEST_RESULT = res;
+      if (res.failed) {
+        var box = document.createElement('div');
+        box.className = 'fail-list';
+        box.innerHTML = '<strong class="bad">Провалені:</strong><br>' +
+          res.fails.map(function (f) { return f.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }).join('<br>');
+        document.body.appendChild(box);
+      }
+    })
+    .catch(function (err) {
+      summary.innerHTML = '<span class="bad">Помилка запуску: ' + err.message + '</span>';
+      window.__EA_TEST_RESULT = { passed: 0, failed: -1, fails: [String(err && err.stack || err)] };
+      console.error(err);
+    });
+})();
+</script>
+</body>
+</html>
