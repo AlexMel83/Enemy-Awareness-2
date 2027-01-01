@@ -411,9 +411,9 @@
     { key: 'unit',    label: 'Підрозділ',        memo: true,  placeholder: 'Назва підрозділу' },
     { key: 'kind',    label: 'Тип рейсу',        memo: true,  placeholder: 'Логістика, евакуація майна' },
     { key: 'goal',    label: 'Ціль',             memo: true,  placeholder: 'Майно' },
-    { key: 'date',    label: 'Дата виїзду',      memo: false, placeholder: '01.01.26' },
-    { key: 'from',    label: 'Час початку',      memo: false, placeholder: '08:00' },
-    { key: 'to',      label: 'Час завершення',   memo: false, placeholder: '12:00' },
+    { key: 'date',    label: 'Дата виїзду',      memo: false, pick: 'date', placeholder: '01.01.26' },
+    { key: 'from',    label: 'Час початку',      memo: false, pick: 'time', placeholder: '08:00' },
+    { key: 'to',      label: 'Орієнтовний час переміщення', memo: false, pick: 'time', placeholder: '12:00' },
     { key: 'back',    label: 'Кінець руху',      memo: true,  placeholder: 'Світловий день' },
     { key: 'vehicle', label: 'Засіб',            memo: true,  placeholder: 'Назва транспортного засобу' },
     { key: 'crew',    label: 'Екіпаж',           memo: true,  placeholder: 'Перелік позивних' }
@@ -505,14 +505,42 @@
      гортають довше, ніж набирають потрібний. */
   var MEMO_MAX = 20;
 
+  /** «Клен-7, Липа-2» - це два значення, а не одне. Повтори зникають. */
+  function splitValues(text) {
+    var seen = Object.create(null);
+    return String(text == null ? '' : text).split(/[,;\n]/).map(function (x) {
+      return x.trim();
+    }).filter(function (x) {
+      var k = x.toLowerCase();
+      if (!x || seen[k]) return false;
+      seen[k] = true;
+      return true;
+    });
+  }
+
+  /** Додати значення до вже набраного. Недописаний початок воно заступає. */
+  function addValue(text, value) {
+    var list = splitValues(text), v = String(value).trim(), low = v.toLowerCase();
+    var last = (list[list.length - 1] || '').toLowerCase();
+    if (list.some(function (x) { return x.toLowerCase() === low; })) return list.join(', ');
+    if (last && low.indexOf(last) === 0 && !/[,;]\s*$/.test(text)) list.pop();
+    return list.concat(v).join(', ');
+  }
+
   /** Додати значення в пам'ять поля, найсвіжіше першим. */
   function remember(store, key, value) {
-    var v = String(value == null ? '' : value).trim();
-    var out = Object.assign({}, store || {});
-    if (!v) return out;
-    var list = (out[key] || []).filter(function (x) { return x !== v; });
-    list.unshift(v);
-    out[key] = list.slice(0, MEMO_MAX);
+    var fresh = splitValues(value), out = Object.assign({}, store || {});
+    if (!fresh.length) return out;
+    out[key] = splitValues(fresh.concat(out[key] || []).join(',')).slice(0, MEMO_MAX);
+    return out;
+  }
+
+  /** Збережене до 2.1: рядок із комами лежав там одним значенням. */
+  function splitStored(store) {
+    var out = {};
+    Object.keys(store || {}).forEach(function (k) {
+      if (Array.isArray(store[k])) out[k] = splitValues(store[k].join(',')).slice(0, MEMO_MAX);
+    });
     return out;
   }
 
@@ -870,6 +898,7 @@
     around: around, pairKey: pairKey, detours: detours, avoids: avoids,
     crossingsOn: crossingsOn, passability: passability,
     places: places, logiText: logiText, missing: missing, fieldValue: fieldValue,
+    splitValues: splitValues, addValue: addValue, splitStored: splitStored,
     remember: remember, forget: forget, rememberAll: rememberAll,
     exportJson: exportJson, importJson: importJson, toWkt: toWkt,
     cleanRoute: cleanRoute, cleanCrossing: cleanCrossing

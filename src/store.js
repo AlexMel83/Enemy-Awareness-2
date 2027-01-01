@@ -452,6 +452,7 @@
     if (!Array.isArray(out.routes)) out.routes = [];
     if (!Array.isArray(out.crossings)) out.crossings = [];
     if (!out.logiOptions || typeof out.logiOptions !== 'object') out.logiOptions = {};
+    out.logiOptions = EA.routes.splitStored(out.logiOptions);
     /* Вигляд добирається по частинах: запис, зроблений до появи вузлів, має
        лишитися чинним, а не повернутися до типового цілком. */
     var rs = {};

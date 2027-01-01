@@ -23,7 +23,7 @@
     { key: 'planned',    label: 'Планові цілі',    color: 'var(--layer-planned)' },
     { key: 'mining',     label: 'Мінування',       color: 'var(--layer-mining)' },
     { key: 'circles',    label: 'Кола радіусів',   color: 'var(--layer-circle)' },
-    { key: 'links',      label: 'Лінії збігів',    color: 'var(--layer-link)' },
+    { key: 'links',      label: 'Лінії до маркерів',    color: 'var(--layer-link)' },
     { key: 'diff',       label: 'Порівняння',      color: 'var(--layer-diff)' },
     { key: 'routes',     label: 'Маршрути руху',   color: 'var(--layer-route)' },
     { key: 'crossings',  label: 'Переправи',       color: 'var(--layer-crossing)' }
@@ -551,7 +551,7 @@
       var p = pts[i];
       var gm = p.geom;
       if (!gm || !gm.path || gm.path.length < 2) continue;
-      if (ownHidden && key === 'poi' && gm.kind === 'area') continue;
+      if (!isShown(key, p) || (ownHidden && key === 'poi' && gm.kind === 'area')) continue;
       var tone = routeColor(key, p);
       var latlngs = gm.path.map(function (v) { return [v.lat, v.lon]; });
       var alpha = setAlpha(p);
@@ -704,13 +704,52 @@
     renderPoints();
   }
 
+  /* ---------------------------------------------------------------- *
+   * Що з даних сховано
+   *
+   * Ховає мапа, а не той, хто дає точки: сховане й далі перевіряється, і
+   * маркер, до якого перейшли зі списку, має зʼявитися на своєму місці.
+   * ---------------------------------------------------------------- */
+  var hiddenLayers = {};        // { poi: true, mining: true }
+  var onlyRoute = null;         // видно лише загрози цього маршруту
+  var routeMarks = new Set();   // ті самі загрози
+  var peek = null;              // { own, theirs } - сховане, до якого перейшли
+
+  function setHiddenLayers(keys) {
+    hiddenLayers = Object.assign({}, keys);
+    peek = null;
+    if (map) { map.closePopup(); refilter(); }
+  }
+  /** Лишити з ворожого те, що поруч із цим маршрутом; null - усе. */
+  function setOnlyRoute(id) {
+    if (onlyRoute === (id || null)) return;
+    onlyRoute = id || null;
+    peek = null;
+    if (map) refilter();
+  }
+  function refilter() {
+    if (lastMatches) setMatches(lastMatches.result, lastMatches.settings);
+    else { Object.keys(shapeGroups).forEach(renderShapes); renderPoints(); }
+  }
+  function isShown(key, p) {
+    if (peek && (peek.own === p || peek.theirs === p)) return true;
+    if (hiddenLayers[key]) return false;
+    return key === 'poi' || !onlyRoute || routeMarks.has(p);
+  }
+  /** Чи видно збіг: сховане не лишає по собі ліній у порожнечу. */
+  function matchShown(own, m) {
+    if (peek && peek.own === own && peek.theirs === m.point) return true;
+    if (!own.__route && hiddenLayers.poi) return false;
+    return !hiddenLayers[m.type] && (!onlyRoute || own.__route === onlyRoute);
+  }
+
   function inViewport(key) {
     var pts = data[key];
     if (!pts.length || (ownHidden && key === 'poi')) return [];
     var bounds = map.getBounds().pad(0.25);
     var out = [];
     for (var i = 0; i < pts.length; i++) {
-      if (hasShape(pts[i])) continue;
+      if (hasShape(pts[i]) || !isShown(key, pts[i])) continue;
       if (bounds.contains([pts[i].lat, pts[i].lon])) out.push(pts[i]);
     }
     return out;
@@ -948,6 +987,13 @@
       if (ghosts[gi].parentNode) ghosts[gi].parentNode.removeChild(ghosts[gi]);
     }
     var b = {};
+    routeMarks = new Set();
+    if (onlyRoute && result) {
+      result.byPoi.forEach(function (e) {
+        if (e.poi.__route === onlyRoute) e.matches.forEach(function (m) { routeMarks.add(m.point); });
+      });
+    }
+    Object.keys(shapeGroups).forEach(renderShapes);
     if (!result) { setBadges(b); return; }
 
     // Distance labels are pinned open only while there are few enough of them
@@ -965,9 +1011,12 @@
          читалися б як його власні. */
       if (dim && (entry.poi.__route && (entry.poi.__route.id || entry.poi.__route)) !== dim.route) return;
 
-      addRadius(entry.poi, result.radius);
+      var seen = matches.filter(function (m) { return matchShown(entry.poi, m); });
+      if (seen.length || (entry.poi.__route ? !onlyRoute : !hiddenLayers.poi && !onlyRoute)) {
+        addRadius(entry.poi, result.radius);
+      }
 
-      matches.forEach(function (m) {
+      seen.forEach(function (m) {
         /* Лінія з'єднує те, що справді виміряли: найближчий метр їхнього
            об'єкта й найближчий метр нашого. Протягнута від позначки посеред
            шестикілометрового маршруту, вона перетнула б екран і назвала
@@ -1219,10 +1268,27 @@
     return Math.max(14, top - 4);
   }
 
+  /** Показати сховану пару, до якої переходять, і лише її. */
+  function reveal(lat, lon) {
+    var was = peek, same = function (p) {
+      return p && Math.abs(p.lat - lat) < 1e-7 && Math.abs(p.lon - lon) < 1e-7;
+    };
+    peek = null;
+    ((lastMatches && lastMatches.result.byPoi) || []).some(function (e) {
+      return e.matches.some(function (m) {
+        if (!same(m.at || m.point) && !same(m.from || e.poi)) return false;
+        if (!matchShown(e.poi, m)) peek = { own: e.poi, theirs: m.point };
+        return true;
+      });
+    });
+    if (was || peek) refilter();
+  }
+
   /** Перехід до збігу: зум обирається за відстанню, а не береться сталим. */
   function focusMatch(lat, lon, dist) {
     if (!map) return;
     EA.bus.emit('map-wanted', {});
+    reveal(lat, lon);
     viewTo(lat, lon, zoomForDistance(dist));
   }
 
@@ -1282,7 +1348,7 @@
     var pts = [];
     CLUSTERED.forEach(function (k) {
       if (!visible[k]) return;
-      data[k].forEach(function (p) { pts.push([p.lat, p.lon]); });
+      data[k].forEach(function (p) { if (isShown(k, p)) pts.push([p.lat, p.lon]); });
     });
     return fitTo(pts);
   }
@@ -2016,6 +2082,7 @@
        самими чужими назвами, і підказка там має бути так само елементом. */
     textTooltip: textTooltip,
     setPopupBuilder: setPopupBuilder, openCard: openCard, setCardHost: setCardHost, updateCard: updateCard,
+    setHiddenLayers: setHiddenLayers, setOnlyRoute: setOnlyRoute,
     closePopup: closePopup, setOwnPointsHidden: setOwnPointsHidden, setProbe: setProbe, clearProbe: clearProbe,
     focusMatch: focusMatch, zoomForDistance: zoomForDistance, maxZoom: maxZoom,
     glyphFor: glyphFor, diffGlyph: diffGlyph,

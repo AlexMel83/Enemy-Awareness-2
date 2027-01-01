@@ -17,27 +17,36 @@
   /** Categories that hold at least one set. */
   function loadedCats() {
     return CATS.filter(function (c) {
-      return !!store.activeRecord(c) && !rowHidden(c);
+      return !!store.activeRecord(c) && !rowSkipped(c);
     });
   }
 
-  /* Око в рядку даних ховає з мапи **і** знімає зі збігів. Одне
-     рішення - один орган: два окремі («видно» й «враховується») розходяться,
-     і оператор перестає розуміти, що саме порахували. Це погляд, а не
-     налаштування: живе в памяті сторінки й вертається при перезавантаженні. */
-  var hiddenRows = Object.create(null);
+  /* Рядок даних відповідає на два питання: чи видно його на мапі і чи
+     перевіряється він на загрози. Орган один - кнопка, що ходить чотирма
+     станами: «на мапі й перевіряється», «лише на мапі», «лише перевіряється»,
+     «вимкнено». Це погляд: живе в памʼяті сторінки. Виняток - перевірка своїх
+     точок (`poiCheck`): орієнтири маршруту лишаються орієнтирами й завтра. */
+  var hiddenRows = Object.create(null), skippedRows = Object.create(null);
   function rowHidden(key) { return !!hiddenRows[key]; }
-  function setRowHidden(key, on) {
-    if (on) hiddenRows[key] = true; else delete hiddenRows[key];
-    /* Рішення одне, тож і наслідки всі відразу: мапа, збіги, вердикт
-       і перелік. Приховане, що ще рахується, - це число, якого оператор не
-       може пояснити. */
-    if (key === 'poi') S.poi = store.poiView(liveSets('poi'));
+  function rowSkipped(key) {
+    return key === 'poi' ? S.settings.poiCheck === false : !!skippedRows[key];
+  }
+  /** Номер стану: 0 - усе, 1 - лише мапа, 2 - лише перевірка, 3 - нічого. */
+  function rowMode(key) { return (rowHidden(key) ? 2 : 0) + (rowSkipped(key) ? 1 : 0); }
+  function setRowMode(key, mode) {
+    var skip = mode % 2 === 1;
+    if (mode > 1) hiddenRows[key] = true; else delete hiddenRows[key];
+    if (key !== 'poi') {
+      if (skip) skippedRows[key] = true; else delete skippedRows[key];
+    } else if (skip !== rowSkipped('poi')) setSetting('poiCheck', !skip);
+    ui.map.setHiddenLayers(hiddenRows);
     runMatching(false);
     renderAll();
   }
-  function anythingHidden() {
-    return Object.keys(hiddenRows).length > 0 || Object.keys(hiddenSets).length > 0;
+  /** Чи є дані, яких перевірка не бачить, бо їх вимкнено. */
+  function anythingSkipped() {
+    return ['poi'].concat(CATS).some(function (k) { return heldSets(k).length && rowSkipped(k); }) ||
+           Object.keys(hiddenSets).length > 0;
   }
 
   /* Анонімна форма - одна на весь застосунок. Два незалежні перемикачі
@@ -173,9 +182,9 @@
   }
 
   function pointsFor(cat, all) {
-    /* Схований рядок не дає точок ні мапі, ні матчеру: око обіцяє й
-       сховати, й не враховувати, а не одне з двох. */
-    if (rowHidden(cat)) return [];
+    /* Мапі йде все: що з того ховати, вирішує вона (`setHiddenLayers`), бо
+       маркер, до якого перейшли зі списку, має зʼявитися. */
+    if (!all && rowSkipped(cat)) return [];
     /* `liveSets` уже віддає одне поточне джерело, доки набори вимкнені. */
     var list = liveSets(cat);
     if (setsOn() && !all && cat !== 'poi' && scopeOf(cat) !== 'all') list = freshBatch(list);
@@ -243,11 +252,6 @@
     var src = C.TILE_SOURCES[S.settings.tileSource] || C.TILE_SOURCES[C.DEFAULTS.tileSource];
     return src.origin || '';
   }
-  function applyTileHost() {
-    var node = $('#tipTileHost');
-    if (node) node.textContent = tileHost();
-  }
-
   function setSetting(key, value) {
     S.settings[key] = value;
     return store.saveSetting(key, value).catch(function (err) {
@@ -1463,7 +1467,7 @@
   function hitVerdict(cat, ids) {
     var why = whyNotJudged();
     if (!ourPoints().length || (cat === 'poi' && why)) {
-      return { text: 'Збіги не пораховано. ' + (why || '') };
+      return { text: 'Загрози не пораховано. ' + (why || '') };
     }
     var n = 0, objects = 0, near = null;
     function add(count, threatened, m) {
@@ -1472,10 +1476,12 @@
       if (m && (!near || m.dist < near.dist)) near = m;
     }
     if (cat === 'poi') {
-      if (S.settings.poiCheck === false) return { text: 'Ці точки не враховуються у загрозах.' };
-      S.matchResult.byPoi.forEach(function (e) {
-        if (e.matches.length && ids.indexOf(e.poi.__setId) >= 0) add(e.matches.length, 1, e.matches[0]);
+      if (rowSkipped('poi')) return { text: 'Ці точки зараз не перевіряються.' };
+      var mine = S.matchResult.byPoi.filter(function (e) {
+        return e.matches.length && ids.indexOf(e.poi.__setId) >= 0;
       });
+      mine.forEach(function (e) { add(0, 1, e.matches[0]); });
+      n = EA.matcher.markersOf(mine).total;
     } else {
       ids.forEach(function (id) {
         var st = (S.setStats || {})[cat + ':' + id];
@@ -1483,9 +1489,9 @@
       });
     }
     var text = n
-      ? 'Збігів: ' + n + ', під загрозою ' + EA.report.nObjects(objects) +
+      ? 'Маркерів поруч: ' + n + ', під загрозою ' + EA.report.nObjects(objects) +
         (anonOn() ? '' : ', найближчий: ' + distWords(near)) + '.'
-      : 'Збігів немає' + (anonOn() ? '.' : ' у радіусі ' + S.settings.radius + ' м.');
+      : 'Маркерів поруч немає' + (anonOn() ? '.' : ' у радіусі ' + S.settings.radius + ' м.');
     if (cat !== 'poi') {
       var areas = S.settings.matchAreas ? 0 : heldSets(cat).reduce(function (k, rec) {
         return ids.indexOf(rec.id) < 0 ? k : k + (rec.points || []).filter(function (p) {
@@ -1493,7 +1499,7 @@
         }).length;
       }, 0);
       if (areas) text += ' Полігони (' + areas + ') не рахуються.';
-      if (rowHidden(cat)) text += ' Джерело сховано, тож у загрозах цього немає.';
+      if (rowSkipped(cat)) text += ' Перевірку цього джерела вимкнено, тож у загрозах цього немає.';
     }
     return { text: text, danger: n > 0 };
   }
@@ -1658,10 +1664,10 @@
            про неї кажуть окремо й називають, що саме пішло. */
         if (victim && victim.withMatches) {
           var lost = victim.stat ? victim.stat.matches : 0;
-          ui.toast.simple('warn', 'Прибрано набір зі збігами',
+          ui.toast.simple('warn', 'Прибрано набір із загрозами',
             'Прибрано набір ' + EA.report.quoted(victim.rec.fileName) + ': у ньому ' +
             EA.report.plural(lost, 'був ', 'було ', 'було ') + EA.report.nMatches(lost) +
-            '. Щоб зберігати більше, змініть межу в налаштуваннях.');
+            ' поруч із вами. Щоб зберігати більше, змініть межу в налаштуваннях.');
         }
         return reloadAll();
       }).then(function () {
@@ -1812,6 +1818,7 @@
       var layer = {};
       layer[cat] = pts;
       var res = EA.matcher.match(pois, layer, radius);
+      var counted = new Set();
       res.byPoi.forEach(function (e) {
         var seen = Object.create(null);
         e.matches.forEach(function (m) {
@@ -1820,7 +1827,7 @@
           var k = cat + ':' + id;
           if (!out[k]) out[k] = { matches: 0, threatened: 0, near: m };
           if (m.dist < out[k].near.dist) out[k].near = m;
-          out[k].matches++;
+          if (!counted.has(m.point)) { counted.add(m.point); out[k].matches++; }
           if (!seen[k]) { seen[k] = 1; out[k].threatened++; }
         });
       });
@@ -1884,9 +1891,7 @@
     /* Два боки зіставлення, два вимикачі в заголовках розділів. Вимкнений
        бік не рахується, але з мапи не зникає: оператор має бачити, що саме
        він вимкнув. */
-    /* Око в рядку «Мої точки» заступило колишній прапорець у заголовку:
-       розділів більше немає, а два органи на одне значення розходяться. */
-    var off = rowHidden('poi') || S.settings.poiCheck === false;
+    var off = rowSkipped('poi');
     return (off ? [] : pois.filter(function (p) { return !EA.matcher.isUnfit(p); })).concat(routePts);
   }
 
@@ -2034,7 +2039,8 @@
     var total = sets.reduce(function (n, r) { return n + (r.pointCount || 0); }, 0);
     var files = sets.map(function (r) { return EA.report.quoted(r.fileName); }).join(', ');
     var rows = EA.report.threatRows(ownMatches(own), { type: own ? null : key, anon: anonOn() });
-    var hits = rows.reduce(function (n, r) { return n + r.count; }, 0);
+    var hits = own ? EA.matcher.markersOf((ownMatches(own) || { byPoi: [] }).byPoi).total
+      : ((S.matchResult && S.matchResult.byType[key]) || {}).markers || 0;
     var name = rowTitle(key), low = name.charAt(0).toLowerCase() + name.slice(1);
     var what = own ? ['загрози', 'її'] : [C.CATEGORIES[key].ofLabel,
       { awareness: 'її', planned: 'їх', mining: 'його' }[key]];
@@ -2806,7 +2812,7 @@
         : 'Даних ще немає – додайте свої точки й хоча б одне джерело ворога.';
     }
     if (!loadedCats().length) {
-      if (anyEnemy) return 'Дані ворога сховано.';
+      if (anyEnemy) return 'Перевірку даних ворога вимкнено.';
       var n = S.poi && S.poi.pointCount;
       return (n ? 'Точки додано (' + n + ').' : 'Маршрути додано (' + ours.length + ').') +
              ' Додайте джерело ворога.';
@@ -2835,8 +2841,8 @@
       var best = anonOn() ? null : nearestOf(r);
       var cells = [
         { key: 'radius', val: r.radius + ' м', label: 'радіус' },
-        { key: 'total', val: String(r.total),
-          label: EA.report.plural(r.total, 'збіг', 'збіги', 'збігів'), lead: true,
+        { key: 'total', val: String(r.markers),
+          label: EA.report.plural(r.markers, 'маркер', 'маркери', 'маркерів'), lead: true,
           state: r.total ? 'warn' : 'ok' },
         { key: 'threatened', val: r.threatened + ' / ' + r.poiCount,
           label: 'під загрозою', lead: true, state: r.threatened ? 'danger' : 'ok' }
@@ -3741,7 +3747,7 @@
    * беремо».
    */
   function scopeToggle(cat, after) {
-    var row = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Рахувати збіги' });
+    var row = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Перевіряти маркери' });
     [['all', 'в усіх наборах'], ['latest', 'лише в останньому']].forEach(function (o) {
       var on = (scopeOf(cat) === 'all') === (o[0] === 'all');
       var b = el('button', { type: 'button', text: o[1], 'aria-pressed': String(on) });
@@ -3755,16 +3761,24 @@
     });
     var hid = hiddenMatches(cat);
     return el('div', { class: 'scope-pick' }, [
-      el('p', { class: 'field__label', text: 'Рахувати збіги' }), row,
+      el('p', { class: 'field__label', text: 'Перевіряти маркери' }), row,
       hid ? el('p', { class: 'sets-dlg__empty', text: 'У старіших ще ' + EA.report.nMatches(hid) + '.' }) : null
     ]);
   }
 
   var ROW_ORDER = ['poi'].concat(CATS);
 
+  /* `state` - у рядку, `say` - підказка кнопки. Порядок і є порядком кроків. */
+  var ROW_MODES = [
+    { say: 'На мапі й перевіряється' },
+    { say: 'На мапі, не перевіряється', state: 'не перевіряється' },
+    { say: 'Не на мапі, але перевіряється', state: 'сховано на мапі' },
+    { say: 'Не на мапі й не перевіряється', state: 'сховано, не перевіряється' }
+  ];
+
   /** Скільки обʼєктів у категорії - одне число і для рядка, і для смуги. */
   function rowCount(key) {
-    if (key === 'poi' && !rowHidden('poi')) return (S.poi && S.poi.pointCount) || 0;
+    if (key === 'poi') return (S.poi && S.poi.pointCount) || 0;
     return heldSets(key).reduce(function (n, r) { return n + (r.pointCount || 0); }, 0);
   }
 
@@ -3787,9 +3801,7 @@
       bits.push('пропущено ' + skipped + ' ' +
         EA.report.plural(skipped, 'рядок', 'рядки', 'рядків'));
     }
-    /* «Сховано» саме по собі недомовлене: око прибирає з мапи й із
-       збігів зараз, і друге важливіше за перше. */
-    if (rowHidden(key)) bits.push('сховано, не враховується');
+    if (rowMode(key)) bits.push(ROW_MODES[rowMode(key)].state);
     return bits.join(', ');
   }
 
@@ -3824,7 +3836,7 @@
     var sets = heldSets(key);
     var li = el('li', { class: 'data-row', 'data-kind': key,
                         'data-empty': sets.length ? 'false' : 'true',
-                        'data-off': rowHidden(key) ? 'true' : 'false' });
+                        'data-off': rowSkipped(key) ? 'true' : 'false' });
 
     var glyph = el('span', { class: 'data-row__glyph', 'aria-hidden': 'true' });
     glyph.innerHTML = ui.map.glyphFor(key);
@@ -3836,18 +3848,14 @@
     ]);
     /* Скільки збігів дає саме це джерело - у його рядку: підсумок імпорту
        зникає, а питання «що в цьому файлі» лишається. */
-    if (key !== 'poi' && sets.length && !rowHidden(key) && S.matchResult) {
-      var hits = S.matchResult.byPoi.reduce(function (n, e) {
-        return n + e.matches.filter(function (m) { return m.type === key; }).length;
-      }, 0);
+    if (key !== 'poi' && sets.length && !rowSkipped(key) && S.matchResult) {
+      var hits = ((S.matchResult.byType || {})[key] || {}).markers || 0;
       main.appendChild(document.createTextNode(', '));
       main.appendChild(el('span', { class: 'data-row__hits', 'data-danger': String(hits > 0),
-        text: hits ? EA.report.nMatches(hits) : 'збігів немає' }));
+        text: hits ? EA.report.nMatches(hits) + ' поруч' : 'поруч немає' }));
     }
     var note = scopeNote(key);
-    if (key === 'poi' && sets.length && !rowHidden(key) && S.settings.poiCheck === false) {
-      note = 'Не враховується у загрозах';
-    } else if (key === 'poi' && !rowHidden(key) && unfitCount()) {
+    if (key === 'poi' && !rowSkipped(key) && unfitCount()) {
       note = [note, 'не боєздатних: ' + unfitCount() + ', їх не перевіряють'].filter(Boolean).join(', ');
     }
     if (sets.length && note) {
@@ -3864,17 +3872,17 @@
       return li;
     }
 
-    /* Око ховає й не враховує. Фільтр, що лише притлумлює картинку,
-       доки числа й далі рахують невидиме, гірший за його відсутність. */
-    var off = rowHidden(key);
+    /* Око - мапа, лупа - перевірка. Стан кажуть і значки, і слова рядка. */
+    var mode = rowMode(key), next = (mode + 1) % ROW_MODES.length;
     var eye = el('button', {
-      class: 'btn btn--icon btn--sm', type: 'button',
-      'aria-pressed': off ? 'true' : 'false',
-      'aria-label': (off ? 'Показати й враховувати: ' : 'Сховати й не враховувати: ') +
-                    rowTitle(key),
-      html: ui.icon(off ? 'eye-off' : 'eye', 15)
+      class: 'btn btn--icon btn--sm data-row__mode', type: 'button', 'data-key': 'mode:' + key,
+      title: ROW_MODES[mode].say + '. Натисніть: ' + ROW_MODES[next].say.toLowerCase(),
+      'aria-label': rowTitle(key) + ': ' + ROW_MODES[mode].say.toLowerCase() +
+                    '. Перемкнути: ' + ROW_MODES[next].say.toLowerCase(),
+      html: ui.icon(rowHidden(key) ? 'eye-off' : 'eye', 15) +
+            (rowSkipped(key) ? '' : ui.icon('search', 13))
     });
-    eye.addEventListener('click', function () { setRowHidden(key, !rowHidden(key)); });
+    eye.addEventListener('click', function () { setRowMode(key, next); });
 
     var more = el('button', {
       class: 'btn btn--icon btn--sm', type: 'button',
@@ -3903,15 +3911,6 @@
     if (key === 'poi') {
       items.push({ label: 'Редагувати точки',
                    run: function () { openPoiEditor({}); } });
-      /* Вимкнено - точки лишаються на мапі як орієнтири, але не рахуються.
-         Око робить інше: прибирає їх і з мапи. */
-      items.push({ label: 'Враховувати у загрозах', checked: S.settings.poiCheck !== false,
-                   run: function () {
-                     setSetting('poiCheck', S.settings.poiCheck === false).then(function () {
-                       runMatching(false);
-                       renderDataRows();
-                     });
-                   } });
       items.push({ label: setsOn() ? 'Додати файл' : 'Замінити файл',
                    run: function () { pickFile('poi'); } });
     } else {
@@ -3946,8 +3945,10 @@
   function renderDataRows() {
     var host = $('#dataRows');
     if (!host) return;
-    ui.clear(host);
-    ROW_ORDER.forEach(function (key) { host.appendChild(dataRow(key)); });
+    keepFocus(host, function () {
+      ui.clear(host);
+      ROW_ORDER.forEach(function (key) { host.appendChild(dataRow(key)); });
+    });
     ui.hydrateIcons(host);
   }
 
@@ -3996,7 +3997,7 @@
             text: [EA.report.nObjects(rec.pointCount), EA.report.ageWords(stampOf(rec))]
                     .filter(Boolean).join(', ') +
                   (cat === 'poi' ? ''
-                    : ', збігів: ' + ((st && st.matches) || 0)) +
+                    : ', маркерів поруч: ' + ((st && st.matches) || 0)) +
                   (hidden ? ', сховано' : '') })
         ]);
         if (rec.sourceUrl) {
@@ -4815,7 +4816,7 @@
         el('span', { class: 'match-row__dot' }),
         el('span', { class: 'match-row__lbl', text: C.CATEGORIES[cat].short }),
         el('span', { class: 'match-row__val',
-          text: EA.report.nMatches(bt.total) + ' · ' + EA.report.nPoints(bt.threatened) })
+          text: EA.report.nMatches(bt.markers || 0) + ' · ' + EA.report.nPoints(bt.threatened) })
       ]));
       if (bt.nearest != null) {
         card.appendChild(el('div', { class: 'hist-item__meta',
@@ -4824,9 +4825,9 @@
     });
     card.appendChild(el('div', { class: 'summary-strip', style: 'border:0;background:transparent;padding:var(--space-2) 0' }, [
       el('div', { class: 'stat stat--lead' }, [
-        el('span', { class: 'stat__val', text: String(r.total) }),
+        el('span', { class: 'stat__val', text: String(r.markers) }),
         el('span', { class: 'stat__lbl',
-          text: EA.report.plural(r.total, 'збіг', 'збіги', 'збігів') +
+          text: EA.report.plural(r.markers, 'маркер', 'маркери', 'маркерів') +
                 (loaded.length > 1 ? ' разом' : '') })
       ]),
       el('div', { class: 'stat' }, [
@@ -5114,8 +5115,8 @@
        в списку. */
     $('#threatNote').textContent = !enemyAreas() ? ''
       : S.settings.matchAreas
-        ? 'Полігони враховано у збігах.'
-        : 'Полігони видно на мапі, у збіги вони не входять.';
+        ? 'Полігони теж перевіряються.'
+        : 'Полігони видно на мапі, але їх не перевіряють.';
     if (unfitCount()) {
       $('#threatNote').textContent += ($('#threatNote').textContent ? ' ' : '') +
         'Не боєздатних точок: ' + unfitCount() + ', їх не перевіряють.';
@@ -5167,13 +5168,13 @@
     if (threatFilter) {
       return el('li', { class: 'threats__empty' }, [
         el('p', { class: 'threats__empty-lead',
-          text: 'У категорії «' + C.CATEGORIES[threatFilter].label + '» збігів немає.' })
+          text: 'У категорії «' + C.CATEGORIES[threatFilter].label + '» маркерів поруч немає.' })
       ]);
     }
     var li = el('li', { class: 'threats__empty' }, [
       el('h3', { class: 'threats__empty-title threats__empty-title--ok' }, [
         el('span', { class: 'threats__ok', html: ui.icon('check', 24) }),
-        el('span', { text: anythingHidden() ? 'Збігів немає серед показаних даних.' : 'Збігів немає' })
+        el('span', { text: anythingSkipped() ? 'Маркерів поруч немає серед даних, які перевіряються' : 'Маркерів поруч немає' })
       ]),
       el('p', { class: 'threats__empty-lead',
         text: 'У радіусі ' + r.radius + ' м від ваших ' + r.poiCount + ' ' +
@@ -5188,7 +5189,7 @@
     if (areas) {
       li.appendChild(el('p', { class: 'threats__empty-lead',
         text: 'У джерелах є ' + areas + ' ' + EA.report.plural(areas, 'полігон', 'полігони', 'полігонів') +
-              '. Вони видні на мапі, у збіги не входять.' }));
+              '. Вони видні на мапі, але їх не перевіряють.' }));
     }
     var info = sourceInfo();
     li.appendChild(el('h4', { class: 'threats__seen-title', text: 'Перевірено' }));
@@ -5428,7 +5429,7 @@
     ]);
     back.addEventListener('click', function () { closeTable(); });
     var head = el('div', { class: 'table-view__head' }, [
-      el('h2', { class: 'threats__title', text: tableTab === 'diff' ? 'Порівняння' : 'Усі збіги' })
+      el('h2', { class: 'threats__title', text: tableTab === 'diff' ? 'Порівняння' : 'Усі маркери поруч' })
     ]);
     if (tableTab === 'matches') {
       head.appendChild(el('div', { class: 'threats__filter', id: 'tableFilter', role: 'group',
@@ -5490,8 +5491,8 @@
     $('#tableNote').textContent = tableTab === 'diff'
       ? 'Без змін ' + S.diffResult.counts.unchanged + '. Зсувом вважається понад ' +
         S.settings.diffTolerance + ' м.'
-      : 'Один рядок – один збіг. ' + (S.settings.matchAreas
-        ? 'Полігони враховано у збігах.' : 'Полігони у збіги не входять.');
+      : 'Один рядок – один маркер поруч із вашим обʼєктом. ' + (S.settings.matchAreas
+        ? 'Полігони теж перевіряються.' : 'Полігони не перевіряються.');
   }
 
   function sysHeaders() {
@@ -5502,7 +5503,7 @@
     var r = S.matchResult;
     if (!r || !r.total || whyNotJudged()) {
       host.appendChild(el('div', { class: 'table-empty',
-        text: whyNotJudged() || 'Збігів немає.' }));
+        text: whyNotJudged() || 'Маркерів поруч немає.' }));
       return;
     }
     var rows = [];
@@ -5866,7 +5867,7 @@
     var FORMS = [
       { key: 'short', label: 'Коротка', why: 'З відстанями, для свого підрозділу' },
       { key: 'anon', label: 'Анонімна', why: 'Без відстаней: у тексті, списку, шапці й на мапі' },
-      { key: 'full', label: 'Повна', why: 'Файл із джерелами й усіма збігами' }
+      { key: 'full', label: 'Повна', why: 'Файл із джерелами й усіма маркерами поруч' }
     ];
     var side = el('div', { class: 'brief-dlg__side' });
     var forms = el('fieldset', { class: 'brief-dlg__set' }, [el('legend', { text: 'Форма' })]);
@@ -5978,7 +5979,7 @@
     ].map(function (o) { return el('option', { value: o[0], text: o[1] }); }));
     fmtSel.addEventListener('change', function () { fmt = fmtSel.value; });
     var scopeRow = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Що включити' });
-    [['matches', 'Лише збіги'], ['full', 'Усі мої точки']].forEach(function (o) {
+    [['matches', 'Лише під загрозою'], ['full', 'Усі мої точки']].forEach(function (o) {
       var b = el('button', { type: 'button', text: o[1], 'aria-pressed': String(scope === o[0]) });
       b.addEventListener('click', function () {
         scope = o[0];
@@ -6359,7 +6360,6 @@
   ];
   var settingsAt = null;            // відкритий розділ або null
   var lastSection = 'privacy';
-  var moreOpen = {};                // розгорнуті «Додатково», до закриття вкладки
 
   function openSettings(section) {
     lastSection = typeof section === 'string' ? section : lastSection;
@@ -6556,19 +6556,6 @@
     return setRow(title, null, inp, { key: key, reset: back, extra: [out], cls: 'set-row--range' });
   }
 
-  /** Рідкісне: під «Додатково», і стан памʼятається, доки відкрита вкладка. */
-  function more(rows) {
-    var d = el('details', { class: 'set-more' }, [
-      el('summary', { 'data-key': 'more' }, [
-        el('span', { html: ui.icon('chevron', 16) }), el('span', { text: 'Додатково' })
-      ])
-    ].concat(rows));
-    var at = settingsAt;
-    d.open = !!moreOpen[at];
-    d.addEventListener('toggle', function () { moreOpen[at] = d.open; });
-    return d;
-  }
-
   function infoDialog(title, body) {
     var ok = el('button', { class: 'btn btn--primary', type: 'button', text: 'Готово' });
     var m = ui.modal({ title: title, body: body, footer: [ok], onClose: function () { paintSettings(); } });
@@ -6643,7 +6630,7 @@
       cb.addEventListener('change', function () { set(cb.checked); });
       box.appendChild(el('label', { class: 'switch-row' }, [cb, el('span', { text: label })]));
     };
-    [['circles', 'Кола радіусів'], ['links', 'Лінії збігів'], ['diff', 'Порівняння']].forEach(function (x) {
+    [['circles', 'Кола радіусів'], ['links', 'Лінії до маркерів'], ['diff', 'Порівняння']].forEach(function (x) {
       add(x[0], x[1], (S.settings.mapLayers || {})[x[0]] !== false, function (v) {
         var next = Object.assign({}, S.settings.mapLayers);
         next[x[0]] = v;
@@ -6837,25 +6824,23 @@
         selRow('Мапа', 'Сервер підкладки бачить, який район ви переглядаєте', 'mapMode', [
           ['online', 'Завантажувати з мережі'], ['frozen', 'Лише збережена мапа'], ['offline', 'Без мапи']
         ], { apply: applyMode }),
+        actionRow('Збережена мапа', 'Запамʼятовано квадратів: ' + n.toLocaleString('uk-UA') +
+          '. Лише номери, самі знімки в кеші браузера', 'Забути квадрати', function () {
+            ui.map.clearTileIndex();
+            ui.map.applyTiles(S.settings);
+            paintSettings();
+          }, { disabled: !n }),
+        actionRow('Дозволені адреси', 'Куди застосунок узагалі може звернутися',
+          'Показати адреси', addressesDialog),
         actionRow('Дороги районів', 'Завантажуються один раз, коли в районі вперше будують маршрут. ' +
           'Назовні йде лише номер району', 'Переглянути райони', roadsDialog),
         switchRow('Читати карту за посиланням',
           'Без входу й без cookie. Вимкнено: файл завантажує браузер', 'fetchLinks'),
+        switchRow('Перехоплювати F12 і меню правої кнопки',
+          'Барʼєр від випадкового натиску, а не захист', 'blockDevKeys'),
         vaultRow(),
         selRow('Замикати після простою', 'Працює, коли шифрування ввімкнено', 'lockTimeout',
-          LOCK_CHOICES, { disabled: !vaultEnabled(), apply: armLockTimer }),
-        more([
-          actionRow('Збережена мапа', 'Запамʼятовано квадратів: ' + n.toLocaleString('uk-UA') +
-            '. Лише номери, самі знімки в кеші браузера', 'Забути квадрати', function () {
-              ui.map.clearTileIndex();
-              ui.map.applyTiles(S.settings);
-              paintSettings();
-            }, { disabled: !n }),
-          switchRow('Перехоплювати F12 і меню правої кнопки',
-            'Барʼєр від випадкового натиску, а не захист', 'blockDevKeys'),
-          actionRow('Дозволені адреси', 'Куди застосунок узагалі може звернутися',
-            'Показати адреси', addressesDialog)
-        ])
+          LOCK_CHOICES, { disabled: !vaultEnabled(), apply: armLockTimer })
       ];
     },
 
@@ -6863,17 +6848,15 @@
       return [
         el('p', { class: 'settings__lead',
           text: 'Радіус перевірки змінюється в лівій панелі режиму «Обстановка».' }),
-        switchRow('Враховувати полігони у збігах',
-          'Вимкнено: ділянки видно на мапі, але збігів вони не дають', 'matchAreas'),
+        switchRow('Перевіряти й полігони',
+          'Вимкнено: ділянки видно на мапі, але загрозою вони не вважаються', 'matchAreas'),
+        numRow('Зсув у порівнянні, м', 'Менший зсув вважається тим самим місцем',
+          'diffTolerance', C.LIMITS.diffTolerance),
         switchRow('Зберігати кілька наборів',
           'Вимкнено: новий файл замінює попередній у своїй категорії', 'useSets',
           function () { reloadAll().then(function () { runMatching(false); }); }),
-        numRow('Скільки наборів тримати', 'Коли місця немає, зникає найстаріший набір без збігів',
-          'keepSets', C.LIMITS.keepSets, { disabled: !setsOn() }),
-        more([
-          numRow('Зсув у порівнянні, м', 'Менший зсув вважається тим самим місцем',
-            'diffTolerance', C.LIMITS.diffTolerance)
-        ])
+        numRow('Скільки наборів тримати', 'Коли місця немає, зникає найстаріший набір без маркерів поруч',
+          'keepSets', C.LIMITS.keepSets, { disabled: !setsOn() })
       ];
     },
 
@@ -6883,32 +6866,28 @@
           'tileSource', Object.keys(C.TILE_SOURCES).map(function (k) {
             var s = C.TILE_SOURCES[k];
             return [k, (s.provider ? s.provider + ', ' : '') + s.label];
-          }), { apply: function () { ui.map.applyTiles(S.settings); applyTileHost(); } }),
+          }), { apply: function () { ui.map.applyTiles(S.settings); } }),
         selRow('Основна система координат', 'Перша в таблицях і доповідях', 'primarySystem',
           [['dd', 'WGS84'], ['mgrs', 'MGRS'], ['usk', 'УСК-2000']]),
-        selRow('Система на мапі й у таблиці', 'Під курсором і в таблиці збігів', 'displaySystem',
+        selRow('Система на мапі й у таблиці', 'Під курсором і в таблиці маркерів', 'displaySystem',
           [['mgrs', 'MGRS'], ['dd', 'WGS84'], ['dms', 'DMS'], ['usk', 'УСК-2000']]),
+        numRow('Точність MGRS, знаків на вісь', '5 – до 1 м, 1 – до 10 км', 'mgrsPrecision', C.LIMITS.mgrsPrecision),
+        selRow('Ширина зони УСК-2000', null, 'uskZoneWidth', [[6, '6° (зони 4–7)'], [3, '3°']]),
+        numRow('Зона УСК-2000 за умовчанням', 'Коли в координаті зони немає', 'defaultUskZone', [1, 60]),
         showOnMapRow(),
-        more([
-          numRow('Групувати від, видимих точок', 'Рахуються точки у видимій частині мапи',
-            'clusterMinVisible', [5, 5000]),
-          numRow('Точність MGRS, знаків на вісь', '5 – до 1 м, 1 – до 10 км', 'mgrsPrecision', C.LIMITS.mgrsPrecision),
-          selRow('Ширина зони УСК-2000', null, 'uskZoneWidth', [[6, '6° (зони 4–7)'], [3, '3°']]),
-          numRow('Зона УСК-2000 за умовчанням', 'Коли в координаті зони немає', 'defaultUskZone', [1, 60])
-        ])
+        numRow('Групувати від, видимих точок', 'Рахуються точки у видимій частині мапи',
+          'clusterMinVisible', [5, 5000])
       ];
     },
 
     look: function () {
-      return [
-        themeRow(),
+      return [themeRow()].concat(paletteRows(), styleTable(), [
         el('h4', { class: 'settings__sub', text: 'Розмір тексту й позначок' }),
         scaleRow('Список загроз', 'scaleReport'),
         scaleRow('Ліва панель', 'scalePanel'),
-        scaleRow('Таблиця збігів', 'scaleDrawer'),
-        scaleRow('Позначки на мапі', 'scaleMarkers'),
-        more(paletteRows().concat(styleTable()))
-      ];
+        scaleRow('Таблиця маркерів', 'scaleDrawer'),
+        scaleRow('Позначки на мапі', 'scaleMarkers')
+      ]);
     },
 
     data: function () {
@@ -6991,6 +6970,10 @@
       defaultUskZone: S.settings.defaultUskZone,
       uskZoneWidth: S.settings.uskZoneWidth
     });
+    if (!coord) {
+      var place = EA.gazetteer.search(raw, 1)[0];
+      if (place) { goToPlace(place); return; }
+    }
     coordError(coord ? '' : coordTrouble(raw));
     if (!coord) { inp.focus(); return; }
 
@@ -7027,6 +7010,86 @@
     refreshLiveProbe();
   }
 
+  /* ---- Населений пункт у тому самому полі ------------------------------ */
+
+  /** Чи це рівно назва з довідника. */
+  function isPlace(v) {
+    var hit = EA.gazetteer.search(v, 1)[0];
+    return !!hit && EA.gazetteer.fold(hit.name) === EA.gazetteer.fold(v);
+  }
+
+  /**
+   * Показати населений пункт. Пункту маршруту він не ставить і загроз не
+   * перевіряє: центр села - це куди дивитися, а не де стоїть точка.
+   */
+  function goToPlace(e) {
+    var inp = $('#coordGoInput');
+    clearProbe();
+    inp.value = e.name;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    $('#coordPlaces').hidden = true;
+    inp.setAttribute('aria-expanded', 'false');
+    coordError('');
+    closeTable(true);
+    if (narrow() && shownPane === 'threats') showPane('map');
+    ui.map.setProbe(e.lat, e.lon, EA.gazetteer.label(e));
+    placeShown = true;
+    ui.map.focus(e.lat, e.lon, 14);
+  }
+  var placeShown = false;
+
+  /** Список із третьої літери: стрілки, Enter або натиск. */
+  function wirePlaces() {
+    var inp = $('#coordGoInput'), pop = $('#coordPlaces'), found = [], at = -1;
+    function close() {
+      pop.hidden = true;
+      at = -1;
+      inp.setAttribute('aria-expanded', 'false');
+      inp.removeAttribute('aria-activedescendant');
+    }
+    function mark() {
+      $$('li', pop).forEach(function (li, i) { li.setAttribute('aria-selected', String(i === at)); });
+      if (at < 0) { inp.removeAttribute('aria-activedescendant'); return; }
+      inp.setAttribute('aria-activedescendant', 'place-' + at);
+      pop.children[at].scrollIntoView({ block: 'nearest' });
+    }
+    inp.addEventListener('input', function () {
+      if (placeShown) { placeShown = false; if (!liveProbe) ui.map.clearProbe(); }
+      var v = inp.value.trim();
+      found = document.activeElement !== inp || coordIsWhole(v) ? [] : EA.gazetteer.search(v, 20);
+      ui.clear(pop);
+      at = -1;
+      if (!found.length) { close(); return; }
+      found.forEach(function (e, i) {
+        var li = el('li', { class: 'memo__item', role: 'option', id: 'place-' + i, 'aria-selected': 'false' }, [
+          el('span', {}, [el('span', { class: 'place__name', text: EA.gazetteer.label(e) }),
+            el('span', { class: 'place__at', text:
+              geo.formatAll(e.lat, e.lon, S.settings)[S.settings.displaySystem] || geo.formatDD(e.lat, e.lon) })])]);
+        li.addEventListener('click', function () { goToPlace(e); });
+        pop.appendChild(li);
+      });
+      pop.hidden = false;
+      inp.setAttribute('aria-expanded', 'true');
+    });
+    pop.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+    inp.addEventListener('blur', close);
+    inp.addEventListener('keydown', function (ev) {
+      if (pop.hidden) return;
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        at = ev.key === 'ArrowDown' ? (at + 1) % found.length : (at <= 0 ? found.length : at) - 1;
+        mark();
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        goToPlace(found[Math.max(0, at)]);
+      } else if (ev.key === 'Escape') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        close();
+      }
+    });
+  }
+
   /** Помилка стоїть під полем і зникає, щойно його правлять. */
   function coordError(text) {
     var n = $('#coordErr');
@@ -7040,6 +7103,7 @@
     if (m && m[1].replace(/\s/g, '').length % 2) {
       return 'Бракує цифр: у MGRS на кожну вісь порівну, від 1 до 5.';
     }
+    if (/^[^\d]{3,}$/.test(raw)) return 'Такого населеного пункту в довіднику немає.';
     return 'Це не координата. Приклад: 37U CQ 26250 85845 або 49.50, 36.60.';
   }
 
@@ -7133,9 +7197,6 @@
     // в одному стані, інакше смуга показує те, чого вже немає.
     var sys = $('#displaySystem');
     if (sys) sys.value = S.settings.displaySystem;
-    /* Чекбокси в заголовках розділів - те саме налаштування, що й у
-       зіставленні; без цього вони стояли б порожні на кожному старті. */
-    var pc = $('#poiCheck'); if (pc) pc.checked = S.settings.poiCheck !== false;
   }
 
   /** Повний перелік тверджень про приватність - за посиланням із вікна запуску. */
@@ -7315,7 +7376,7 @@
       closeTable(true);
       if (narrow()) setFull(false);
     },
-    narrow: narrow,
+    narrow: narrow, leftFolded: leftFolded,
     /** Чи шторка на весь екран, і зміна цього. */
     isFull: function () { return sheetFull; },
     setFull: setFull,
@@ -7347,6 +7408,7 @@
     ws.dataset.left = leftFolded() ? 'folded' : 'open';
     ws.dataset.right = rightFolded() ? 'folded' : 'open';
     renderRails();
+    ui.routes.foldChanged();
     setTimeout(ui.map.invalidate, 60);
   }
 
@@ -7412,20 +7474,18 @@
         say: 'Радіус перевірки: ' + S.settings.radius + ' м', run: openAnd('situation', '#radiusNum') }));
       ROW_ORDER.forEach(function (key) {
         var sets = heldSets(key);
-        rail.appendChild(railItem({ type: key, off: rowHidden(key),
+        rail.appendChild(railItem({ type: key, off: rowSkipped(key),
           val: sets.length ? String(rowCount(key)) : '–',
-          label: rowHidden(key) ? 'сховано' : sets.length ? ageShort(sets[0]) : 'немає',
+          label: rowSkipped(key) ? 'не перевір.' : rowHidden(key) ? 'сховано' : sets.length ? ageShort(sets[0]) : 'немає',
           say: rowTitle(key) + ': ' + rowState(key),
           run: openAnd('situation', '.data-row[data-kind="' + key + '"] button') }));
       });
-      var rts = S.settings.routes || [], hits = 0;
-      rts.forEach(function (rt) {
-        var h = EA.report.routeHits(S.matchResult, rt.id);
-        if (h) hits += h.total;
-      });
-      rail.appendChild(railItem({ icon: 'route', val: String(rts.length), label: 'збігів ' + hits,
+      var rts = S.settings.routes || [];
+      var hits = EA.matcher.markersOf(((S.matchResult || {}).byPoi || [])
+        .filter(function (e) { return e.poi.__route; })).total;
+      rail.appendChild(railItem({ icon: 'route', val: String(rts.length), label: 'маркерів ' + hits,
         cls: 'rail__item--last',
-        say: 'Маршрути: ' + rts.length + ', збігів ' + hits, run: openAnd('routes', '#tabRoutes') }));
+        say: 'Маршрути: ' + rts.length + ', маркерів поруч ' + hits, run: openAnd('routes', '#tabRoutes') }));
     });
   }
 
@@ -7448,8 +7508,8 @@
         loadedCats().forEach(function (t) {
           var g = groups[t], near = g && !anonOn() ? distWords(g.nearest) : '';
           rail.appendChild(railItem({ type: t, val: String(g ? g.count : 0),
-            state: g ? 'danger' : 'ok', label: near || 'збігів',
-            say: C.CATEGORIES[t].label + ': збігів ' + (g ? g.count : 0) +
+            state: g ? 'danger' : 'ok', label: near || 'маркерів',
+            say: C.CATEGORIES[t].label + ': маркерів поруч ' + (g ? g.count : 0) +
                  (near ? ', найближчий – ' + near : ''),
             run: function () { setFilter(t); foldRight(false); } }));
         });
@@ -7850,7 +7910,6 @@
   function wire() {
     $('#appVersion').textContent = 'v' + C.APP_VERSION;
     renderFooter();
-    applyTileHost();
     buildQuickSource();
 
     $('#filePicker').addEventListener('change', function (ev) {
@@ -7948,10 +8007,13 @@
     rn.addEventListener('change', function () { setRadius(rn.value, false); });
     rn.addEventListener('blur', function () { setRadius(rn.value, false); });
 
-    ui.clearable($('#coordGoInput'), { validate: coordIsWhole });
+    $('#privacyBadge').addEventListener('click', privacyDialog);
+
+    ui.clearable($('#coordGoInput'), { validate: function (v) { return coordIsWhole(v) || isPlace(v); } });
+    wirePlaces();
     $('#coordGoInput').addEventListener('input', function () { coordError(''); });
     $('#coordGoInput').addEventListener('keydown', function (ev) {
-      if (ev.key !== 'Escape' || !this.value) return;
+      if (ev.key !== 'Escape' || !this.value || ev.defaultPrevented) return;
       ev.stopPropagation();
       this.value = '';
       this.dispatchEvent(new Event('input', { bubbles: true }));

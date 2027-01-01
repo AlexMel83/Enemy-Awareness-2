@@ -129,6 +129,33 @@
     return { name: e.name, kind: e.kind || 'other', dist: hits[0].dist, label: label(e) };
   }
 
+  /** Назва для порівняння: без регістру, приставки й різниці апострофів. */
+  function fold(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[’ʼ`´‘]/g, "'").trim()
+      .replace(/^(?:м\.|с\.|смт\.?\s|н\.?\s?п\.?\s)\s*/, '').replace(/\s+/g, ' ');
+  }
+
+  var KIND_RANK = { city: 0, town: 1, village: 2, hamlet: 3, other: 4 };
+
+  /**
+   * Пошук за назвою, щонайменше за трьома символами. Спершу точний збіг, далі
+   * ті, що так починаються, далі ті, де так починається одне зі слів.
+   */
+  function search(text, limit) {
+    var q = fold(text), out = [];
+    if (q.length < 3) return out;
+    for (var i = 0; i < entries.length; i++) {
+      var n = fold(entries[i].name), at = n.indexOf(q);
+      while (at > 0 && !/[\s-]/.test(n.charAt(at - 1))) at = n.indexOf(q, at + 1);
+      if (at < 0) continue;
+      out.push({ e: entries[i], n: n, r: n === q ? 0 : at === 0 ? 1 : 2 });
+    }
+    out.sort(function (a, b) {
+      return a.r - b.r || (KIND_RANK[a.e.kind] - KIND_RANK[b.e.kind]) || a.n.localeCompare(b.n, 'uk');
+    });
+    return out.slice(0, limit || 20).map(function (x) { return x.e; });
+  }
+
   /** "м.Слов'янськ" / "н.п. Маяки". A value that already carries its own
       prefix (typed by hand, or copied from a column) is left untouched. */
   function label(e) {
@@ -205,7 +232,7 @@
     load: load, clear: clear, count: count, info: info, snapshot: snapshot,
     loadBundled: loadBundled, isBundled: isBundled, bundledInfo: bundledInfo,
     resolve: resolve, label: label, labelOf: labelOf,
-    placeOnly: placeOnly,
+    placeOnly: placeOnly, search: search, fold: fold,
     fromPoints: fromPoints, coverage: coverage,
     KIND_PREFIX: KIND_PREFIX
   };

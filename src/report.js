@@ -64,7 +64,7 @@
         generatedAt: fmtTs(Date.now()),
         generatedAtIso: new Date().toISOString(),
         scope: opts.scope,
-        scopeLabel: { matches: 'тільки збіги', full: 'повний звіт' }[opts.scope] || opts.scope,
+        scopeLabel: { matches: 'тільки під загрозою', full: 'повний звіт' }[opts.scope] || opts.scope,
         radius: s.radius,
         diffTolerance: s.diffTolerance,
         primarySystem: s.primarySystem,
@@ -111,7 +111,7 @@
     if (m) {
       model.summary = {
         poiCount: m.poiCount,
-        matchTotal: m.total,
+        matchTotal: m.markers == null ? m.total : m.markers,
         threatened: m.threatened,
         radius: m.radius,
         buckets: {
@@ -227,9 +227,9 @@
       L.push('## 2. Зведення');
       L.push('');
       L.push('- Точок інтересу: **' + s.poiCount + '**');
-      L.push('- Усього збігів: **' + s.matchTotal + '**');
-      L.push('- Точок інтересу під загрозою (має щонайменше один збіг): **' + s.threatened + '**');
-      L.push('- Розподіл збігів за відстанню:');
+      L.push('- Ворожих маркерів поруч: **' + s.matchTotal + '**');
+      L.push('- Точок інтересу під загрозою (має поруч щонайменше один маркер): **' + s.threatened + '**');
+      L.push('- Пари «точка інтересу – маркер» за відстанню:');
       Object.keys(s.buckets).forEach(function (k) {
         L.push('  - ' + k + ': ' + s.buckets[k]);
       });
@@ -239,7 +239,7 @@
     L.push('## 3. По кожній точці інтересу');
     L.push('');
     if (!model.targets.length) {
-      L.push('_Збігів не виявлено._');
+      L.push('_Маркерів поруч не виявлено._');
       L.push('');
     }
     model.targets.forEach(function (t, i) {
@@ -247,7 +247,7 @@
       L.push('');
       L.push('- **Координати:** ' + coordLine(t.coords, order));
       L.push('- **ID:** ' + t.id);
-      L.push('- **Збігів:** ' + t.matchCount);
+      L.push('- **Маркерів поруч:** ' + t.matchCount);
       L.push('');
       if (t.matches.length) {
         L.push('| Тип | Назва | Відстань | Азимут | Час джерела | ' +
@@ -332,12 +332,12 @@
 
     model.targets.forEach(function (t) {
       if (!t.matches.length) {
-        rows.push(['Збіги', t.name, t.coords.dd, t.coords.mgrs, t.coords.usk,
-                   '', '', '', '', '', '', '', '', '', 'без збігів']);
+        rows.push(['Маркери', t.name, t.coords.dd, t.coords.mgrs, t.coords.usk,
+                   '', '', '', '', '', '', '', '', '', 'маркерів поруч немає']);
         return;
       }
       t.matches.forEach(function (mm) {
-        rows.push(['Збіги', t.name, t.coords.dd, t.coords.mgrs, t.coords.usk,
+        rows.push(['Маркери', t.name, t.coords.dd, t.coords.mgrs, t.coords.usk,
                    mm.typeLabel, mm.name, mm.dist, mm.bearing, mm.time,
                    mm.coords.dd, mm.coords.dms, mm.coords.mgrs, mm.coords.usk,
                    mm.sourceFile]);
@@ -429,16 +429,16 @@
       var s2 = model.summary;
       H.push('<h2>2. Зведення</h2><table><tbody>');
       H.push('<tr><th>Точок інтересу</th><td class="num">' + s2.poiCount + '</td></tr>');
-      H.push('<tr><th>Усього збігів</th><td class="num">' + s2.matchTotal + '</td></tr>');
+      H.push('<tr><th>Ворожих маркерів поруч</th><td class="num">' + s2.matchTotal + '</td></tr>');
       H.push('<tr><th>Точок інтересу під загрозою</th><td class="num">' + s2.threatened + '</td></tr>');
       Object.keys(s2.buckets).forEach(function (k) {
-        H.push('<tr><th>Збігів на відстані ' + esc(k) + '</th><td class="num">' + s2.buckets[k] + '</td></tr>');
+        H.push('<tr><th>Пар «точка – маркер» на відстані ' + esc(k) + '</th><td class="num">' + s2.buckets[k] + '</td></tr>');
       });
       H.push('</tbody></table>');
     }
 
     H.push('<h2>3. По кожній точці інтересу</h2>');
-    if (!model.targets.length) H.push('<p><em>Збігів не виявлено.</em></p>');
+    if (!model.targets.length) H.push('<p><em>Маркерів поруч не виявлено.</em></p>');
     model.targets.forEach(function (t, i) {
       H.push('<h3>' + (i + 1) + '. ' + esc(t.name) + '</h3>');
       H.push('<p>' + order.map(function (k) {
@@ -458,7 +458,7 @@
         });
         H.push('</tbody></table>');
       } else {
-        H.push('<p><em>Збігів немає.</em></p>');
+        H.push('<p><em>Маркерів поруч немає.</em></p>');
       }
     });
 
@@ -528,7 +528,7 @@
     if (b > 1 && b < 5) return few;
     return many;
   }
-  function nMatches(n) { return n + ' ' + plural(n, 'збіг', 'збіги', 'збігів'); }
+  function nMatches(n) { return n + ' ' + plural(n, 'маркер', 'маркери', 'маркерів'); }
   function nPoints(n) { return n + ' ' + plural(n, 'точка', 'точки', 'точок'); }
   /* У рядку даних рахуємо об'єкти, а не точки: серед них бувають лінії
      й ділянки, і «51 точка» про набір із маршрутом обіцяє перелік позначок. */
@@ -668,7 +668,7 @@
       var o = opts || {};
       var where = label ? ' в ' + label : '';
       if (o.anon) {
-        return head + (head ? 'є' : 'Є') + ' збіг до ' + o.radius + ' м ' + w.ins +
+        return head + (head ? 'є' : 'Є') + ' маркер до ' + o.radius + ' м від ' + w.gen +
                quoted(name) + where + '.';
       }
       return head + w.nom + quoted(name) + ', ' + nMatches(count) +
@@ -894,7 +894,8 @@
       return Object.assign({}, e, { matches: ms, nearest: ms[0] || null });
     });
     return Object.assign({}, result,
-      { byPoi: byPoi, total: total, threatened: threatened, buckets: buckets });
+      { byPoi: byPoi, total: total, markers: EA.matcher.markersOf(byPoi).total,
+        threatened: threatened, buckets: buckets });
   }
 
   /**
@@ -917,7 +918,7 @@
         return {
           type: t,
           label: CONST().CATEGORIES[t].label,
-          count: rows.reduce(function (n, r) { return n + r.count; }, 0),
+          count: EA.matcher.markersOf(result && result.byPoi).byType[t] || 0,
           dataAt: dataAt(((o.sources || {})[t] || {}).time, o.now),
           nearest: near,
           rows: rows
@@ -1081,7 +1082,7 @@
       var near = m[0], cat = CONST().CATEGORIES[near.type];
       return {
         total: m.length,
-        text: 'Збігів: ' + m.length + '. Найближчий – ' +
+        text: 'Маркерів поруч: ' + m.length + '. Найближчий – ' +
               (near.inside ? 'у межах ділянки, ' + cat.label.toLowerCase()
                : near.dist < 1 ? 'перетин ' + cat.withLabel
                : Math.round(near.dist) + ' м, ' + cat.label.toLowerCase()) + '.'
@@ -1323,7 +1324,7 @@
     K.push('<Folder><name>Точки інтересу</name>');
     model.targets.forEach(function (t) {
       K.push('<Placemark><name>' + x(t.name) + '</name><styleUrl>#poi</styleUrl>' +
-             '<description>' + x('Збігів: ' + t.matchCount + '\nMGRS: ' + t.coords.mgrs +
+             '<description>' + x('Маркерів поруч: ' + t.matchCount + '\nMGRS: ' + t.coords.mgrs +
              '\nУСК-2000: ' + t.coords.usk) + '</description>' +
              '<Point><coordinates>' + t.lon.toFixed(7) + ',' + t.lat.toFixed(7) + ',0</coordinates></Point></Placemark>');
     });
