@@ -923,6 +923,14 @@ describe('matcher.match', () => {
     const ds = r.byPoi[0].matches.map(m => m.dist);
     for (let i = 1; i < ds.length; i++) ok(ds[i] >= ds[i - 1]);
   });
+  it('маркер поруч із двома точками рахується один раз', () => {
+    const at = (name, lat) => ({ name, lat, lon: 37 });
+    const r = matcher.match([at('A', 49), at('B', 49.0002)], { mining: [at('m', 49.0001)], planned: [] }, 100);
+    eq(r.total, 2);
+    eq(r.markers, 1);
+    eq(r.byType.mining.markers, 1);
+    eq(r.byType.planned.markers, 0);
+  });
   it('тип збігу зберігається', () => {
     const r = matcher.match(poi, { awareness: aware, planned }, 200);
     eq(r.byPoi[0].counts.awareness, 2);
@@ -1399,9 +1407,9 @@ describe('report.brief - абзац на кожне джерело', () => {
   it('повідомлення підрозділу називає категорію', () => {
     const it = report.briefItems(res(), { type: 'mining' })[0];
     eq(it.message({ radius: 100 }),
-       'Мінування: «Липа-7», 1 збіг на відстані 40 м в н.п. Липове.');
+       'Мінування: «Липа-7», 1 маркер на відстані 40 м в н.п. Липове.');
     eq(it.message({ radius: 100, anon: true }),
-       'Мінування: є збіг до 100 м з «Липа-7» в н.п. Липове.');
+       'Мінування: є маркер до 100 м від «Липа-7» в н.п. Липове.');
   });
 
   it('рядок із двома категоріями дає два рядки у сталому порядку', () => {
@@ -1722,7 +1730,7 @@ describe('report.brief - формат короткої доповіді', () => 
     const r = build([mk('Вузол-3.0', 'Слов’янськ')], [{ name: 'A', lat: 49 + 135 * dLat, lon: 37 }]);
     eq(report.brief(r),
        'В радіусі 200 м 1 точка інтересу під загрозою. Є маркери поблизу ' +
-       '«Вузол-3.0» – 1 збіг на відстані 135 м в н.п. Слов’янськ. ' +
+       '«Вузол-3.0» – 1 маркер на відстані 135 м в н.п. Слов’янськ. ' +
        'Особовий склад попереджено. Переміщення не планується.');
   });
   it('населений пункт із власним префіксом не дублюється', () => {
@@ -1731,7 +1739,7 @@ describe('report.brief - формат короткої доповіді', () => 
   });
   it('без населеного пункту суфікс опускається', () => {
     const r = build([mk('Сокіл-4', null)], [{ name: 'A', lat: 49 + 60 * dLat, lon: 37 }]);
-    ok(report.brief(r).indexOf('«Сокіл-4» – 1 збіг на відстані 60 м. Особовий') > 0, report.brief(r));
+    ok(report.brief(r).indexOf('«Сокіл-4» – 1 маркер на відстані 60 м. Особовий') > 0, report.brief(r));
   });
   it('кілька точок перелічуються через кому', () => {
     const r = build([mk('Клен-7', 'Донецьке'), mk('РЛС-2', 'Райгородок', 49.5)], [
@@ -1741,8 +1749,8 @@ describe('report.brief - формат короткої доповіді', () => 
     const t = report.brief(r);
     /* Найближчі вгорі: слухач має почути найближчу загрозу першою, а не
        в тому порядку, у якому точки лежать у файлі оператора. */
-    ok(t.indexOf('«РЛС-2» – 1 збіг на відстані 41 м в н.п. Райгородок, ' +
-                 '«Клен-7» – 1 збіг на відстані 60 м в н.п. Донецьке.') > 0, t);
+    ok(t.indexOf('«РЛС-2» – 1 маркер на відстані 41 м в н.п. Райгородок, ' +
+                 '«Клен-7» – 1 маркер на відстані 60 м в н.п. Донецьке.') > 0, t);
   });
   it('радіус береться з результату', () => {
     ok(report.brief(build([mk('X')], [], 350)).indexOf('В радіусі 350 м') === 0);
@@ -1761,10 +1769,10 @@ describe('report.brief - формат короткої доповіді', () => 
   });
   it('«на відстані» при одному збігу, «найближчий» при кількох', () => {
     const one = build([mk('A')], [{ name: 'm', lat: 49 + 50 * dLat, lon: 37 }]);
-    ok(report.brief(one).indexOf('1 збіг на відстані 50 м') > 0, report.brief(one));
+    ok(report.brief(one).indexOf('1 маркер на відстані 50 м') > 0, report.brief(one));
     const many = build([mk('A')], [{ name: 'm1', lat: 49 + 50 * dLat, lon: 37 },
                                    { name: 'm2', lat: 49 + 70 * dLat, lon: 37 }]);
-    ok(report.brief(many).indexOf('2 збіги, найближчий 50 м') > 0, report.brief(many));
+    ok(report.brief(many).indexOf('2 маркери, найближчий 50 м') > 0, report.brief(many));
   });
   it('точки інтересу в заголовку узгоджуються з числом', () => {
     const mkAt = (lat) => ({ name: 'P' + lat, lat, lon: 37 });
@@ -1775,14 +1783,14 @@ describe('report.brief - формат короткої доповіді', () => 
     ok(three && report.brief(three).indexOf('3 точки інтересу під загрозою') > 0,
        report.brief(three));
   });
-  it('множина узгоджується: 1 збіг, 2 збіги, 5 збігів', () => {
+  it('множина узгоджується: 1 маркер, 2 маркери, 5 маркерів', () => {
     const mkAt = (d) => ({ name: 'm' + d, lat: 49 + d * dLat, lon: 37 });
     const one = build([mk('A')], [mkAt(50)]);
-    ok(report.brief(one).indexOf('«A» – 1 збіг на') > 0, report.brief(one));
+    ok(report.brief(one).indexOf('«A» – 1 маркер на') > 0, report.brief(one));
     const two = build([mk('A')], [mkAt(50), mkAt(60)]);
-    ok(report.brief(two).indexOf('«A» – 2 збіги, найближчий') > 0, report.brief(two));
+    ok(report.brief(two).indexOf('«A» – 2 маркери, найближчий') > 0, report.brief(two));
     const five = build([mk('A')], [mkAt(50), mkAt(60), mkAt(70), mkAt(80), mkAt(90)]);
-    ok(report.brief(five).indexOf('«A» – 5 збігів,') > 0, report.brief(five));
+    ok(report.brief(five).indexOf('«A» – 5 маркерів,') > 0, report.brief(five));
   });
   it('доповідь обмежується одним джерелом', () => {
     const r = matcher.match([mk('A')], {
@@ -1790,15 +1798,15 @@ describe('report.brief - формат короткої доповіді', () => 
       planned: [{ name: 'pl', lat: 49 + 90 * dLat, lon: 37 }]
     }, 200);
     const onlyPlanned = report.brief(r, { type: 'planned' });
-    ok(onlyPlanned.indexOf('«A» – 1 збіг на відстані 90 м') > 0, onlyPlanned);
+    ok(onlyPlanned.indexOf('«A» – 1 маркер на відстані 90 м') > 0, onlyPlanned);
     const onlyAwareness = report.brief(r, { type: 'awareness' });
-    ok(onlyAwareness.indexOf('«A» – 1 збіг на відстані 50 м') > 0, onlyAwareness);
+    ok(onlyAwareness.indexOf('«A» – 1 маркер на відстані 50 м') > 0, onlyAwareness);
   });
   it('хвіст можна замінити', () => {
     const r = build([mk('A')], [{ name: 'M', lat: 49 + 50 * dLat, lon: 37 }]);
     eq(report.brief(r, { tail: 'Рішення приймає старший.' }),
        'В радіусі 200 м 1 точка інтересу під загрозою. Є маркери поблизу ' +
-       '«A» – 1 збіг на відстані 50 м. Рішення приймає старший.');
+       '«A» – 1 маркер на відстані 50 м. Рішення приймає старший.');
   });
 });
 
@@ -1847,6 +1855,39 @@ describe('вбудований довідник', () => {
     const b = gazetteer.bundledInfo();
     ok(b && b.regions && b.regions.length > 10, JSON.stringify(b));
     ok(b.credit, 'немає згадки про джерело даних');
+  });
+});
+
+describe('gazetteer - пошук за назвою', () => {
+  const load = () => gazetteer.load([
+    { name: 'Нова Вербівка', kind: 'village', lat: 49, lon: 37 },
+    { name: 'Вербівка', kind: 'village', lat: 49.1, lon: 37 },
+    { name: 'Вербівськ', kind: 'town', lat: 49.2, lon: 37 },
+    { name: "Мар'янове", kind: 'village', lat: 49.3, lon: 37 },
+    { name: 'Суверба', kind: 'village', lat: 49.4, lon: 37 }
+  ], { bundled: false });
+  const names = q => gazetteer.search(q).map(e => e.name).join('|');
+
+  it('менше трьох символів - мовчить', () => {
+    load();
+    eq(names('ве'), '');
+    eq(names('м. ве'), '');
+  });
+  it('точна назва перша, далі початок назви, далі початок слова', () => {
+    load();
+    eq(names('вербівка'), 'Вербівка|Нова Вербівка');
+    eq(names('Верб'), 'Вербівськ|Вербівка|Нова Вербівка');
+  });
+  it('приставка й різновид апострофа не заважають', () => {
+    load();
+    eq(names('с. Марʼян'), "Мар'янове");
+    eq(names('н.п. мар’янове'), "Мар'янове");
+  });
+  it('координата назвою не стає', () => {
+    gazetteer.loadBundled();
+    eq(gazetteer.search('37U CQ 26250 85845').length, 0);
+    ok(gazetteer.search('хар').length > 0);
+    gazetteer.clear();
   });
 });
 
@@ -1922,9 +1963,9 @@ describe('категорія в доповіді й повідомленні', (
   it('повідомлення підрозділу', () => {
     const it0 = report.briefItems(r, { type: 'mining' })[0];
     eq(it0.message({ radius: 100 }),
-       'Мінування: «Липа-7», 1 збіг на відстані 40 м в н.п. Липове.');
+       'Мінування: «Липа-7», 1 маркер на відстані 40 м в н.п. Липове.');
     eq(it0.message({ radius: 100, anon: true }),
-       'Мінування: є збіг до 100 м з «Липа-7» в н.п. Липове.');
+       'Мінування: є маркер до 100 м від «Липа-7» в н.п. Липове.');
   });
   it('доповідь починається з категорії в усіх формах', () => {
     const o = (type, anon) => ({ type, anon, sources: { [type]: { time: '2025-12-31 09:00' } },
@@ -1965,9 +2006,9 @@ describe('routes.runs і збіги маршруту', () => {
     const near = { name: 'С', lat: 49.50054, lon: 36.52 };
     const p = routes.asPoint(rt);
     const both = matcher.match([p], { mining: [cross], awareness: [near] }, 100);
-    eq(report.routeHits(both, 'r1').text, 'Збігів: 2. Найближчий – перетин із мінуванням.');
+    eq(report.routeHits(both, 'r1').text, 'Маркерів поруч: 2. Найближчий – перетин із мінуванням.');
     eq(report.routeHits(matcher.match([p], { awareness: [near] }, 100), 'r1').text,
-       'Збігів: 1. Найближчий – 60 м, обізнаність ворога.');
+       'Маркерів поруч: 1. Найближчий – 60 м, обізнаність ворога.');
     eq(report.routeHits(matcher.match([p], { awareness: [] }, 100), 'r1').total, 0);
     eq(report.routeHits(both, 'немає'), null);
     eq(report.routeHits(null, 'r1'), null);
@@ -2597,6 +2638,23 @@ describe('routes - памʼять полів', () => {
     eq((m.unit || []).length, 1);
     eq(m.date, undefined);
   });
+  it('кілька через кому - кілька значень, без повторів', () => {
+    let m = routes.remember({}, 'crew', 'Клен-7');
+    m = routes.remember(m, 'crew', 'Липа-2, Клен-7,  Вузол-3; липа-2');
+    eq(m.crew.join('|'), 'Липа-2|Клен-7|Вузол-3');
+  });
+  it('вибране додається до поля, а не заміняє, і не повторюється', () => {
+    eq(routes.addValue('', 'Клен-7'), 'Клен-7');
+    eq(routes.addValue('Клен-7', 'Липа-2'), 'Клен-7, Липа-2');
+    eq(routes.addValue('Клен-7, Липа-2', 'клен-7'), 'Клен-7, Липа-2');
+    eq(routes.addValue('Клен-7, Ли', 'Липа-2'), 'Клен-7, Липа-2');
+    eq(routes.addValue('Клен, ', 'Клен-7'), 'Клен, Клен-7');
+  });
+  it('збережене рядком із комами розкладається', () => {
+    const m = routes.splitStored({ crew: ['Клен-7, Липа-2', 'Липа-2'], unit: 'зіпсовано' });
+    eq(m.crew.join('|'), 'Клен-7|Липа-2');
+    eq(m.unit, undefined);
+  });
   it('прибране значення зникає з переліку', () => {
     const m = routes.forget(routes.remember({}, 'unit', 'Підрозділ-7'), 'unit', 'Підрозділ-7');
     eq(m.unit.length, 0);
@@ -2965,7 +3023,7 @@ describe('report.brief (анонімна форма)', () => {
   it('анонімна форма лишає позивні, населені пункти й кількість збігів', () => {
     const t = report.brief(res, { anon: true });
     ok(t.indexOf('«БУАР-4» в н.п. Словʼянськ') > 0, t);
-    ok(t.indexOf('«БАР-8» – 2 збіги в н.п. Торець') > 0, t);
+    ok(t.indexOf('«БАР-8» – 2 маркери в н.п. Торець') > 0, t);
   });
 
   it('доповідь починається із загрози, а не з назви файла', () => {
@@ -2990,7 +3048,7 @@ describe('report.brief (анонімна форма)', () => {
   it('повідомлення підрозділу називає точку й відстань, без назви файла', () => {
     const it = report.briefItems(res).find(x => x.name === 'БУАР-4');
     eq(it.message({ radius: 200 }),
-       '«БУАР-4», 1 збіг на відстані 169 м в н.п. Словʼянськ.');
+       '«БУАР-4», 1 маркер на відстані 169 м в н.п. Словʼянськ.');
     // Назва вивантаження нічого не каже тому, хто стоїть на цій точці.
     eq(it.message({ fileName: 'ф.kmz', radius: 200 }).indexOf('ф.kmz'), -1);
   });
@@ -2998,7 +3056,7 @@ describe('report.brief (анонімна форма)', () => {
   it('анонімне повідомлення підрозділу дає радіус замість відстані', () => {
     const it = report.briefItems(res).find(x => x.name === 'БУАР-4');
     const m = it.message({ radius: 200, anon: true });
-    eq(m, 'Є збіг до 200 м з «БУАР-4» в н.п. Словʼянськ.');
+    eq(m, 'Є маркер до 200 м від «БУАР-4» в н.п. Словʼянськ.');
     eq(m.indexOf('169'), -1);
   });
 
@@ -3009,8 +3067,8 @@ describe('report.brief (анонімна форма)', () => {
   });
 
   it('один збіг в анонімній формі не згадується числом', () => {
-    // "1 збіг" нічого не додає, а разом із населеним пунктом звужує картину.
-    eq(report.brief(res, { anon: true }).indexOf('1 збіг'), -1);
+    // "1 маркер" нічого не додає, а разом із населеним пунктом звужує картину.
+    eq(report.brief(res, { anon: true }).indexOf('1 маркер'), -1);
   });
 
   it('порожня доповідь каже це реченням, без назви файла', () => {
@@ -3027,12 +3085,12 @@ describe('report.brief (анонімна форма)', () => {
 
   it('повна форма лишає відстані', () => {
     const t = report.brief(res);
-    ok(t.indexOf('«БУАР-4» – 1 збіг на відстані 169 м в н.п. Словʼянськ') > 0, t);
+    ok(t.indexOf('«БУАР-4» – 1 маркер на відстані 169 м в н.п. Словʼянськ') > 0, t);
   });
 
   it('позивні в лапках в обох формах: інакше не видно, де кінчається назва', () => {
     const t = report.brief(res), a = report.brief(res, { anon: true });
-    ok(t.indexOf('«БУАР-4» – 1 збіг') > 0, t);
+    ok(t.indexOf('«БУАР-4» – 1 маркер') > 0, t);
     ok(a.indexOf('«БУАР-4» в н.п.') > 0, a);
   });
 

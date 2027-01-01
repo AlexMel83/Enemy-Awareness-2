@@ -678,7 +678,9 @@ input[type="checkbox"], input[type="radio"] {
   border: var(--border-hairline) solid var(--status-ok);
   clip-path: var(--clip-tag);
   --cut-sm: 8px;
-  cursor: help;
+  background: none;
+  text-align: left;
+  cursor: pointer;
   position: relative;
   white-space: nowrap;
   flex: none;
@@ -703,28 +705,7 @@ input[type="checkbox"], input[type="radio"] {
 .privacy-badge[data-vault="off"] .privacy-badge__sub { color: var(--status-warn); }
 .privacy-badge[data-vault="on"] .privacy-badge__sub { color: var(--status-ok); }
 
-.tooltip {
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  right: 0;
-  width: 22rem;
-  padding: var(--space-3);
-  background: var(--bg-surface);
-  border: var(--border-hairline) solid var(--border-accent);
-  box-shadow: var(--shadow-panel);
-  font-family: var(--font-sans);
-  font-size: var(--text-body-sm);
-  font-weight: var(--weight-body);
-  text-transform: none;
-  letter-spacing: normal;
-  color: var(--text-primary);
-  line-height: var(--leading-body);
-  z-index: var(--z-modal);
-  display: none;
-  clip-path: var(--clip-tag);
-  text-align: left;
-}
-.privacy-badge:hover .tooltip, .privacy-badge:focus-visible .tooltip { display: block; }
+.privacy-badge:hover { background: var(--surface-3); }
 
 /* ---- Body layout ---------------------------------------------------- */
 /* `minmax(0, 1fr)`, не `1fr`: у сітці `1fr` означає `minmax(auto, 1fr)`, тобто
@@ -2167,6 +2148,17 @@ body:has(.map-strip:not([hidden])) .toast-stack { margin-top: 56px; }
 .memo__list[hidden] { display: none; }
 .memo__item { display: flex; align-items: center; padding-left: var(--space-3); cursor: pointer; }
 .memo__item > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.memo__none { padding: var(--space-2) var(--space-3); color: var(--text-muted); font-size: var(--text-body-sm); }
+.pick__open svg { transform: none; }
+.pick__native { position: absolute; inset: auto 0 0 0; width: 100%; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.pick__time { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2); }
+.coord-bar__places { max-height: 18rem; }
+.coord-bar__places .memo__item { padding: var(--space-2) var(--space-3); }
+.place__name, .place__at { display: block; }
+.place__at { color: var(--text-muted); font-size: var(--text-caption); font-family: var(--font-mono); }
+.rt-tools { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.rt-tools .btn--primary { flex: 1 1 auto; }
+.rt-tools [aria-disabled="true"], .sheet__foot [aria-disabled="true"] { opacity: .45; cursor: default; }
 .memo__item:hover, .memo__item[aria-selected="true"] { background: var(--surface-3); }
 
 .bundle-table { width: 100%; border-collapse: collapse; font-size: var(--text-body-sm); }
@@ -2869,6 +2861,8 @@ body:has(.map-strip:not([hidden])) .toast-stack { margin-top: 56px; }
 }
 /* Око й «ще» стоять упритул: повітря між ними дає сама ширина кнопки. */
 .data-row__acts .btn--icon { width: 28px; padding: 0; }
+/* Ширина стала: без лупи кнопка не має зсувати сусідню. */
+.data-row__acts .data-row__mode { width: 42px; display: inline-flex; align-items: center; justify-content: flex-start; gap: 3px; padding-left: 5px; }
 .btn--icon {
   padding: var(--space-2);
   line-height: 0;
@@ -3164,6 +3158,7 @@ ul.threats__seen { margin: 0; padding: 0; list-style: none; font-size: var(--tex
   .tabs__tab, .tabs__fold, .menu__item { min-height: 44px; }
   :root { --header-height: 3.5rem; }
   .data-row__acts .btn--icon { width: 44px; }
+  .data-row__acts .data-row__mode { width: 48px; padding-left: 7px; }
   .btn--icon, .threat__copy { min-width: 44px; height: 44px; }
   .threat__head, .threat--line .threat__head { min-height: 54px; }
   .threat__copy { top: 5px; }
@@ -3175,7 +3170,6 @@ ul.threats__seen { margin: 0; padding: 0; list-style: none; font-size: var(--tex
     top: calc(var(--header-height) + var(--space-3));
   }
   .preview-wrap { grid-template-columns: minmax(0, 1fr); }
-  .tooltip { right: 0; left: auto; width: min(22rem, calc(100vw - var(--space-8))); }
 }
 @media (max-width: 560px) {
   .privacy-badge { display: none; }
@@ -3268,19 +3262,6 @@ ul.threats__seen { margin: 0; padding: 0; list-style: none; font-size: var(--tex
 .set-row--range .range-input { width: 15.25rem; flex: none; }
 .set-checks { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
 .set-theme { width: 13.75rem; }
-.set-more { margin-top: var(--space-5); }
-.set-more > summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 2.75rem;
-  border-bottom: 1px solid var(--border-strong);
-  font-weight: var(--weight-bold);
-  cursor: pointer;
-  list-style: none;
-}
-.set-more > summary::-webkit-details-marker { display: none; }
-.set-more[open] > summary svg { transform: rotate(90deg); }
 .set-table { overflow-x: auto; }
 .set-table .input--num { width: 6rem; padding-right: var(--space-2); text-align: right; }
 .set-row--swatches .swatches { margin: 0; }

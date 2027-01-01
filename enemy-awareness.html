@@ -22,7 +22,7 @@
   changing the directive below AND the constant; the build fails if any other
   address appears.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'sha256-6i6YO7su0tvGvoo427nxEqFvAR/ThtCP/QYcXKfQjAE=' 'sha256-LssmXkdlLR2MqE2i/QaAD8pXFlUaYt+0CpMZ8QYggQ4='; style-src 'sha256-+mM4UMjR/27hDr9lduJseSLugV277nWgu0BlAbGtjS4=' 'sha256-lSUW/+x39KBEZepusgdQb7zl4ASYE0C+C00R7UoFV84='; img-src 'self' data: blob: https://*.arcgisonline.com https://mt1.google.com; connect-src https://www.google.com https://overpass-api.de; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'sha256-6i6YO7su0tvGvoo427nxEqFvAR/ThtCP/QYcXKfQjAE=' 'sha256-QFWHVTi5H+i0dApjRYx5DMk2ofnfPEEjOEjY2icfb/c='; style-src 'sha256-+mM4UMjR/27hDr9lduJseSLugV277nWgu0BlAbGtjS4=' 'sha256-o4+D0xvdUkhF81J+Rgepr5pV+Wdv0JfJHKC1v1lUX5s='; img-src 'self' data: blob: https://*.arcgisonline.com https://mt1.google.com; connect-src https://www.google.com https://overpass-api.de; object-src 'none'; base-uri 'none'; form-action 'none';">
 <!--
   The build signature: the size of this file and its SHA-256 taken with the 64
   digits below replaced by zeros. A file cannot contain its own digest, hence
@@ -32,7 +32,7 @@
   application edits this line too. The digest to trust is the published one,
   computed by a tool that is not this file.
 -->
-<meta name="ea-build" content="v=2.0.0;date=2026-12-31;size=001156770;sha256=3e6c112ea5b16bd56f59b79f01fb1718152ec7d6af5ce927ba076fbf2eb858d5">
+<meta name="ea-build" content="v=2.1.0;date=2027-01-01;size=001170994;sha256=4d39adaf8f0664a306c15aa7c43c1cd47da5d79b2edb8aee9be49715d23b2101">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
@@ -1181,7 +1181,9 @@ color: var(--status-ok);
 border: var(--border-hairline) solid var(--status-ok);
 clip-path: var(--clip-tag);
 --cut-sm: 8px;
-cursor: help;
+background: none;
+text-align: left;
+cursor: pointer;
 position: relative;
 white-space: nowrap;
 flex: none;
@@ -1201,28 +1203,7 @@ color: var(--text-muted);
 }
 .privacy-badge[data-vault="off"] .privacy-badge__sub { color: var(--status-warn); }
 .privacy-badge[data-vault="on"] .privacy-badge__sub { color: var(--status-ok); }
-.tooltip {
-position: absolute;
-top: calc(100% + var(--space-2));
-right: 0;
-width: 22rem;
-padding: var(--space-3);
-background: var(--bg-surface);
-border: var(--border-hairline) solid var(--border-accent);
-box-shadow: var(--shadow-panel);
-font-family: var(--font-sans);
-font-size: var(--text-body-sm);
-font-weight: var(--weight-body);
-text-transform: none;
-letter-spacing: normal;
-color: var(--text-primary);
-line-height: var(--leading-body);
-z-index: var(--z-modal);
-display: none;
-clip-path: var(--clip-tag);
-text-align: left;
-}
-.privacy-badge:hover .tooltip, .privacy-badge:focus-visible .tooltip { display: block; }
+.privacy-badge:hover { background: var(--surface-3); }
 .workspace {
 position: relative;
 display: grid;
@@ -2297,6 +2278,17 @@ body:has(.map-strip:not([hidden])) .toast-stack { margin-top: 56px; }
 .memo__list[hidden] { display: none; }
 .memo__item { display: flex; align-items: center; padding-left: var(--space-3); cursor: pointer; }
 .memo__item > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.memo__none { padding: var(--space-2) var(--space-3); color: var(--text-muted); font-size: var(--text-body-sm); }
+.pick__open svg { transform: none; }
+.pick__native { position: absolute; inset: auto 0 0 0; width: 100%; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.pick__time { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2); }
+.coord-bar__places { max-height: 18rem; }
+.coord-bar__places .memo__item { padding: var(--space-2) var(--space-3); }
+.place__name, .place__at { display: block; }
+.place__at { color: var(--text-muted); font-size: var(--text-caption); font-family: var(--font-mono); }
+.rt-tools { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.rt-tools .btn--primary { flex: 1 1 auto; }
+.rt-tools [aria-disabled="true"], .sheet__foot [aria-disabled="true"] { opacity: .45; cursor: default; }
 .memo__item:hover, .memo__item[aria-selected="true"] { background: var(--surface-3); }
 .bundle-table { width: 100%; border-collapse: collapse; font-size: var(--text-body-sm); }
 .bundle-table th, .bundle-table td { padding: var(--space-2); border-bottom: 1px solid var(--border-subtle); text-align: left; overflow-wrap: anywhere; }
@@ -2908,6 +2900,7 @@ display: flex;
 align-items: center;
 }
 .data-row__acts .btn--icon { width: 28px; padding: 0; }
+.data-row__acts .data-row__mode { width: 42px; display: inline-flex; align-items: center; justify-content: flex-start; gap: 3px; padding-left: 5px; }
 .btn--icon {
 padding: var(--space-2);
 line-height: 0;
@@ -3165,6 +3158,7 @@ letter-spacing: normal;
 .tabs__tab, .tabs__fold, .menu__item { min-height: 44px; }
 :root { --header-height: 3.5rem; }
 .data-row__acts .btn--icon { width: 44px; }
+.data-row__acts .data-row__mode { width: 48px; padding-left: 7px; }
 .btn--icon, .threat__copy { min-width: 44px; height: 44px; }
 .threat__head, .threat--line .threat__head { min-height: 54px; }
 .threat__copy { top: 5px; }
@@ -3176,7 +3170,6 @@ max-height: 60vh;
 top: calc(var(--header-height) + var(--space-3));
 }
 .preview-wrap { grid-template-columns: minmax(0, 1fr); }
-.tooltip { right: 0; left: auto; width: min(22rem, calc(100vw - var(--space-8))); }
 }
 @media (max-width: 560px) {
 .privacy-badge { display: none; }
@@ -3259,19 +3252,6 @@ border-bottom: 1px solid var(--border-subtle);
 .set-row--range .range-input { width: 15.25rem; flex: none; }
 .set-checks { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
 .set-theme { width: 13.75rem; }
-.set-more { margin-top: var(--space-5); }
-.set-more > summary {
-display: flex;
-align-items: center;
-gap: var(--space-2);
-min-height: 2.75rem;
-border-bottom: 1px solid var(--border-strong);
-font-weight: var(--weight-bold);
-cursor: pointer;
-list-style: none;
-}
-.set-more > summary::-webkit-details-marker { display: none; }
-.set-more[open] > summary svg { transform: rotate(90deg); }
 .set-table { overflow-x: auto; }
 .set-table .input--num { width: 6rem; padding-right: var(--space-2); text-align: right; }
 .set-row--swatches .swatches { margin: 0; }
@@ -3506,25 +3486,15 @@ border-left: 1px solid var(--border-strong);
     <div class="sr-only" id="headerLive" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <div class="header__side">
-      <div class="privacy-badge" id="privacyBadge" tabindex="0" role="status">
+      <!-- Натиск відкриває повний перелік: що йде в мережу і що ні. -->
+      <button class="privacy-badge" id="privacyBadge" type="button"
+              title="Що йде в мережу, а що ні" aria-haspopup="dialog">
         <span class="privacy-badge__dot"></span>
         <span class="privacy-badge__lines">
           <span id="privacyBadgeText">Офлайн-обробка</span>
           <span class="privacy-badge__sub" id="privacyBadgeVault">дані не зашифровано</span>
         </span>
-        <div class="tooltip" role="tooltip">
-          <strong>Усе рахується у вашому браузері.</strong>
-          Файли не завантажуються на сервер. Розпізнані точки зберігаються в IndexedDB
-          цього пристрою і нікуди не передаються.
-          <hr class="divider">
-          Зовнішніх адрес три: тайли мапи (<span id="tipTileHost" class="mono"></span>),
-          експорт карти, посилання на яку ви вставили, і дороги району для
-          маршрутів. Назовні йдуть лише номери: квадратів, карти, району.
-          Маршрут рахується тут; ваші точки й маршрути не йдуть
-          нікуди. У налаштуваннях є «Лише збережена мапа», «Без мапи» і вимикач
-          читання карт за посиланням.
-        </div>
-      </div>
+      </button>
       <!-- Дія поруч із ярликом, а не в налаштуваннях: стан даних видно тут,
            і рішення щодо нього приймається тут само. -->
       <button class="btn btn--sm" id="btnVaultAction" type="button"></button>
@@ -3589,10 +3559,9 @@ border-left: 1px solid var(--border-strong);
                    aria-label="Радіус перевірки, м">
           </section>
 
-          <!-- Чотири рядки даних: свої точки й три категорії ворога. Око в
-               рядку ховає з мапи **і** знімає зі збігів - одна дія на одне
-               рішення; два органи на «видно» й «враховується» розходяться,
-               і оператор перестає розуміти, що саме порахували. -->
+          <!-- Чотири рядки даних: свої точки й три категорії ворога. Кнопка в
+               рядку каже два факти: око - чи видно на мапі, лупа - чи
+               перевіряється на загрози. -->
           <section class="data-rows" id="dataRows"></section>
         </div>
 
@@ -3619,12 +3588,15 @@ border-left: 1px solid var(--border-strong);
       <!-- Координата стоїть над мапою, а не в смузі під нею: це позначка, яку
            ставлять, дивлячись на знімок. -->
       <form class="coord-bar" id="coordGo" autocomplete="off">
-        <label class="sr-only" for="coordGoInput">Координата позначки</label>
+        <label class="sr-only" for="coordGoInput">Координата або населений пункт</label>
         <input class="input coord-bar__input" id="coordGoInput" type="text"
-               placeholder="MGRS, WGS84 або УСК"
-               title="MGRS, WGS84 у градусах, з хвилинами й секундами, УСК-2000 або WKT">
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="coordPlaces"
+               placeholder="Координата або н.п."
+               title="MGRS, WGS84 у градусах, з хвилинами й секундами, УСК-2000, WKT або назва населеного пункту від трьох літер">
         <button class="btn btn--icon coord-bar__go" type="submit" id="coordGoBtn"
                 title="Перевірити" aria-label="Перевірити" data-icon="search"></button>
+        <ul class="memo__list coord-bar__places" id="coordPlaces" role="listbox"
+            aria-label="Населені пункти" hidden></ul>
         <p class="coord-bar__err" id="coordErr" role="alert" hidden></p>
       </form>
 
@@ -3742,8 +3714,8 @@ border-left: 1px solid var(--border-strong);
 var EA = root.EA || (root.EA = {});
 EA.CONST = {
 APP_NAME: 'Enemy Awareness',
-APP_VERSION: '2.0.0',
-BUILD_DATE: '2026-12-31',
+APP_VERSION: '2.1.0',
+BUILD_DATE: '2027-01-01',
 AUTHOR: 'Мелешко Олександр, позивний «Json»',
 AUTHOR_NAME: 'Мелешко Олександр',
 AUTHOR_CALLSIGN: 'Json',
@@ -5644,7 +5616,7 @@ var byPoi = [], total = 0, threatened = 0;
 var buckets = { d50: 0, d100: 0, d200: 0, dFar: 0 };
 var byType = {};
 Object.keys(layers).forEach(function (t) {
-byType[t] = { total: 0, threatened: 0, nearest: null };
+byType[t] = { total: 0, threatened: 0, nearest: null, markers: 0 };
 });
 for (var p = 0; p < pois.length; p++) {
 var poi = pois[p];
@@ -5721,15 +5693,29 @@ else buckets.dFar++;
 }
 byPoi.push({ poi: poi, matches: matches, counts: counts, nearest: matches.length ? matches[0] : null });
 }
+var marks = markersOf(byPoi);
+Object.keys(byType).forEach(function (t) { byType[t].markers = marks.byType[t] || 0; });
 return {
 byPoi: byPoi,
 total: total,
+markers: marks.total,
 threatened: threatened,
 poiCount: pois.length,
 radius: radius,
 buckets: buckets,
 byType: byType
 };
+}
+function markersOf(byPoi) {
+var seen = new Set(), by = {};
+(byPoi || []).forEach(function (e) {
+e.matches.forEach(function (m) {
+if (seen.has(m.point)) return;
+seen.add(m.point);
+by[m.type] = (by[m.type] || 0) + 1;
+});
+});
+return { total: seen.size, byType: by };
 }
 function isUnfit(p) { return !!p && p.combat === 'unfit'; }
 function carryCombat(old, fresh) {
@@ -5745,7 +5731,7 @@ if (s) { p.combat = s; n++; }
 return n;
 }
 EA.matcher = {
-isUnfit: isUnfit, carryCombat: carryCombat, match: match };
+isUnfit: isUnfit, carryCombat: carryCombat, markersOf: markersOf, match: match };
 var ATTR_IGNORE = { 'Тека': true };
 function attrSnapshot(p) {
 var out = {};
@@ -6698,9 +6684,9 @@ var FIELDS = [
 { key: 'unit',    label: 'Підрозділ',        memo: true,  placeholder: 'Назва підрозділу' },
 { key: 'kind',    label: 'Тип рейсу',        memo: true,  placeholder: 'Логістика, евакуація майна' },
 { key: 'goal',    label: 'Ціль',             memo: true,  placeholder: 'Майно' },
-{ key: 'date',    label: 'Дата виїзду',      memo: false, placeholder: '01.01.26' },
-{ key: 'from',    label: 'Час початку',      memo: false, placeholder: '08:00' },
-{ key: 'to',      label: 'Час завершення',   memo: false, placeholder: '12:00' },
+{ key: 'date',    label: 'Дата виїзду',      memo: false, pick: 'date', placeholder: '01.01.26' },
+{ key: 'from',    label: 'Час початку',      memo: false, pick: 'time', placeholder: '08:00' },
+{ key: 'to',      label: 'Орієнтовний час переміщення', memo: false, pick: 'time', placeholder: '12:00' },
 { key: 'back',    label: 'Кінець руху',      memo: true,  placeholder: 'Світловий день' },
 { key: 'vehicle', label: 'Засіб',            memo: true,  placeholder: 'Назва транспортного засобу' },
 { key: 'crew',    label: 'Екіпаж',           memo: true,  placeholder: 'Перелік позивних' }
@@ -6759,13 +6745,35 @@ return FIELDS.filter(function (f) { return !fieldValue(route, f.key); })
 .map(function (f) { return f.label; });
 }
 var MEMO_MAX = 20;
+function splitValues(text) {
+var seen = Object.create(null);
+return String(text == null ? '' : text).split(/[,;\n]/).map(function (x) {
+return x.trim();
+}).filter(function (x) {
+var k = x.toLowerCase();
+if (!x || seen[k]) return false;
+seen[k] = true;
+return true;
+});
+}
+function addValue(text, value) {
+var list = splitValues(text), v = String(value).trim(), low = v.toLowerCase();
+var last = (list[list.length - 1] || '').toLowerCase();
+if (list.some(function (x) { return x.toLowerCase() === low; })) return list.join(', ');
+if (last && low.indexOf(last) === 0 && !/[,;]\s*$/.test(text)) list.pop();
+return list.concat(v).join(', ');
+}
 function remember(store, key, value) {
-var v = String(value == null ? '' : value).trim();
-var out = Object.assign({}, store || {});
-if (!v) return out;
-var list = (out[key] || []).filter(function (x) { return x !== v; });
-list.unshift(v);
-out[key] = list.slice(0, MEMO_MAX);
+var fresh = splitValues(value), out = Object.assign({}, store || {});
+if (!fresh.length) return out;
+out[key] = splitValues(fresh.concat(out[key] || []).join(',')).slice(0, MEMO_MAX);
+return out;
+}
+function splitStored(store) {
+var out = {};
+Object.keys(store || {}).forEach(function (k) {
+if (Array.isArray(store[k])) out[k] = splitValues(store[k].join(',')).slice(0, MEMO_MAX);
+});
 return out;
 }
 function forget(store, key, value) {
@@ -7023,6 +7031,7 @@ legCount: legCount, setLegState: setLegState, bare: bare,
 around: around, pairKey: pairKey, detours: detours, avoids: avoids,
 crossingsOn: crossingsOn, passability: passability,
 places: places, logiText: logiText, missing: missing, fieldValue: fieldValue,
+splitValues: splitValues, addValue: addValue, splitStored: splitStored,
 remember: remember, forget: forget, rememberAll: rememberAll,
 exportJson: exportJson, importJson: importJson, toWkt: toWkt,
 cleanRoute: cleanRoute, cleanCrossing: cleanCrossing
@@ -7342,6 +7351,7 @@ delete out.routeOnline;
 if (!Array.isArray(out.routes)) out.routes = [];
 if (!Array.isArray(out.crossings)) out.crossings = [];
 if (!out.logiOptions || typeof out.logiOptions !== 'object') out.logiOptions = {};
+out.logiOptions = EA.routes.splitStored(out.logiOptions);
 var rs = {};
 Object.keys(C.DEFAULTS.routeStyle).forEach(function (part) {
 var src = (out.routeStyle && out.routeStyle[part]) || {};
@@ -7494,7 +7504,7 @@ app: CONST().APP_NAME + ' ' + CONST().APP_VERSION,
 generatedAt: fmtTs(Date.now()),
 generatedAtIso: new Date().toISOString(),
 scope: opts.scope,
-scopeLabel: { matches: 'тільки збіги', full: 'повний звіт' }[opts.scope] || opts.scope,
+scopeLabel: { matches: 'тільки під загрозою', full: 'повний звіт' }[opts.scope] || opts.scope,
 radius: s.radius,
 diffTolerance: s.diffTolerance,
 primarySystem: s.primarySystem,
@@ -7539,7 +7549,7 @@ hash: val(opts.poiMeta.hash)
 if (m) {
 model.summary = {
 poiCount: m.poiCount,
-matchTotal: m.total,
+matchTotal: m.markers == null ? m.total : m.markers,
 threatened: m.threatened,
 radius: m.radius,
 buckets: {
@@ -7643,9 +7653,9 @@ var s = model.summary;
 L.push('## 2. Зведення');
 L.push('');
 L.push('- Точок інтересу: **' + s.poiCount + '**');
-L.push('- Усього збігів: **' + s.matchTotal + '**');
-L.push('- Точок інтересу під загрозою (має щонайменше один збіг): **' + s.threatened + '**');
-L.push('- Розподіл збігів за відстанню:');
+L.push('- Ворожих маркерів поруч: **' + s.matchTotal + '**');
+L.push('- Точок інтересу під загрозою (має поруч щонайменше один маркер): **' + s.threatened + '**');
+L.push('- Пари «точка інтересу – маркер» за відстанню:');
 Object.keys(s.buckets).forEach(function (k) {
 L.push('  - ' + k + ': ' + s.buckets[k]);
 });
@@ -7654,7 +7664,7 @@ L.push('');
 L.push('## 3. По кожній точці інтересу');
 L.push('');
 if (!model.targets.length) {
-L.push('_Збігів не виявлено._');
+L.push('_Маркерів поруч не виявлено._');
 L.push('');
 }
 model.targets.forEach(function (t, i) {
@@ -7662,7 +7672,7 @@ L.push('### ' + (i + 1) + '. ' + t.name);
 L.push('');
 L.push('- **Координати:** ' + coordLine(t.coords, order));
 L.push('- **ID:** ' + t.id);
-L.push('- **Збігів:** ' + t.matchCount);
+L.push('- **Маркерів поруч:** ' + t.matchCount);
 L.push('');
 if (t.matches.length) {
 L.push('| Тип | Назва | Відстань | Азимут | Час джерела | ' +
@@ -7739,12 +7749,12 @@ var head = ['Розділ', 'Точка інтересу', 'Точка інте�
 rows.push(head);
 model.targets.forEach(function (t) {
 if (!t.matches.length) {
-rows.push(['Збіги', t.name, t.coords.dd, t.coords.mgrs, t.coords.usk,
-'', '', '', '', '', '', '', '', '', 'без збігів']);
+rows.push(['Маркери', t.name, t.coords.dd, t.coords.mgrs, t.coords.usk,
+'', '', '', '', '', '', '', '', '', 'маркерів поруч немає']);
 return;
 }
 t.matches.forEach(function (mm) {
-rows.push(['Збіги', t.name, t.coords.dd, t.coords.mgrs, t.coords.usk,
+rows.push(['Маркери', t.name, t.coords.dd, t.coords.mgrs, t.coords.usk,
 mm.typeLabel, mm.name, mm.dist, mm.bearing, mm.time,
 mm.coords.dd, mm.coords.dms, mm.coords.mgrs, mm.coords.usk,
 mm.sourceFile]);
@@ -7829,15 +7839,15 @@ if (model.summary) {
 var s2 = model.summary;
 H.push('<h2>2. Зведення</h2><table><tbody>');
 H.push('<tr><th>Точок інтересу</th><td class="num">' + s2.poiCount + '</td></tr>');
-H.push('<tr><th>Усього збігів</th><td class="num">' + s2.matchTotal + '</td></tr>');
+H.push('<tr><th>Ворожих маркерів поруч</th><td class="num">' + s2.matchTotal + '</td></tr>');
 H.push('<tr><th>Точок інтересу під загрозою</th><td class="num">' + s2.threatened + '</td></tr>');
 Object.keys(s2.buckets).forEach(function (k) {
-H.push('<tr><th>Збігів на відстані ' + esc(k) + '</th><td class="num">' + s2.buckets[k] + '</td></tr>');
+H.push('<tr><th>Пар «точка – маркер» на відстані ' + esc(k) + '</th><td class="num">' + s2.buckets[k] + '</td></tr>');
 });
 H.push('</tbody></table>');
 }
 H.push('<h2>3. По кожній точці інтересу</h2>');
-if (!model.targets.length) H.push('<p><em>Збігів не виявлено.</em></p>');
+if (!model.targets.length) H.push('<p><em>Маркерів поруч не виявлено.</em></p>');
 model.targets.forEach(function (t, i) {
 H.push('<h3>' + (i + 1) + '. ' + esc(t.name) + '</h3>');
 H.push('<p>' + order.map(function (k) {
@@ -7857,7 +7867,7 @@ order.map(function (k) { return '<td><code>' + esc(mm.coords[k]) + '</code></td>
 });
 H.push('</tbody></table>');
 } else {
-H.push('<p><em>Збігів немає.</em></p>');
+H.push('<p><em>Маркерів поруч немає.</em></p>');
 }
 });
 if (model.diff) {
@@ -7914,7 +7924,7 @@ if (b === 1) return one;
 if (b > 1 && b < 5) return few;
 return many;
 }
-function nMatches(n) { return n + ' ' + plural(n, 'збіг', 'збіги', 'збігів'); }
+function nMatches(n) { return n + ' ' + plural(n, 'маркер', 'маркери', 'маркерів'); }
 function nPoints(n) { return n + ' ' + plural(n, 'точка', 'точки', 'точок'); }
 function nObjects(n) { return n + ' ' + plural(n, 'обʼєкт', 'обʼєкти', 'обʼєктів'); }
 function geomLabel(point) {
@@ -7963,7 +7973,7 @@ return function (opts) {
 var o = opts || {};
 var where = label ? ' в ' + label : '';
 if (o.anon) {
-return head + (head ? 'є' : 'Є') + ' збіг до ' + o.radius + ' м ' + w.ins +
+return head + (head ? 'є' : 'Є') + ' маркер до ' + o.radius + ' м від ' + w.gen +
 quoted(name) + where + '.';
 }
 return head + w.nom + quoted(name) + ', ' + nMatches(count) +
@@ -8117,7 +8127,8 @@ buckets[m.dist <= 50 ? 'd50' : m.dist <= 100 ? 'd100' : m.dist <= 200 ? 'd200' :
 return Object.assign({}, e, { matches: ms, nearest: ms[0] || null });
 });
 return Object.assign({}, result,
-{ byPoi: byPoi, total: total, threatened: threatened, buckets: buckets });
+{ byPoi: byPoi, total: total, markers: EA.matcher.markersOf(byPoi).total,
+threatened: threatened, buckets: buckets });
 }
 function threatGroups(result, opts) {
 var o = opts || {};
@@ -8130,7 +8141,7 @@ rows.forEach(function (r) { if (!near || rankOf(r) < rankOf(near)) near = r; });
 return {
 type: t,
 label: CONST().CATEGORIES[t].label,
-count: rows.reduce(function (n, r) { return n + r.count; }, 0),
+count: EA.matcher.markersOf(result && result.byPoi).byType[t] || 0,
 dataAt: dataAt(((o.sources || {})[t] || {}).time, o.now),
 nearest: near,
 rows: rows
@@ -8226,7 +8237,7 @@ if (!m.length) return { total: 0, text: '' };
 var near = m[0], cat = CONST().CATEGORIES[near.type];
 return {
 total: m.length,
-text: 'Збігів: ' + m.length + '. Найближчий – ' +
+text: 'Маркерів поруч: ' + m.length + '. Найближчий – ' +
 (near.inside ? 'у межах ділянки, ' + cat.label.toLowerCase()
 : near.dist < 1 ? 'перетин ' + cat.withLabel
 : Math.round(near.dist) + ' м, ' + cat.label.toLowerCase()) + '.'
@@ -8380,7 +8391,7 @@ K.push('<Style id="' + k + '"><IconStyle><color>' + KML_COLOR[k] +
 K.push('<Folder><name>Точки інтересу</name>');
 model.targets.forEach(function (t) {
 K.push('<Placemark><name>' + x(t.name) + '</name><styleUrl>#poi</styleUrl>' +
-'<description>' + x('Збігів: ' + t.matchCount + '\nMGRS: ' + t.coords.mgrs +
+'<description>' + x('Маркерів поруч: ' + t.matchCount + '\nMGRS: ' + t.coords.mgrs +
 '\nУСК-2000: ' + t.coords.usk) + '</description>' +
 '<Point><coordinates>' + t.lon.toFixed(7) + ',' + t.lat.toFixed(7) + ',0</coordinates></Point></Placemark>');
 });
@@ -8490,6 +8501,25 @@ if (!hits.length) return null;
 var e = hits[0].item;
 return { name: e.name, kind: e.kind || 'other', dist: hits[0].dist, label: label(e) };
 }
+function fold(s) {
+return String(s == null ? '' : s).toLowerCase().replace(/[’ʼ`´‘]/g, "'").trim()
+.replace(/^(?:м\.|с\.|смт\.?\s|н\.?\s?п\.?\s)\s*/, '').replace(/\s+/g, ' ');
+}
+var KIND_RANK = { city: 0, town: 1, village: 2, hamlet: 3, other: 4 };
+function search(text, limit) {
+var q = fold(text), out = [];
+if (q.length < 3) return out;
+for (var i = 0; i < entries.length; i++) {
+var n = fold(entries[i].name), at = n.indexOf(q);
+while (at > 0 && !/[\s-]/.test(n.charAt(at - 1))) at = n.indexOf(q, at + 1);
+if (at < 0) continue;
+out.push({ e: entries[i], n: n, r: n === q ? 0 : at === 0 ? 1 : 2 });
+}
+out.sort(function (a, b) {
+return a.r - b.r || (KIND_RANK[a.e.kind] - KIND_RANK[b.e.kind]) || a.n.localeCompare(b.n, 'uk');
+});
+return out.slice(0, limit || 20).map(function (x) { return x.e; });
+}
 function label(e) {
 if (!e) return '';
 var name = String(e.name || '').trim();
@@ -8542,7 +8572,7 @@ EA.gazetteer = {
 load: load, clear: clear, count: count, info: info, snapshot: snapshot,
 loadBundled: loadBundled, isBundled: isBundled, bundledInfo: bundledInfo,
 resolve: resolve, label: label, labelOf: labelOf,
-placeOnly: placeOnly,
+placeOnly: placeOnly, search: search, fold: fold,
 fromPoints: fromPoints, coverage: coverage,
 KIND_PREFIX: KIND_PREFIX
 };
@@ -8693,8 +8723,24 @@ META_NAME: META_NAME
 var EA = root.EA = root.EA || {};
 EA.CHANGELOG = [
 {
+version: '2.1.0',
+date: '2027-01-01',
+changes: [
+'Кнопка в рядку даних має чотири стани: око каже, чи видно дані на мапі, лупа – чи перевіряються вони на загрози. Приховані маркери справді зникають з мапи, і ваші точки теж.',
+'Населений пункт можна знайти за назвою: наберіть від трьох літер у полі координат і виберіть зі списку.',
+'Під час побудови маршруту «Скасувати дію», «Повторити дію» і «Готово» стоять у лівій панелі, над пунктами.',
+'Загрози можна сховати з мапи на час побудови. Вони й далі перевіряються, а ті, що поруч із маршрутом, лишаються видимими.',
+'У запиті на переміщення дату можна взяти з календаря, а час – зі списків: 24 години, хвилини кроком 5.',
+'Значення, записані в полі запиту через кому, запамʼятовуються кожне окремо, і їх можна додавати до поля по кілька.',
+'У повідомленнях і в шапці тепер маркери, а не збіги. Маркер, близький до двох ваших точок, у шапці рахується один раз.',
+'У налаштуваннях більше немає «Додатково»: усі параметри видно одразу. Кнопки без підпису показують назву при наведенні, а «Офлайн-обробка» відкриває довідку.'
+]
+},
+{
 version: '2.0.0',
 date: '2026-12-31',
+size: 1156770,
+sha256: 'de6900b70b50eae3663845da5816f9eceb92b883447a3c71643db10321e6d749',
 changes: [
 'Тут зібрано головне, що змінилося після 1.13.0. Подробиці – у записах нижче. Ваші точки, джерела, налаштування й парольна фраза лишаються: покладіть новий файл на місце старого, під тією самою назвою, і відкрийте в тому самому браузері. Перед цим збережіть набір даних.',
 'Новий екран: дані ліворуч, мапа посередині, загрози праворуч. Усі загрози стоять одним списком, від найближчої, а не окремими повідомленнями.',
@@ -9785,6 +9831,9 @@ if (FIELD_TAGS[tag] && !n.id && !n.name) n.id = 'ea-f' + (++fieldSeq);
 if (c == null) return;
 n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
 });
+if (tag === 'button' && !n.title && !n.textContent.trim() && attrs && attrs['aria-label']) {
+n.title = attrs['aria-label'];
+}
 return n;
 }
 function field(caption, control, opts) {
@@ -9839,6 +9888,8 @@ search: '<circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/>',
 bridge: '<path d="M1.5 5.5h13M3 5.5V13M13 5.5V13M3 11a5 5 0 0110 0"/>',
 move: '<path d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2"/>',
 undo: '<path d="M6 3L2.5 6.5 6 10M2.5 6.5H10a3.5 3.5 0 010 7H6"/>',
+redo: '<path d="M10 3l3.5 3.5L10 10M13.5 6.5H6a3.5 3.5 0 000 7h4"/>',
+calendar: '<rect x="2" y="3.5" width="12" height="10.5"/><path d="M2 7h12M5 1.5v3.5M11 1.5v3.5"/>',
 plus: '<path d="M8 3v10M3 8h10"/>',
 table: '<rect x="2" y="3" width="12" height="10"/><path d="M2 6.5h12M6 3v10"/>',
 list: '<path d="M2 4h12M2 8h12M2 12h12"/>',
@@ -10449,7 +10500,7 @@ var LAYER_DEFS = [
 { key: 'planned',    label: 'Планові цілі',    color: 'var(--layer-planned)' },
 { key: 'mining',     label: 'Мінування',       color: 'var(--layer-mining)' },
 { key: 'circles',    label: 'Кола радіусів',   color: 'var(--layer-circle)' },
-{ key: 'links',      label: 'Лінії збігів',    color: 'var(--layer-link)' },
+{ key: 'links',      label: 'Лінії до маркерів',    color: 'var(--layer-link)' },
 { key: 'diff',       label: 'Порівняння',      color: 'var(--layer-diff)' },
 { key: 'routes',     label: 'Маршрути руху',   color: 'var(--layer-route)' },
 { key: 'crossings',  label: 'Переправи',       color: 'var(--layer-crossing)' }
@@ -10784,7 +10835,7 @@ for (var i = 0; i < pts.length; i++) {
 var p = pts[i];
 var gm = p.geom;
 if (!gm || !gm.path || gm.path.length < 2) continue;
-if (ownHidden && key === 'poi' && gm.kind === 'area') continue;
+if (!isShown(key, p) || (ownHidden && key === 'poi' && gm.kind === 'area')) continue;
 var tone = routeColor(key, p);
 var latlngs = gm.path.map(function (v) { return [v.lat, v.lon]; });
 var alpha = setAlpha(p);
@@ -10890,13 +10941,42 @@ map.closePopup();
 renderShapes('poi');
 renderPoints();
 }
+var hiddenLayers = {};
+var onlyRoute = null;
+var routeMarks = new Set();
+var peek = null;
+function setHiddenLayers(keys) {
+hiddenLayers = Object.assign({}, keys);
+peek = null;
+if (map) { map.closePopup(); refilter(); }
+}
+function setOnlyRoute(id) {
+if (onlyRoute === (id || null)) return;
+onlyRoute = id || null;
+peek = null;
+if (map) refilter();
+}
+function refilter() {
+if (lastMatches) setMatches(lastMatches.result, lastMatches.settings);
+else { Object.keys(shapeGroups).forEach(renderShapes); renderPoints(); }
+}
+function isShown(key, p) {
+if (peek && (peek.own === p || peek.theirs === p)) return true;
+if (hiddenLayers[key]) return false;
+return key === 'poi' || !onlyRoute || routeMarks.has(p);
+}
+function matchShown(own, m) {
+if (peek && peek.own === own && peek.theirs === m.point) return true;
+if (!own.__route && hiddenLayers.poi) return false;
+return !hiddenLayers[m.type] && (!onlyRoute || own.__route === onlyRoute);
+}
 function inViewport(key) {
 var pts = data[key];
 if (!pts.length || (ownHidden && key === 'poi')) return [];
 var bounds = map.getBounds().pad(0.25);
 var out = [];
 for (var i = 0; i < pts.length; i++) {
-if (hasShape(pts[i])) continue;
+if (hasShape(pts[i]) || !isShown(key, pts[i])) continue;
 if (bounds.contains([pts[i].lat, pts[i].lon])) out.push(pts[i]);
 }
 return out;
@@ -11062,6 +11142,13 @@ for (var gi = ghosts.length - 1; gi >= 0; gi--) {
 if (ghosts[gi].parentNode) ghosts[gi].parentNode.removeChild(ghosts[gi]);
 }
 var b = {};
+routeMarks = new Set();
+if (onlyRoute && result) {
+result.byPoi.forEach(function (e) {
+if (e.poi.__route === onlyRoute) e.matches.forEach(function (m) { routeMarks.add(m.point); });
+});
+}
+Object.keys(shapeGroups).forEach(renderShapes);
 if (!result) { setBadges(b); return; }
 var labelled = 0;
 result.byPoi.forEach(function (e) { labelled += e.matches.length; });
@@ -11071,8 +11158,11 @@ var matches = entry.matches;
 if (!matches.length) return;
 b[poiKey(entry.poi)] = matches.length;
 if (dim && (entry.poi.__route && (entry.poi.__route.id || entry.poi.__route)) !== dim.route) return;
+var seen = matches.filter(function (m) { return matchShown(entry.poi, m); });
+if (seen.length || (entry.poi.__route ? !onlyRoute : !hiddenLayers.poi && !onlyRoute)) {
 addRadius(entry.poi, result.radius);
-matches.forEach(function (m) {
+}
+seen.forEach(function (m) {
 var at = m.at || { lat: m.point.lat, lon: m.point.lon };
 var from = m.from || { lat: entry.poi.lat, lon: entry.poi.lon };
 var line = L.polyline(
@@ -11229,9 +11319,24 @@ if (d < 100) return top - 2;
 if (d < 300) return top - 3;
 return Math.max(14, top - 4);
 }
+function reveal(lat, lon) {
+var was = peek, same = function (p) {
+return p && Math.abs(p.lat - lat) < 1e-7 && Math.abs(p.lon - lon) < 1e-7;
+};
+peek = null;
+((lastMatches && lastMatches.result.byPoi) || []).some(function (e) {
+return e.matches.some(function (m) {
+if (!same(m.at || m.point) && !same(m.from || e.poi)) return false;
+if (!matchShown(e.poi, m)) peek = { own: e.poi, theirs: m.point };
+return true;
+});
+});
+if (was || peek) refilter();
+}
 function focusMatch(lat, lon, dist) {
 if (!map) return;
 EA.bus.emit('map-wanted', {});
+reveal(lat, lon);
 viewTo(lat, lon, zoomForDistance(dist));
 }
 var insets = { t: 0, r: 0, b: 0 };
@@ -11271,7 +11376,7 @@ if (!map) return false;
 var pts = [];
 CLUSTERED.forEach(function (k) {
 if (!visible[k]) return;
-data[k].forEach(function (p) { pts.push([p.lat, p.lon]); });
+data[k].forEach(function (p) { if (isShown(k, p)) pts.push([p.lat, p.lon]); });
 });
 return fitTo(pts);
 }
@@ -11822,6 +11927,7 @@ focus: focus, fitAll: fitAll, fitPoints: fitPoints, showAdded: showAdded, setDim
 setInsets: setInsets, invalidate: invalidate, tileSource: tileSource,
 textTooltip: textTooltip,
 setPopupBuilder: setPopupBuilder, openCard: openCard, setCardHost: setCardHost, updateCard: updateCard,
+setHiddenLayers: setHiddenLayers, setOnlyRoute: setOnlyRoute,
 closePopup: closePopup, setOwnPointsHidden: setOwnPointsHidden, setProbe: setProbe, clearProbe: clearProbe,
 focusMatch: focusMatch, zoomForDistance: zoomForDistance, maxZoom: maxZoom,
 glyphFor: glyphFor, diffGlyph: diffGlyph,
@@ -11843,18 +11949,30 @@ var editing = null;
 var booted = false;
 var history = Object.create(null);
 var HISTORY_MAX = 40;
+var future = Object.create(null);
 function snapshot(rt) {
 if (!rt) return;
 var stack = history[rt.id] || (history[rt.id] = []);
 stack.push(shape(rt));
 if (stack.length > HISTORY_MAX) stack.shift();
+delete future[rt.id];
 }
 function canUndo(rt) {
 return !!(rt && history[rt.id] && history[rt.id].length);
 }
 function undo(rt) {
 if (!canUndo(rt)) return false;
+(future[rt.id] || (future[rt.id] = [])).push(shape(rt));
 reshape(rt, history[rt.id].pop());
+return true;
+}
+function canRedo(rt) {
+return !!(rt && future[rt.id] && future[rt.id].length);
+}
+function redo(rt) {
+if (!canRedo(rt)) return false;
+(history[rt.id] || (history[rt.id] = [])).push(shape(rt));
+reshape(rt, future[rt.id].pop());
 return true;
 }
 function shape(rt) {
@@ -12202,6 +12320,7 @@ return all || (rt.check !== false && settings().routeCheck !== false);
 }), settings().routeStyle, { editing: editing, chosen: shownPoint || movingPoint });
 ui.map.setCrossings(all ? crossings() : [], settings().routeStyle, crossView());
 dimMap();
+filterThreats();
 EA.bus.emit('routes-drawn', {});
 }
 function crossView() {
@@ -12431,12 +12550,51 @@ if (!app().narrow()) return;
 if (p && opened()) editPoint(openId, opened().points.indexOf(p));
 else if (id) editCrossing(id);
 }
-function undoStep(rt) {
-if (!undo(rt)) return;
+function historyStep(rt, step) {
+if (!step(rt)) return;
 delete layState[rt.id];
 ui.map.closePopup();
 relay(rt);
 }
+function buildTools(rt) {
+return [['undo', 'Скасувати дію', canUndo(rt), undo],
+['redo', 'Повторити дію', canRedo(rt), redo]].map(function (d) {
+var b = el('button', { class: 'btn btn--icon', type: 'button', 'data-key': d[0],
+title: d[1], 'aria-label': d[1], html: ui.icon(d[0]) });
+if (!d[2]) b.setAttribute('aria-disabled', 'true');
+b.addEventListener('click', function () { historyStep(rt, d[3]); });
+return b;
+}).concat([threatsEye()]);
+}
+var hideThreats = false;
+function threatsEye() {
+var label = hideThreats ? 'Показати всі загрози на мапі'
+: 'Сховати загрози, крім тих, що поруч із маршрутом';
+var b = el('button', { class: 'btn btn--icon', type: 'button', 'data-key': 'threats-eye',
+title: label, 'aria-label': label, html: ui.icon(hideThreats ? 'eye-off' : 'eye') });
+b.addEventListener('click', function () {
+hideThreats = !hideThreats;
+render();
+draw();
+});
+return b;
+}
+function filterThreats() {
+ui.map.setOnlyRoute(hideThreats && inMode() && stage === 'build' && opened() ? openId : null);
+}
+function doneBtn(rt) {
+var b = btn('Готово', 'btn--primary', function () {
+editing = null;
+if (ready(rt)) stage = 'check';
+ui.map.closePopup();
+render();
+draw();
+focusKey('stage:' + stage);
+});
+b.dataset.key = 'done';
+return b;
+}
+function foldChanged() { if (booted) renderStrip(); }
 function renderHint() {
 var n = $('#mapHint');
 if (!n) return;
@@ -12472,18 +12630,7 @@ var rt = editing ? byId(editing) : null, title = '', text = '', acts = [];
 if (rt) {
 title = 'Побудова.';
 text = 'Клік по мапі ставить пункт, клік по лінії вигинає її, перетягування пересуває.';
-var back = iconBtn('undo', 'Скасувати дію', '', function () {
-undoStep(rt);
-});
-back.disabled = !canUndo(rt);
-acts = [back, btn('Готово', 'btn--primary', function () {
-editing = null;
-if (ready(rt)) stage = 'check';
-ui.map.closePopup();
-render();
-draw();
-focusKey('stage:' + stage);
-})];
+if (app().leftFolded()) acts = buildTools(rt).concat(doneBtn(rt));
 } else if (crossMode) {
 title = 'Нова переправа.';
 text = 'Виберіть стан і клікніть по мапі, де вона стоїть.';
@@ -12976,6 +13123,7 @@ if (res.gone) return;
 layState[rt.id] = { result: res };
 if (shape(rt) !== before) {
 (history[rt.id] || (history[rt.id] = [])).push(before);
+delete future[rt.id];
 if (ch && !ch.routes[rt.id]) ch.routes[rt.id] = { shape: before, undo: undoAt };
 }
 laid.push({ rt: rt, res: res, was: was });
@@ -13137,7 +13285,8 @@ rt.fields[f.key] = inp.value.trim();
 askPreview();
 });
 inp.addEventListener('change', function () { save('routes', list()); });
-grid.appendChild(ui.field(f.label, f.memo ? memoBox(f.key, f.label, inp) : inp));
+grid.appendChild(ui.field(f.label, f.memo ? memoBox(f.key, f.label, inp)
+: f.pick === 'date' ? dateBox(inp) : f.pick === 'time' ? timeBox(f.label, inp) : inp));
 });
 var copy = iconBtn('copy', 'Скопіювати запит', 'btn--primary btn--lg btn--block', function () {
 ui.copyText(text()).then(function (ok) {
@@ -13152,7 +13301,7 @@ box.appendChild(el('div', { class: 'ask__form' }, [
 el('h2', { class: 'ask__title', text: 'Запит на переміщення' }),
 gap, grid,
 el('p', { class: 'rt-note', text: 'Підрозділ, тип рейсу, ціль, кінець руху, засіб і екіпаж ' +
-'запамʼятаються для наступного запиту. Дата й час – ні.' })
+'запамʼятаються для наступного запиту, кожне значення через кому – окремо. Дата й час – ні.' })
 ]));
 box.appendChild(bar);
 box.appendChild(el('div', { class: 'ask__view' }, [viewHead,
@@ -13169,6 +13318,54 @@ box.scrollTop = 0;
 var to = box.querySelector(view === 'text' ? '.ask__viewhead .sheet__title' : '[data-key="ask-look"]');
 if (to) to.focus({ preventScroll: true });
 }
+function fire(inp) {
+inp.dispatchEvent(new Event('input', { bubbles: true }));
+inp.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function dateBox(inp) {
+var cal = el('input', { class: 'pick__native', type: 'date', tabindex: '-1', 'aria-hidden': 'true' });
+if (!cal.showPicker) return inp;
+var open = el('button', { class: 'memo__open pick__open', type: 'button',
+'aria-label': 'Вибрати дату в календарі', html: ui.icon('calendar') });
+open.addEventListener('click', function () {
+var m = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(inp.value.trim());
+var two = function (s) { return ('0' + s).slice(-2); };
+cal.value = m ? (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + two(m[2]) + '-' + two(m[1]) : '';
+cal.showPicker();
+});
+cal.addEventListener('change', function (ev) {
+ev.stopPropagation();
+var d = cal.value.split('-');
+inp.value = d.length === 3 ? d[2] + '.' + d[1] + '.' + d[0].slice(2) : '';
+fire(inp);
+inp.focus();
+});
+return el('div', { class: 'memo' }, [inp, cal, open]);
+}
+function timeBox(label, inp) {
+var m = /^(\d{1,2}):(\d{2})$/.exec(inp.value.trim()), raw = inp.value.trim();
+function list(what, n, step, now) {
+var s = el('select', { class: 'select', 'aria-label': label + ', ' + what });
+s.appendChild(el('option', { value: '', text: '– –' }));
+var vals = [];
+for (var i = 0; i < n; i += step) vals.push(('0' + i).slice(-2));
+if (now && vals.indexOf(now) < 0) vals.push(now);
+vals.sort().forEach(function (v) { s.appendChild(el('option', { value: v, text: v })); });
+s.value = now || '';
+return s;
+}
+var h = list('години', 24, 1, m ? ('0' + m[1]).slice(-2) : raw), min = list('хвилини', 60, 5, m ? m[2] : '');
+function put(from) {
+if (from === h) min.value = h.value ? min.value || '00' : '';
+else if (!min.value) h.value = '';
+else if (!h.value) return;
+inp.value = h.value && min.value ? h.value + ':' + min.value : '';
+fire(inp);
+}
+h.addEventListener('change', function () { put(h); });
+min.addEventListener('change', function () { put(min); });
+return el('div', { class: 'pick__time' }, [h, el('span', { 'aria-hidden': 'true', text: ':' }), min]);
+}
 function memoBox(key, label, inp) {
 var id = 'memo-' + key, at = -1;
 var pop = el('ul', { class: 'memo__list', id: id, role: 'listbox',
@@ -13180,7 +13377,11 @@ var box = el('div', { class: 'memo' }, [inp, arrow, pop]);
 inp.setAttribute('role', 'combobox');
 inp.setAttribute('aria-controls', id);
 inp.setAttribute('aria-expanded', 'false');
-function values() { return (settings().logiOptions || {})[key] || []; }
+function stored() { return (settings().logiOptions || {})[key] || []; }
+function values() {
+var has = R.splitValues(inp.value).map(function (x) { return x.toLowerCase(); });
+return stored().filter(function (v) { return has.indexOf(v.toLowerCase()) < 0; });
+}
 function close() {
 pop.hidden = true;
 at = -1;
@@ -13188,17 +13389,17 @@ inp.setAttribute('aria-expanded', 'false');
 inp.removeAttribute('aria-activedescendant');
 }
 function pick(v) {
-inp.value = v;
-inp.dispatchEvent(new Event('input', { bubbles: true }));
-inp.dispatchEvent(new Event('change', { bubbles: true }));
-close();
+inp.value = R.addValue(inp.value, v);
+fire(inp);
+at = -1;
+if (values().length) paint(); else close();
 inp.focus();
 }
 function drop(v) {
 save('logiOptions', R.forget(settings().logiOptions, key, v));
 at = Math.min(at, values().length - 1);
 if (values().length) paint(); else close();
-arrow.hidden = !values().length;
+arrow.hidden = !stored().length;
 inp.focus();
 }
 function paint() {
@@ -13213,12 +13414,15 @@ li.addEventListener('click', function () { pick(v); });
 li.appendChild(del);
 pop.appendChild(li);
 });
+if (!values().length) {
+pop.appendChild(el('li', { class: 'memo__none', text: 'Усі збережені значення вже в полі' }));
+}
 pop.hidden = false;
 inp.setAttribute('aria-expanded', 'true');
 if (at >= 0) inp.setAttribute('aria-activedescendant', id + '-' + at);
 else inp.removeAttribute('aria-activedescendant');
 }
-arrow.hidden = !values().length;
+arrow.hidden = !stored().length;
 [arrow, pop].forEach(function (n) {
 n.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
 });
@@ -13322,6 +13526,7 @@ var at = list().indexOf(byKey[r.id]);
 settings().routes[at] = r;
 delete layState[r.id];
 delete history[r.id];
+delete future[r.id];
 upd++;
 } else { settings().routes = list().concat([r]); added++; }
 });
@@ -13545,7 +13750,7 @@ b.appendChild(el('span', { class: 'rt-row__body' }, [
 el('span', { class: 'rt-row__name', text: R.routeName(rt) }),
 el('span', { class: 'rt-row__meta', text:
 lengthWords(rt) +
-(rt.check === false ? ', не враховується' : hits ? ', збігів: ' + hits.length : '') })
+(rt.check === false ? ', не враховується' : hits ? ', маркерів поруч: ' + hits.length : '') })
 ]));
 linksOf(rt).through.forEach(function (cr) {
 var st = R.stateOf(cr), g = ui.map.crossGlyph(st.key, 24);
@@ -13717,10 +13922,7 @@ var exp = el('button', { class: 'link-btn', type: 'button', text: 'Експор�
 exp.addEventListener('click', function () { exportOne(rt.id); });
 box.appendChild(exp);
 }
-var back = iconBtn('undo', 'Скасувати дію', '', function () { undoStep(rt); });
-back.dataset.key = 'undo';
-back.disabled = !canUndo(rt);
-foot.appendChild(back);
+buildTools(rt).forEach(function (b) { foot.appendChild(b); });
 if (!full) {
 var put = el('button', { class: 'btn btn--icon', type: 'button', 'data-key': 'new-cross',
 title: 'Поставити переправу', 'aria-label': 'Поставити переправу', html: ui.icon('bridge') });
@@ -13838,7 +14040,7 @@ showHit(rt, g.items[i].h.m);
 box.appendChild(el('span', { class: 'rt-tape__km', text: '0' }));
 box.appendChild(el('span', { class: 'rt-tape__km rt-tape__km--end', text: fmtKm(total) }));
 box.setAttribute('aria-label', 'Маршрут завдовжки ' + fmtKm(total) +
-(list.length ? '. Збіги від старту: ' + list.map(function (h) { return h.along; })
+(list.length ? '. Маркери від старту: ' + list.map(function (h) { return h.along; })
 .sort(function (a, b) { return a - b; }).map(fmtKm).join(', ') : '') +
 (words.length ? '. Переправи: ' + words.join('; ') : '') + '.');
 box.addEventListener('click', function (ev) {
@@ -13853,11 +14055,11 @@ return box;
 function hitCard(rt, list, i, anon) {
 var h = list[i], m = h.m, from = m.from || m.at || m.point;
 var leg = R.legAt(rt, from.lat, from.lon), steps = stepBtns(rt, list, 'hit');
-var card = el('div', { class: 'rt-hitcard', role: 'group', 'aria-label': 'Збіг' }, [
+var card = el('div', { class: 'rt-hitcard', role: 'group', 'aria-label': 'Маркер поруч' }, [
 steps[0],
 el('div', { class: 'rt-hitcard__body' }, [
 el('div', { class: 'rt-hitcard__top' }, [
-el('span', { text: 'Збіг ' + (i + 1) + ' із ' + list.length }),
+el('span', { text: 'Маркер ' + (i + 1) + ' із ' + list.length }),
 anon ? null : touching(m) ? dangerTag(touchWord(m))
 : el('span', { class: 'rt-hitcard__dist', text: Math.round(m.dist) + ' м' })]),
 el('div', { class: 'rt-hitcard__name' }, [app().catGlyph(m.type),
@@ -13883,10 +14085,10 @@ var list = off || !hits ? [] : sortedHits(rt), i = hitIndex(list);
 if (off) box.appendChild(verdict('mute', rt.check === false
 ? 'Цей маршрут не враховується у загрозах.' : 'Маршрути не враховуються у загрозах.'));
 else if (!hits) box.appendChild(verdict('mute', 'Загрози не оцінено',
-app().hiddenEnemy() ? 'Дані ворога сховано.' : 'Немає даних ворога.'));
-else if (!hits.length) box.appendChild(verdict('ok', 'Збігів немає',
+app().hiddenEnemy() ? 'Перевірку даних ворога вимкнено.' : 'Немає даних ворога.'));
+else if (!hits.length) box.appendChild(verdict('ok', 'Маркерів поруч немає',
 'У радіусі ' + S.matchResult.radius + ' м, перевірено все надане'));
-else if (i < 0 || full) box.appendChild(verdict('err', 'Збігів: ' + hits.length,
+else if (i < 0 || full) box.appendChild(verdict('err', 'Маркерів поруч: ' + hits.length,
 anon ? '' : 'Найближчий – ' + nearWords(hits[0])));
 box.appendChild(routeTape(rt, list, i < 0 ? null : curHit));
 if (full && list.length) {
@@ -13902,7 +14104,7 @@ ask.dataset.key = 'go-ask';
 if (list.length && !full) {
 if (i < 0) {
 foot.appendChild(ask);
-var see = btn('Переглянути збіги', 'btn--primary', function () {
+var see = btn('Переглянути маркери', 'btn--primary', function () {
 showHit(rt, sortedHits(rt)[0].m);
 focusKey('hit1');
 });
@@ -13910,8 +14112,8 @@ see.dataset.key = 'see-hits';
 foot.appendChild(see);
 return;
 }
-var all = el('button', { class: 'btn btn--icon', type: 'button', title: 'Усі збіги списком',
-'aria-label': 'Усі збіги списком', 'data-key': 'all-hits', html: ui.icon('list') });
+var all = el('button', { class: 'btn btn--icon', type: 'button', title: 'Усі маркери списком',
+'aria-label': 'Усі маркери списком', 'data-key': 'all-hits', html: ui.icon('list') });
 all.addEventListener('click', function () { app().setFull(true); });
 foot.appendChild(all);
 }
@@ -14095,6 +14297,7 @@ confirmLabel: 'Видалити маршрут', danger: true
 if (!yes) return;
 modesOff();
 delete history[rt.id];
+delete future[rt.id];
 delete layState[rt.id];
 settings().routes = list().filter(function (r) { return r.id !== rt.id; });
 openId = null;
@@ -14104,6 +14307,10 @@ focusKey('new-route');
 });
 }
 function buildStage(box, rt) {
+if (editing === rt.id) {
+box.appendChild(el('div', { class: 'rt-tools', role: 'group', 'aria-label': 'Побудова маршруту' },
+buildTools(rt).concat(doneBtn(rt))));
+}
 box.appendChild(stopList(rt));
 if (editing !== rt.id) {
 box.appendChild(btn('Змінити маршрут', 'btn--block', function () { startEdit(rt.id); }));
@@ -14160,7 +14367,7 @@ text: (st.offline ? '' : cap(st.error) + '. ') +
 'Між пунктами лишилися прямі лінії. Їх можна вигнути вручну: клацніть ' +
 'по лінії й перетягніть.',
 acts: [manual(), again('Спробувати ще раз')],
-foot: 'Перевірка збігів працює і без мережі.' };
+foot: 'Перевірка на загрози працює і без мережі.' };
 } else if (res.failed) {
 o = { warn: true, title: 'Дорогу прокладено частково',
 text: countLegs(rt, 'road') + ' із ' + R.legCount(rt) + ' ' +
@@ -14345,12 +14552,12 @@ box.appendChild(verdict('mute', rt.check === false
 ? 'Цей маршрут не враховується у загрозах.' : 'Маршрути не враховуються у загрозах.'));
 } else if (!hits) {
 box.appendChild(verdict('mute', 'Загрози не оцінено: ' +
-(app().hiddenEnemy() ? 'дані ворога сховано.' : 'немає даних ворога.')));
+(app().hiddenEnemy() ? 'перевірку даних ворога вимкнено.' : 'немає даних ворога.')));
 } else if (!hits.length) {
-box.appendChild(verdict('ok', 'Збігів немає у радіусі ' + S.matchResult.radius +
+box.appendChild(verdict('ok', 'Маркерів немає у радіусі ' + S.matchResult.radius +
 ' м, перевірено все надане.'));
 } else {
-box.appendChild(verdict('err', 'Збігів: ' + hits.length,
+box.appendChild(verdict('err', 'Маркерів поруч: ' + hits.length,
 anon ? '' : 'Найближчий – ' + nearWords(hits[0])));
 hitsView(box, rt, anon);
 }
@@ -14379,7 +14586,7 @@ el('span', { class: 'rt-checked__age', text: app().ageOf(cat) })]));
 info.appendChild(src);
 info.appendChild(el('p', { class: 'rt-note', text:
 'Це стан на зараз за завантаженими даними, а не дозвіл чи заборона рухатися.' +
-(settings().matchAreas ? '' : ' Полігони у збіги не входять.') }));
+(settings().matchAreas ? '' : ' Полігони не перевіряються.') }));
 return info;
 }
 function verdict(level, title, sub) {
@@ -14416,7 +14623,7 @@ render();
 ui.map.focusMatch(at.lat, at.lon, m.dist);
 if (app().narrow()) {
 var all = sortedHits(rt);
-announce('Збіг ' + (hitIndex(all) + 1) + ' із ' + all.length + ', ' +
+announce('Маркер ' + (hitIndex(all) + 1) + ' із ' + all.length + ', ' +
 (app().anonOn() ? C.CATEGORIES[m.type].label.toLowerCase() : nearWords(m)) + '.');
 }
 var row = document.querySelector('#routesPanel .rt-hit[aria-current]');
@@ -14430,7 +14637,7 @@ if (to >= 0 && to < list.length) showHit(rt, list[to].m);
 }
 function stepBtns(rt, list, where) {
 var i = hitIndex(list);
-return [['chevron-left', 'Попередній збіг', -1], ['chevron', 'Наступний збіг', 1]].map(function (d) {
+return [['chevron-left', 'Попередній маркер', -1], ['chevron', 'Наступний маркер', 1]].map(function (d) {
 var b = el('button', { class: 'btn btn--icon', type: 'button', title: d[1], 'aria-label': d[1],
 'data-key': where + d[2], html: ui.icon(d[0]) });
 if (d[2] < 0 ? i === 0 : i === list.length - 1) b.setAttribute('aria-disabled', 'true');
@@ -14441,7 +14648,7 @@ return b;
 function hitsView(box, rt, anon) {
 var list = sortedHits(rt), i = hitIndex(list);
 var by = anon && hitSort === 'dist' ? 'start' : hitSort;
-var sorts = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Порядок збігів' });
+var sorts = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Порядок маркерів' });
 [['dist', 'Найближчі'], ['start', 'Від старту'], ['cat', 'Категорії']].forEach(function (s) {
 if (anon && s[0] === 'dist') return;
 var b = el('button', { type: 'button', text: s[1], 'data-key': 'sort:' + s[0],
@@ -14454,7 +14661,7 @@ var nav = el('div', { class: 'rt-hitnav' }, [
 sorts,
 el('div', { class: 'rt-hitnav__step' }, [steps[0],
 el('span', { class: 'rt-hitnav__no', role: 'status',
-text: i < 0 ? 'Збігів: ' + list.length : (i + 1) + ' із ' + list.length }), steps[1]])
+text: i < 0 ? 'Маркерів: ' + list.length : (i + 1) + ' із ' + list.length }), steps[1]])
 ]);
 var ul = el('ul', { class: 'rt-hits' });
 list.forEach(function (h, n) { ul.appendChild(hitRow(rt, h, anon, n, n === i)); });
@@ -14734,7 +14941,7 @@ return Promise.all(jobs);
 EA.ui.routes = {
 init: init, render: render, draw: draw,
 matchPoints: matchPoints, exitModes: exitModes, canExit: canExit,
-canFull: canFull, dropView: dropView, modeChanged: modeChanged,
+canFull: canFull, dropView: dropView, foldChanged: foldChanged, modeChanged: modeChanged,
 leaveAsk: leaveAsk, takesCoord: takesCoord, addByCoord: addByCoord,
 openLine: openLine, replaceAll: replaceAll,
 refreshHits: refreshHits,
@@ -14750,19 +14957,28 @@ var S = store.state;
 var CATS = Object.keys(C.CATEGORIES);
 function loadedCats() {
 return CATS.filter(function (c) {
-return !!store.activeRecord(c) && !rowHidden(c);
+return !!store.activeRecord(c) && !rowSkipped(c);
 });
 }
-var hiddenRows = Object.create(null);
+var hiddenRows = Object.create(null), skippedRows = Object.create(null);
 function rowHidden(key) { return !!hiddenRows[key]; }
-function setRowHidden(key, on) {
-if (on) hiddenRows[key] = true; else delete hiddenRows[key];
-if (key === 'poi') S.poi = store.poiView(liveSets('poi'));
+function rowSkipped(key) {
+return key === 'poi' ? S.settings.poiCheck === false : !!skippedRows[key];
+}
+function rowMode(key) { return (rowHidden(key) ? 2 : 0) + (rowSkipped(key) ? 1 : 0); }
+function setRowMode(key, mode) {
+var skip = mode % 2 === 1;
+if (mode > 1) hiddenRows[key] = true; else delete hiddenRows[key];
+if (key !== 'poi') {
+if (skip) skippedRows[key] = true; else delete skippedRows[key];
+} else if (skip !== rowSkipped('poi')) setSetting('poiCheck', !skip);
+ui.map.setHiddenLayers(hiddenRows);
 runMatching(false);
 renderAll();
 }
-function anythingHidden() {
-return Object.keys(hiddenRows).length > 0 || Object.keys(hiddenSets).length > 0;
+function anythingSkipped() {
+return ['poi'].concat(CATS).some(function (k) { return heldSets(k).length && rowSkipped(k); }) ||
+Object.keys(hiddenSets).length > 0;
 }
 var anonForm = false;
 function anonOn() { return anonForm; }
@@ -14816,7 +15032,7 @@ function keepLimit() {
 return setsOn() ? Math.max(1, S.settings.keepSets || 1) : 1;
 }
 function pointsFor(cat, all) {
-if (rowHidden(cat)) return [];
+if (!all && rowSkipped(cat)) return [];
 var list = liveSets(cat);
 if (setsOn() && !all && cat !== 'poi' && scopeOf(cat) !== 'all') list = freshBatch(list);
 var out = [];
@@ -14867,10 +15083,6 @@ close.addEventListener('click', m.close);
 function tileHost() {
 var src = C.TILE_SOURCES[S.settings.tileSource] || C.TILE_SOURCES[C.DEFAULTS.tileSource];
 return src.origin || '';
-}
-function applyTileHost() {
-var node = $('#tipTileHost');
-if (node) node.textContent = tileHost();
 }
 function setSetting(key, value) {
 S.settings[key] = value;
@@ -15768,7 +15980,7 @@ skipped: skipped.length ? skipped : null });
 function hitVerdict(cat, ids) {
 var why = whyNotJudged();
 if (!ourPoints().length || (cat === 'poi' && why)) {
-return { text: 'Збіги не пораховано. ' + (why || '') };
+return { text: 'Загрози не пораховано. ' + (why || '') };
 }
 var n = 0, objects = 0, near = null;
 function add(count, threatened, m) {
@@ -15777,10 +15989,12 @@ objects += threatened;
 if (m && (!near || m.dist < near.dist)) near = m;
 }
 if (cat === 'poi') {
-if (S.settings.poiCheck === false) return { text: 'Ці точки не враховуються у загрозах.' };
-S.matchResult.byPoi.forEach(function (e) {
-if (e.matches.length && ids.indexOf(e.poi.__setId) >= 0) add(e.matches.length, 1, e.matches[0]);
+if (rowSkipped('poi')) return { text: 'Ці точки зараз не перевіряються.' };
+var mine = S.matchResult.byPoi.filter(function (e) {
+return e.matches.length && ids.indexOf(e.poi.__setId) >= 0;
 });
+mine.forEach(function (e) { add(0, 1, e.matches[0]); });
+n = EA.matcher.markersOf(mine).total;
 } else {
 ids.forEach(function (id) {
 var st = (S.setStats || {})[cat + ':' + id];
@@ -15788,9 +16002,9 @@ if (st) add(st.matches, st.threatened, st.near);
 });
 }
 var text = n
-? 'Збігів: ' + n + ', під загрозою ' + EA.report.nObjects(objects) +
+? 'Маркерів поруч: ' + n + ', під загрозою ' + EA.report.nObjects(objects) +
 (anonOn() ? '' : ', найближчий: ' + distWords(near)) + '.'
-: 'Збігів немає' + (anonOn() ? '.' : ' у радіусі ' + S.settings.radius + ' м.');
+: 'Маркерів поруч немає' + (anonOn() ? '.' : ' у радіусі ' + S.settings.radius + ' м.');
 if (cat !== 'poi') {
 var areas = S.settings.matchAreas ? 0 : heldSets(cat).reduce(function (k, rec) {
 return ids.indexOf(rec.id) < 0 ? k : k + (rec.points || []).filter(function (p) {
@@ -15798,7 +16012,7 @@ return p.geom && p.geom.kind === 'area';
 }).length;
 }, 0);
 if (areas) text += ' Полігони (' + areas + ') не рахуються.';
-if (rowHidden(cat)) text += ' Джерело сховано, тож у загрозах цього немає.';
+if (rowSkipped(cat)) text += ' Перевірку цього джерела вимкнено, тож у загрозах цього немає.';
 }
 return { text: text, danger: n > 0 };
 }
@@ -15912,10 +16126,10 @@ importSummaryToast(meta, points, skipped, duplicates, note, 'ok', category);
 };
 if (victim && victim.withMatches) {
 var lost = victim.stat ? victim.stat.matches : 0;
-ui.toast.simple('warn', 'Прибрано набір зі збігами',
+ui.toast.simple('warn', 'Прибрано набір із загрозами',
 'Прибрано набір ' + EA.report.quoted(victim.rec.fileName) + ': у ньому ' +
 EA.report.plural(lost, 'був ', 'було ', 'було ') + EA.report.nMatches(lost) +
-'. Щоб зберігати більше, змініть межу в налаштуваннях.');
+' поруч із вами. Щоб зберігати більше, змініть межу в налаштуваннях.');
 }
 return reloadAll();
 }).then(function () {
@@ -16001,6 +16215,7 @@ if (!pts.length) return;
 var layer = {};
 layer[cat] = pts;
 var res = EA.matcher.match(pois, layer, radius);
+var counted = new Set();
 res.byPoi.forEach(function (e) {
 var seen = Object.create(null);
 e.matches.forEach(function (m) {
@@ -16009,7 +16224,7 @@ if (id == null) return;
 var k = cat + ':' + id;
 if (!out[k]) out[k] = { matches: 0, threatened: 0, near: m };
 if (m.dist < out[k].near.dist) out[k].near = m;
-out[k].matches++;
+if (!counted.has(m.point)) { counted.add(m.point); out[k].matches++; }
 if (!seen[k]) { seen[k] = 1; out[k].threatened++; }
 });
 });
@@ -16038,7 +16253,7 @@ function ourPoints() {
 var pois = (S.poi && S.poi.points) || [];
 var routePts = (ui.routes && ui.routes.matchPoints) ? ui.routes.matchPoints() : [];
 pois = ownLayer(pois);
-var off = rowHidden('poi') || S.settings.poiCheck === false;
+var off = rowSkipped('poi');
 return (off ? [] : pois.filter(function (p) { return !EA.matcher.isUnfit(p); })).concat(routePts);
 }
 function unfitCount() {
@@ -16123,7 +16338,8 @@ var plural = EA.report.plural;
 var total = sets.reduce(function (n, r) { return n + (r.pointCount || 0); }, 0);
 var files = sets.map(function (r) { return EA.report.quoted(r.fileName); }).join(', ');
 var rows = EA.report.threatRows(ownMatches(own), { type: own ? null : key, anon: anonOn() });
-var hits = rows.reduce(function (n, r) { return n + r.count; }, 0);
+var hits = own ? EA.matcher.markersOf((ownMatches(own) || { byPoi: [] }).byPoi).total
+: ((S.matchResult && S.matchResult.byType[key]) || {}).markers || 0;
 var name = rowTitle(key), low = name.charAt(0).toLowerCase() + name.slice(1);
 var what = own ? ['загрози', 'її'] : [C.CATEGORIES[key].ofLabel,
 { awareness: 'її', planned: 'їх', mining: 'його' }[key]];
@@ -16726,7 +16942,7 @@ return anyEnemy
 : 'Даних ще немає – додайте свої точки й хоча б одне джерело ворога.';
 }
 if (!loadedCats().length) {
-if (anyEnemy) return 'Дані ворога сховано.';
+if (anyEnemy) return 'Перевірку даних ворога вимкнено.';
 var n = S.poi && S.poi.pointCount;
 return (n ? 'Точки додано (' + n + ').' : 'Маршрути додано (' + ours.length + ').') +
 ' Додайте джерело ворога.';
@@ -16745,8 +16961,8 @@ sayHeader(why || '');
 var best = anonOn() ? null : nearestOf(r);
 var cells = [
 { key: 'radius', val: r.radius + ' м', label: 'радіус' },
-{ key: 'total', val: String(r.total),
-label: EA.report.plural(r.total, 'збіг', 'збіги', 'збігів'), lead: true,
+{ key: 'total', val: String(r.markers),
+label: EA.report.plural(r.markers, 'маркер', 'маркери', 'маркерів'), lead: true,
 state: r.total ? 'warn' : 'ok' },
 { key: 'threatened', val: r.threatened + ' / ' + r.poiCount,
 label: 'під загрозою', lead: true, state: r.threatened ? 'danger' : 'ok' }
@@ -17473,7 +17689,7 @@ if (st) n += st.matches;
 return n;
 }
 function scopeToggle(cat, after) {
-var row = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Рахувати збіги' });
+var row = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Перевіряти маркери' });
 [['all', 'в усіх наборах'], ['latest', 'лише в останньому']].forEach(function (o) {
 var on = (scopeOf(cat) === 'all') === (o[0] === 'all');
 var b = el('button', { type: 'button', text: o[1], 'aria-pressed': String(on) });
@@ -17487,13 +17703,19 @@ row.appendChild(b);
 });
 var hid = hiddenMatches(cat);
 return el('div', { class: 'scope-pick' }, [
-el('p', { class: 'field__label', text: 'Рахувати збіги' }), row,
+el('p', { class: 'field__label', text: 'Перевіряти маркери' }), row,
 hid ? el('p', { class: 'sets-dlg__empty', text: 'У старіших ще ' + EA.report.nMatches(hid) + '.' }) : null
 ]);
 }
 var ROW_ORDER = ['poi'].concat(CATS);
+var ROW_MODES = [
+{ say: 'На мапі й перевіряється' },
+{ say: 'На мапі, не перевіряється', state: 'не перевіряється' },
+{ say: 'Не на мапі, але перевіряється', state: 'сховано на мапі' },
+{ say: 'Не на мапі й не перевіряється', state: 'сховано, не перевіряється' }
+];
 function rowCount(key) {
-if (key === 'poi' && !rowHidden('poi')) return (S.poi && S.poi.pointCount) || 0;
+if (key === 'poi') return (S.poi && S.poi.pointCount) || 0;
 return heldSets(key).reduce(function (n, r) { return n + (r.pointCount || 0); }, 0);
 }
 function rowState(key) {
@@ -17514,7 +17736,7 @@ if (skipped) {
 bits.push('пропущено ' + skipped + ' ' +
 EA.report.plural(skipped, 'рядок', 'рядки', 'рядків'));
 }
-if (rowHidden(key)) bits.push('сховано, не враховується');
+if (rowMode(key)) bits.push(ROW_MODES[rowMode(key)].state);
 return bits.join(', ');
 }
 function stampOf(rec) {
@@ -17540,7 +17762,7 @@ function dataRow(key) {
 var sets = heldSets(key);
 var li = el('li', { class: 'data-row', 'data-kind': key,
 'data-empty': sets.length ? 'false' : 'true',
-'data-off': rowHidden(key) ? 'true' : 'false' });
+'data-off': rowSkipped(key) ? 'true' : 'false' });
 var glyph = el('span', { class: 'data-row__glyph', 'aria-hidden': 'true' });
 glyph.innerHTML = ui.map.glyphFor(key);
 li.appendChild(glyph);
@@ -17548,18 +17770,14 @@ var main = el('div', { class: 'data-row__main' }, [
 el('span', { class: 'data-row__title', text: rowTitle(key) }),
 el('span', { class: 'data-row__state', text: rowState(key) })
 ]);
-if (key !== 'poi' && sets.length && !rowHidden(key) && S.matchResult) {
-var hits = S.matchResult.byPoi.reduce(function (n, e) {
-return n + e.matches.filter(function (m) { return m.type === key; }).length;
-}, 0);
+if (key !== 'poi' && sets.length && !rowSkipped(key) && S.matchResult) {
+var hits = ((S.matchResult.byType || {})[key] || {}).markers || 0;
 main.appendChild(document.createTextNode(', '));
 main.appendChild(el('span', { class: 'data-row__hits', 'data-danger': String(hits > 0),
-text: hits ? EA.report.nMatches(hits) : 'збігів немає' }));
+text: hits ? EA.report.nMatches(hits) + ' поруч' : 'поруч немає' }));
 }
 var note = scopeNote(key);
-if (key === 'poi' && sets.length && !rowHidden(key) && S.settings.poiCheck === false) {
-note = 'Не враховується у загрозах';
-} else if (key === 'poi' && !rowHidden(key) && unfitCount()) {
+if (key === 'poi' && !rowSkipped(key) && unfitCount()) {
 note = [note, 'не боєздатних: ' + unfitCount() + ', їх не перевіряють'].filter(Boolean).join(', ');
 }
 if (sets.length && note) {
@@ -17574,15 +17792,16 @@ if (key === 'poi') pickFile('poi'); else openReplaceDialog(key);
 li.appendChild(el('div', { class: 'data-row__acts' }, [add]));
 return li;
 }
-var off = rowHidden(key);
+var mode = rowMode(key), next = (mode + 1) % ROW_MODES.length;
 var eye = el('button', {
-class: 'btn btn--icon btn--sm', type: 'button',
-'aria-pressed': off ? 'true' : 'false',
-'aria-label': (off ? 'Показати й враховувати: ' : 'Сховати й не враховувати: ') +
-rowTitle(key),
-html: ui.icon(off ? 'eye-off' : 'eye', 15)
+class: 'btn btn--icon btn--sm data-row__mode', type: 'button', 'data-key': 'mode:' + key,
+title: ROW_MODES[mode].say + '. Натисніть: ' + ROW_MODES[next].say.toLowerCase(),
+'aria-label': rowTitle(key) + ': ' + ROW_MODES[mode].say.toLowerCase() +
+'. Перемкнути: ' + ROW_MODES[next].say.toLowerCase(),
+html: ui.icon(rowHidden(key) ? 'eye-off' : 'eye', 15) +
+(rowSkipped(key) ? '' : ui.icon('search', 13))
 });
-eye.addEventListener('click', function () { setRowHidden(key, !rowHidden(key)); });
+eye.addEventListener('click', function () { setRowMode(key, next); });
 var more = el('button', {
 class: 'btn btn--icon btn--sm', type: 'button',
 'aria-haspopup': 'menu', 'aria-expanded': 'false',
@@ -17607,13 +17826,6 @@ if (demoOn) return items.concat({ label: 'Прибрати приклад', run:
 if (key === 'poi') {
 items.push({ label: 'Редагувати точки',
 run: function () { openPoiEditor({}); } });
-items.push({ label: 'Враховувати у загрозах', checked: S.settings.poiCheck !== false,
-run: function () {
-setSetting('poiCheck', S.settings.poiCheck === false).then(function () {
-runMatching(false);
-renderDataRows();
-});
-} });
 items.push({ label: setsOn() ? 'Додати файл' : 'Замінити файл',
 run: function () { pickFile('poi'); } });
 } else {
@@ -17647,8 +17859,10 @@ return items;
 function renderDataRows() {
 var host = $('#dataRows');
 if (!host) return;
+keepFocus(host, function () {
 ui.clear(host);
 ROW_ORDER.forEach(function (key) { host.appendChild(dataRow(key)); });
+});
 ui.hydrateIcons(host);
 }
 function openSetsDialog(cat, startCompare) {
@@ -17682,7 +17896,7 @@ el('span', { class: 'sets-dlg__meta',
 text: [EA.report.nObjects(rec.pointCount), EA.report.ageWords(stampOf(rec))]
 .filter(Boolean).join(', ') +
 (cat === 'poi' ? ''
-: ', збігів: ' + ((st && st.matches) || 0)) +
+: ', маркерів поруч: ' + ((st && st.matches) || 0)) +
 (hidden ? ', сховано' : '') })
 ]);
 if (rec.sourceUrl) {
@@ -18282,7 +18496,7 @@ card.appendChild(el('div', { class: 'match-row match-row--' + cat }, [
 el('span', { class: 'match-row__dot' }),
 el('span', { class: 'match-row__lbl', text: C.CATEGORIES[cat].short }),
 el('span', { class: 'match-row__val',
-text: EA.report.nMatches(bt.total) + ' · ' + EA.report.nPoints(bt.threatened) })
+text: EA.report.nMatches(bt.markers || 0) + ' · ' + EA.report.nPoints(bt.threatened) })
 ]));
 if (bt.nearest != null) {
 card.appendChild(el('div', { class: 'hist-item__meta',
@@ -18291,9 +18505,9 @@ text: 'найближчий ' + Math.round(bt.nearest) + ' м' }));
 });
 card.appendChild(el('div', { class: 'summary-strip', style: 'border:0;background:transparent;padding:var(--space-2) 0' }, [
 el('div', { class: 'stat stat--lead' }, [
-el('span', { class: 'stat__val', text: String(r.total) }),
+el('span', { class: 'stat__val', text: String(r.markers) }),
 el('span', { class: 'stat__lbl',
-text: EA.report.plural(r.total, 'збіг', 'збіги', 'збігів') +
+text: EA.report.plural(r.markers, 'маркер', 'маркери', 'маркерів') +
 (loaded.length > 1 ? ' разом' : '') })
 ]),
 el('div', { class: 'stat' }, [
@@ -18515,8 +18729,8 @@ return;
 keepFocus(host, function () { drawThreats(host, r); });
 $('#threatNote').textContent = !enemyAreas() ? ''
 : S.settings.matchAreas
-? 'Полігони враховано у збігах.'
-: 'Полігони видно на мапі, у збіги вони не входять.';
+? 'Полігони теж перевіряються.'
+: 'Полігони видно на мапі, але їх не перевіряють.';
 if (unfitCount()) {
 $('#threatNote').textContent += ($('#threatNote').textContent ? ' ' : '') +
 'Не боєздатних точок: ' + unfitCount() + ', їх не перевіряють.';
@@ -18564,13 +18778,13 @@ function noThreats(r) {
 if (threatFilter) {
 return el('li', { class: 'threats__empty' }, [
 el('p', { class: 'threats__empty-lead',
-text: 'У категорії «' + C.CATEGORIES[threatFilter].label + '» збігів немає.' })
+text: 'У категорії «' + C.CATEGORIES[threatFilter].label + '» маркерів поруч немає.' })
 ]);
 }
 var li = el('li', { class: 'threats__empty' }, [
 el('h3', { class: 'threats__empty-title threats__empty-title--ok' }, [
 el('span', { class: 'threats__ok', html: ui.icon('check', 24) }),
-el('span', { text: anythingHidden() ? 'Збігів немає серед показаних даних.' : 'Збігів немає' })
+el('span', { text: anythingSkipped() ? 'Маркерів поруч немає серед даних, які перевіряються' : 'Маркерів поруч немає' })
 ]),
 el('p', { class: 'threats__empty-lead',
 text: 'У радіусі ' + r.radius + ' м від ваших ' + r.poiCount + ' ' +
@@ -18583,7 +18797,7 @@ var areas = S.settings.matchAreas ? 0 : enemyAreas();
 if (areas) {
 li.appendChild(el('p', { class: 'threats__empty-lead',
 text: 'У джерелах є ' + areas + ' ' + EA.report.plural(areas, 'полігон', 'полігони', 'полігонів') +
-'. Вони видні на мапі, у збіги не входять.' }));
+'. Вони видні на мапі, але їх не перевіряють.' }));
 }
 var info = sourceInfo();
 li.appendChild(el('h4', { class: 'threats__seen-title', text: 'Перевірено' }));
@@ -18764,7 +18978,7 @@ el('span', { 'data-icon': 'map' }), el('span', { text: ' Показати мап
 ]);
 back.addEventListener('click', function () { closeTable(); });
 var head = el('div', { class: 'table-view__head' }, [
-el('h2', { class: 'threats__title', text: tableTab === 'diff' ? 'Порівняння' : 'Усі збіги' })
+el('h2', { class: 'threats__title', text: tableTab === 'diff' ? 'Порівняння' : 'Усі маркери поруч' })
 ]);
 if (tableTab === 'matches') {
 head.appendChild(el('div', { class: 'threats__filter', id: 'tableFilter', role: 'group',
@@ -18819,8 +19033,8 @@ if (tableTab === 'diff') renderDiffTable(body); else renderMatchTable(body);
 $('#tableNote').textContent = tableTab === 'diff'
 ? 'Без змін ' + S.diffResult.counts.unchanged + '. Зсувом вважається понад ' +
 S.settings.diffTolerance + ' м.'
-: 'Один рядок – один збіг. ' + (S.settings.matchAreas
-? 'Полігони враховано у збігах.' : 'Полігони у збіги не входять.');
+: 'Один рядок – один маркер поруч із вашим обʼєктом. ' + (S.settings.matchAreas
+? 'Полігони теж перевіряються.' : 'Полігони не перевіряються.');
 }
 function sysHeaders() {
 return EA.report.systemOrder(S.settings.primarySystem);
@@ -18829,7 +19043,7 @@ function renderMatchTable(host) {
 var r = S.matchResult;
 if (!r || !r.total || whyNotJudged()) {
 host.appendChild(el('div', { class: 'table-empty',
-text: whyNotJudged() || 'Збігів немає.' }));
+text: whyNotJudged() || 'Маркерів поруч немає.' }));
 return;
 }
 var rows = [];
@@ -19119,7 +19333,7 @@ var scope = 'matches', fmt = 'md';
 var FORMS = [
 { key: 'short', label: 'Коротка', why: 'З відстанями, для свого підрозділу' },
 { key: 'anon', label: 'Анонімна', why: 'Без відстаней: у тексті, списку, шапці й на мапі' },
-{ key: 'full', label: 'Повна', why: 'Файл із джерелами й усіма збігами' }
+{ key: 'full', label: 'Повна', why: 'Файл із джерелами й усіма маркерами поруч' }
 ];
 var side = el('div', { class: 'brief-dlg__side' });
 var forms = el('fieldset', { class: 'brief-dlg__set' }, [el('legend', { text: 'Форма' })]);
@@ -19216,7 +19430,7 @@ var fmtSel = el('select', { class: 'select' }, [
 ].map(function (o) { return el('option', { value: o[0], text: o[1] }); }));
 fmtSel.addEventListener('change', function () { fmt = fmtSel.value; });
 var scopeRow = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Що включити' });
-[['matches', 'Лише збіги'], ['full', 'Усі мої точки']].forEach(function (o) {
+[['matches', 'Лише під загрозою'], ['full', 'Усі мої точки']].forEach(function (o) {
 var b = el('button', { type: 'button', text: o[1], 'aria-pressed': String(scope === o[0]) });
 b.addEventListener('click', function () {
 scope = o[0];
@@ -19517,7 +19731,6 @@ var SECTIONS = [
 ];
 var settingsAt = null;
 var lastSection = 'privacy';
-var moreOpen = {};
 function openSettings(section) {
 lastSection = typeof section === 'string' ? section : lastSection;
 var first = !settingsAt;
@@ -19685,17 +19898,6 @@ timer = setTimeout(function () { setSetting(key, v); }, 300);
 inp.addEventListener('input', function () { show(+inp.value); });
 return setRow(title, null, inp, { key: key, reset: back, extra: [out], cls: 'set-row--range' });
 }
-function more(rows) {
-var d = el('details', { class: 'set-more' }, [
-el('summary', { 'data-key': 'more' }, [
-el('span', { html: ui.icon('chevron', 16) }), el('span', { text: 'Додатково' })
-])
-].concat(rows));
-var at = settingsAt;
-d.open = !!moreOpen[at];
-d.addEventListener('toggle', function () { moreOpen[at] = d.open; });
-return d;
-}
 function infoDialog(title, body) {
 var ok = el('button', { class: 'btn btn--primary', type: 'button', text: 'Готово' });
 var m = ui.modal({ title: title, body: body, footer: [ok], onClose: function () { paintSettings(); } });
@@ -19760,7 +19962,7 @@ cb.checked = on;
 cb.addEventListener('change', function () { set(cb.checked); });
 box.appendChild(el('label', { class: 'switch-row' }, [cb, el('span', { text: label })]));
 };
-[['circles', 'Кола радіусів'], ['links', 'Лінії збігів'], ['diff', 'Порівняння']].forEach(function (x) {
+[['circles', 'Кола радіусів'], ['links', 'Лінії до маркерів'], ['diff', 'Порівняння']].forEach(function (x) {
 add(x[0], x[1], (S.settings.mapLayers || {})[x[0]] !== false, function (v) {
 var next = Object.assign({}, S.settings.mapLayers);
 next[x[0]] = v;
@@ -19931,42 +20133,38 @@ return [
 selRow('Мапа', 'Сервер підкладки бачить, який район ви переглядаєте', 'mapMode', [
 ['online', 'Завантажувати з мережі'], ['frozen', 'Лише збережена мапа'], ['offline', 'Без мапи']
 ], { apply: applyMode }),
-actionRow('Дороги районів', 'Завантажуються один раз, коли в районі вперше будують маршрут. ' +
-'Назовні йде лише номер району', 'Переглянути райони', roadsDialog),
-switchRow('Читати карту за посиланням',
-'Без входу й без cookie. Вимкнено: файл завантажує браузер', 'fetchLinks'),
-vaultRow(),
-selRow('Замикати після простою', 'Працює, коли шифрування ввімкнено', 'lockTimeout',
-LOCK_CHOICES, { disabled: !vaultEnabled(), apply: armLockTimer }),
-more([
 actionRow('Збережена мапа', 'Запамʼятовано квадратів: ' + n.toLocaleString('uk-UA') +
 '. Лише номери, самі знімки в кеші браузера', 'Забути квадрати', function () {
 ui.map.clearTileIndex();
 ui.map.applyTiles(S.settings);
 paintSettings();
 }, { disabled: !n }),
+actionRow('Дозволені адреси', 'Куди застосунок узагалі може звернутися',
+'Показати адреси', addressesDialog),
+actionRow('Дороги районів', 'Завантажуються один раз, коли в районі вперше будують маршрут. ' +
+'Назовні йде лише номер району', 'Переглянути райони', roadsDialog),
+switchRow('Читати карту за посиланням',
+'Без входу й без cookie. Вимкнено: файл завантажує браузер', 'fetchLinks'),
 switchRow('Перехоплювати F12 і меню правої кнопки',
 'Барʼєр від випадкового натиску, а не захист', 'blockDevKeys'),
-actionRow('Дозволені адреси', 'Куди застосунок узагалі може звернутися',
-'Показати адреси', addressesDialog)
-])
+vaultRow(),
+selRow('Замикати після простою', 'Працює, коли шифрування ввімкнено', 'lockTimeout',
+LOCK_CHOICES, { disabled: !vaultEnabled(), apply: armLockTimer })
 ];
 },
 check: function () {
 return [
 el('p', { class: 'settings__lead',
 text: 'Радіус перевірки змінюється в лівій панелі режиму «Обстановка».' }),
-switchRow('Враховувати полігони у збігах',
-'Вимкнено: ділянки видно на мапі, але збігів вони не дають', 'matchAreas'),
+switchRow('Перевіряти й полігони',
+'Вимкнено: ділянки видно на мапі, але загрозою вони не вважаються', 'matchAreas'),
+numRow('Зсув у порівнянні, м', 'Менший зсув вважається тим самим місцем',
+'diffTolerance', C.LIMITS.diffTolerance),
 switchRow('Зберігати кілька наборів',
 'Вимкнено: новий файл замінює попередній у своїй категорії', 'useSets',
 function () { reloadAll().then(function () { runMatching(false); }); }),
-numRow('Скільки наборів тримати', 'Коли місця немає, зникає найстаріший набір без збігів',
-'keepSets', C.LIMITS.keepSets, { disabled: !setsOn() }),
-more([
-numRow('Зсув у порівнянні, м', 'Менший зсув вважається тим самим місцем',
-'diffTolerance', C.LIMITS.diffTolerance)
-])
+numRow('Скільки наборів тримати', 'Коли місця немає, зникає найстаріший набір без маркерів поруч',
+'keepSets', C.LIMITS.keepSets, { disabled: !setsOn() })
 ];
 },
 map: function () {
@@ -19975,31 +20173,27 @@ selRow('Підкладка', 'Google глибший, але сервіс не о
 'tileSource', Object.keys(C.TILE_SOURCES).map(function (k) {
 var s = C.TILE_SOURCES[k];
 return [k, (s.provider ? s.provider + ', ' : '') + s.label];
-}), { apply: function () { ui.map.applyTiles(S.settings); applyTileHost(); } }),
+}), { apply: function () { ui.map.applyTiles(S.settings); } }),
 selRow('Основна система координат', 'Перша в таблицях і доповідях', 'primarySystem',
 [['dd', 'WGS84'], ['mgrs', 'MGRS'], ['usk', 'УСК-2000']]),
-selRow('Система на мапі й у таблиці', 'Під курсором і в таблиці збігів', 'displaySystem',
+selRow('Система на мапі й у таблиці', 'Під курсором і в таблиці маркерів', 'displaySystem',
 [['mgrs', 'MGRS'], ['dd', 'WGS84'], ['dms', 'DMS'], ['usk', 'УСК-2000']]),
-showOnMapRow(),
-more([
-numRow('Групувати від, видимих точок', 'Рахуються точки у видимій частині мапи',
-'clusterMinVisible', [5, 5000]),
 numRow('Точність MGRS, знаків на вісь', '5 – до 1 м, 1 – до 10 км', 'mgrsPrecision', C.LIMITS.mgrsPrecision),
 selRow('Ширина зони УСК-2000', null, 'uskZoneWidth', [[6, '6° (зони 4–7)'], [3, '3°']]),
-numRow('Зона УСК-2000 за умовчанням', 'Коли в координаті зони немає', 'defaultUskZone', [1, 60])
-])
+numRow('Зона УСК-2000 за умовчанням', 'Коли в координаті зони немає', 'defaultUskZone', [1, 60]),
+showOnMapRow(),
+numRow('Групувати від, видимих точок', 'Рахуються точки у видимій частині мапи',
+'clusterMinVisible', [5, 5000])
 ];
 },
 look: function () {
-return [
-themeRow(),
+return [themeRow()].concat(paletteRows(), styleTable(), [
 el('h4', { class: 'settings__sub', text: 'Розмір тексту й позначок' }),
 scaleRow('Список загроз', 'scaleReport'),
 scaleRow('Ліва панель', 'scalePanel'),
-scaleRow('Таблиця збігів', 'scaleDrawer'),
-scaleRow('Позначки на мапі', 'scaleMarkers'),
-more(paletteRows().concat(styleTable()))
-];
+scaleRow('Таблиця маркерів', 'scaleDrawer'),
+scaleRow('Позначки на мапі', 'scaleMarkers')
+]);
 },
 data: function () {
 var src = C.TILE_SOURCES[S.settings.tileSource] || C.TILE_SOURCES[C.DEFAULTS.tileSource];
@@ -20060,6 +20254,10 @@ var coord = EA.geo.parseCoordString(raw, {
 defaultUskZone: S.settings.defaultUskZone,
 uskZoneWidth: S.settings.uskZoneWidth
 });
+if (!coord) {
+var place = EA.gazetteer.search(raw, 1)[0];
+if (place) { goToPlace(place); return; }
+}
 coordError(coord ? '' : coordTrouble(raw));
 if (!coord) { inp.focus(); return; }
 var where = EA.geo.formatAll(coord.lat, coord.lon, S.settings)[S.settings.displaySystem] ||
@@ -20089,6 +20287,75 @@ closeTable(true);
 renderThreats();
 refreshLiveProbe();
 }
+function isPlace(v) {
+var hit = EA.gazetteer.search(v, 1)[0];
+return !!hit && EA.gazetteer.fold(hit.name) === EA.gazetteer.fold(v);
+}
+function goToPlace(e) {
+var inp = $('#coordGoInput');
+clearProbe();
+inp.value = e.name;
+inp.dispatchEvent(new Event('input', { bubbles: true }));
+$('#coordPlaces').hidden = true;
+inp.setAttribute('aria-expanded', 'false');
+coordError('');
+closeTable(true);
+if (narrow() && shownPane === 'threats') showPane('map');
+ui.map.setProbe(e.lat, e.lon, EA.gazetteer.label(e));
+placeShown = true;
+ui.map.focus(e.lat, e.lon, 14);
+}
+var placeShown = false;
+function wirePlaces() {
+var inp = $('#coordGoInput'), pop = $('#coordPlaces'), found = [], at = -1;
+function close() {
+pop.hidden = true;
+at = -1;
+inp.setAttribute('aria-expanded', 'false');
+inp.removeAttribute('aria-activedescendant');
+}
+function mark() {
+$$('li', pop).forEach(function (li, i) { li.setAttribute('aria-selected', String(i === at)); });
+if (at < 0) { inp.removeAttribute('aria-activedescendant'); return; }
+inp.setAttribute('aria-activedescendant', 'place-' + at);
+pop.children[at].scrollIntoView({ block: 'nearest' });
+}
+inp.addEventListener('input', function () {
+if (placeShown) { placeShown = false; if (!liveProbe) ui.map.clearProbe(); }
+var v = inp.value.trim();
+found = document.activeElement !== inp || coordIsWhole(v) ? [] : EA.gazetteer.search(v, 20);
+ui.clear(pop);
+at = -1;
+if (!found.length) { close(); return; }
+found.forEach(function (e, i) {
+var li = el('li', { class: 'memo__item', role: 'option', id: 'place-' + i, 'aria-selected': 'false' }, [
+el('span', {}, [el('span', { class: 'place__name', text: EA.gazetteer.label(e) }),
+el('span', { class: 'place__at', text:
+geo.formatAll(e.lat, e.lon, S.settings)[S.settings.displaySystem] || geo.formatDD(e.lat, e.lon) })])]);
+li.addEventListener('click', function () { goToPlace(e); });
+pop.appendChild(li);
+});
+pop.hidden = false;
+inp.setAttribute('aria-expanded', 'true');
+});
+pop.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+inp.addEventListener('blur', close);
+inp.addEventListener('keydown', function (ev) {
+if (pop.hidden) return;
+if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+ev.preventDefault();
+at = ev.key === 'ArrowDown' ? (at + 1) % found.length : (at <= 0 ? found.length : at) - 1;
+mark();
+} else if (ev.key === 'Enter') {
+ev.preventDefault();
+goToPlace(found[Math.max(0, at)]);
+} else if (ev.key === 'Escape') {
+ev.preventDefault();
+ev.stopPropagation();
+close();
+}
+});
+}
 function coordError(text) {
 var n = $('#coordErr');
 n.textContent = text;
@@ -20100,6 +20367,7 @@ var m = /^\d{1,2}\s*[C-X]\s*[A-Z]{2}([\d\s]*)$/i.exec(raw);
 if (m && m[1].replace(/\s/g, '').length % 2) {
 return 'Бракує цифр: у MGRS на кожну вісь порівну, від 1 до 5.';
 }
+if (/^[^\d]{3,}$/.test(raw)) return 'Такого населеного пункту в довіднику немає.';
 return 'Це не координата. Приклад: 37U CQ 26250 85845 або 49.50, 36.60.';
 }
 var FORMAT_NAME = { MGRS: 'MGRS', USK2000: 'УСК-2000', WGS84: 'WGS84', 'WGS84-DMS': 'WGS84' };
@@ -20181,7 +20449,6 @@ $('#radiusRange').value = String(S.settings.radius);
 $('#radiusNum').value = String(S.settings.radius);
 var sys = $('#displaySystem');
 if (sys) sys.value = S.settings.displaySystem;
-var pc = $('#poiCheck'); if (pc) pc.checked = S.settings.poiCheck !== false;
 }
 function privacyDialog() {
 var POINTS = [
@@ -20326,7 +20593,7 @@ toMap: function () {
 closeTable(true);
 if (narrow()) setFull(false);
 },
-narrow: narrow,
+narrow: narrow, leftFolded: leftFolded,
 isFull: function () { return sheetFull; },
 setFull: setFull,
 frame: frame
@@ -20351,6 +20618,7 @@ var ws = $('#workspace');
 ws.dataset.left = leftFolded() ? 'folded' : 'open';
 ws.dataset.right = rightFolded() ? 'folded' : 'open';
 renderRails();
+ui.routes.foldChanged();
 setTimeout(ui.map.invalidate, 60);
 }
 function foldLeft(on, keep) {
@@ -20408,20 +20676,18 @@ rail.appendChild(railItem({ icon: 'target', val: S.settings.radius + ' м', labe
 say: 'Радіус перевірки: ' + S.settings.radius + ' м', run: openAnd('situation', '#radiusNum') }));
 ROW_ORDER.forEach(function (key) {
 var sets = heldSets(key);
-rail.appendChild(railItem({ type: key, off: rowHidden(key),
+rail.appendChild(railItem({ type: key, off: rowSkipped(key),
 val: sets.length ? String(rowCount(key)) : '–',
-label: rowHidden(key) ? 'сховано' : sets.length ? ageShort(sets[0]) : 'немає',
+label: rowSkipped(key) ? 'не перевір.' : rowHidden(key) ? 'сховано' : sets.length ? ageShort(sets[0]) : 'немає',
 say: rowTitle(key) + ': ' + rowState(key),
 run: openAnd('situation', '.data-row[data-kind="' + key + '"] button') }));
 });
-var rts = S.settings.routes || [], hits = 0;
-rts.forEach(function (rt) {
-var h = EA.report.routeHits(S.matchResult, rt.id);
-if (h) hits += h.total;
-});
-rail.appendChild(railItem({ icon: 'route', val: String(rts.length), label: 'збігів ' + hits,
+var rts = S.settings.routes || [];
+var hits = EA.matcher.markersOf(((S.matchResult || {}).byPoi || [])
+.filter(function (e) { return e.poi.__route; })).total;
+rail.appendChild(railItem({ icon: 'route', val: String(rts.length), label: 'маркерів ' + hits,
 cls: 'rail__item--last',
-say: 'Маршрути: ' + rts.length + ', збігів ' + hits, run: openAnd('routes', '#tabRoutes') }));
+say: 'Маршрути: ' + rts.length + ', маркерів поруч ' + hits, run: openAnd('routes', '#tabRoutes') }));
 });
 }
 function renderRightRail() {
@@ -20443,8 +20709,8 @@ EA.report.threatGroups(r, { anon: anonOn() }).forEach(function (g) { groups[g.ty
 loadedCats().forEach(function (t) {
 var g = groups[t], near = g && !anonOn() ? distWords(g.nearest) : '';
 rail.appendChild(railItem({ type: t, val: String(g ? g.count : 0),
-state: g ? 'danger' : 'ok', label: near || 'збігів',
-say: C.CATEGORIES[t].label + ': збігів ' + (g ? g.count : 0) +
+state: g ? 'danger' : 'ok', label: near || 'маркерів',
+say: C.CATEGORIES[t].label + ': маркерів поруч ' + (g ? g.count : 0) +
 (near ? ', найближчий – ' + near : ''),
 run: function () { setFilter(t); foldRight(false); } }));
 });
@@ -20783,7 +21049,6 @@ frame();
 function wire() {
 $('#appVersion').textContent = 'v' + C.APP_VERSION;
 renderFooter();
-applyTileHost();
 buildQuickSource();
 $('#filePicker').addEventListener('change', function (ev) {
 var f = ev.target.files && ev.target.files[0];
@@ -20852,10 +21117,12 @@ rr.addEventListener('change', function () { setRadius(rr.value, false); });
 rn.addEventListener('input', function () { setRadius(rn.value, true); });
 rn.addEventListener('change', function () { setRadius(rn.value, false); });
 rn.addEventListener('blur', function () { setRadius(rn.value, false); });
-ui.clearable($('#coordGoInput'), { validate: coordIsWhole });
+$('#privacyBadge').addEventListener('click', privacyDialog);
+ui.clearable($('#coordGoInput'), { validate: function (v) { return coordIsWhole(v) || isPlace(v); } });
+wirePlaces();
 $('#coordGoInput').addEventListener('input', function () { coordError(''); });
 $('#coordGoInput').addEventListener('keydown', function (ev) {
-if (ev.key !== 'Escape' || !this.value) return;
+if (ev.key !== 'Escape' || !this.value || ev.defaultPrevented) return;
 ev.stopPropagation();
 this.value = '';
 this.dispatchEvent(new Event('input', { bubbles: true }));

@@ -32,12 +32,14 @@
    * мишкою на мапі. */
   var history = Object.create(null);
   var HISTORY_MAX = 40;
+  var future = Object.create(null);   // скасоване, яке ще можна повторити
 
   function snapshot(rt) {
     if (!rt) return;
     var stack = history[rt.id] || (history[rt.id] = []);
     stack.push(shape(rt));
     if (stack.length > HISTORY_MAX) stack.shift();
+    delete future[rt.id];        // нова правка - повторювати вже нічого
   }
   function canUndo(rt) {
     return !!(rt && history[rt.id] && history[rt.id].length);
@@ -46,7 +48,17 @@
     if (!canUndo(rt)) return false;
     /* Разом зі станом ділянок: інакше повернута пряма лишалася б
        підписаною як дорога. */
+    (future[rt.id] || (future[rt.id] = [])).push(shape(rt));
     reshape(rt, history[rt.id].pop());
+    return true;
+  }
+  function canRedo(rt) {
+    return !!(rt && future[rt.id] && future[rt.id].length);
+  }
+  function redo(rt) {
+    if (!canRedo(rt)) return false;
+    (history[rt.id] || (history[rt.id] = [])).push(shape(rt));
+    reshape(rt, future[rt.id].pop());
     return true;
   }
 
@@ -522,6 +534,7 @@
     }), settings().routeStyle, { editing: editing, chosen: shownPoint || movingPoint });
     ui.map.setCrossings(all ? crossings() : [], settings().routeStyle, crossView());
     dimMap();
+    filterThreats();
     EA.bus.emit('routes-drawn', {});
   }
 
@@ -807,13 +820,62 @@
     else if (id) editCrossing(id);
   }
 
-  /** Крок назад у побудові - наявним стосом. */
-  function undoStep(rt) {
-    if (!undo(rt)) return;
+  /** Крок назад або вперед у побудові - наявним стосом. */
+  function historyStep(rt, step) {
+    if (!step(rt)) return;
     delete layState[rt.id];
     ui.map.closePopup();
     relay(rt);
   }
+
+  /** Кнопки побудови: відміна, повтор, загрози на мапі. */
+  function buildTools(rt) {
+    return [['undo', 'Скасувати дію', canUndo(rt), undo],
+            ['redo', 'Повторити дію', canRedo(rt), redo]].map(function (d) {
+      var b = el('button', { class: 'btn btn--icon', type: 'button', 'data-key': d[0],
+                             title: d[1], 'aria-label': d[1], html: ui.icon(d[0]) });
+      /* `aria-disabled`: вимкнена кнопка губила б фокус на останньому кроці. */
+      if (!d[2]) b.setAttribute('aria-disabled', 'true');
+      b.addEventListener('click', function () { historyStep(rt, d[3]); });
+      return b;
+    }).concat([threatsEye()]);
+  }
+
+  /* Загрози заступають дорогу, яку ведуть. Сховані й далі перевіряються, а
+     ті, що поруч із цим маршрутом, лишаються на мапі. */
+  var hideThreats = false;
+  function threatsEye() {
+    var label = hideThreats ? 'Показати всі загрози на мапі'
+      : 'Сховати загрози, крім тих, що поруч із маршрутом';
+    var b = el('button', { class: 'btn btn--icon', type: 'button', 'data-key': 'threats-eye',
+      title: label, 'aria-label': label, html: ui.icon(hideThreats ? 'eye-off' : 'eye') });
+    b.addEventListener('click', function () {
+      hideThreats = !hideThreats;
+      render();
+      draw();
+    });
+    return b;
+  }
+  function filterThreats() {
+    ui.map.setOnlyRoute(hideThreats && inMode() && stage === 'build' && opened() ? openId : null);
+  }
+
+  /** «Готово»: побудову закінчено. */
+  function doneBtn(rt) {
+    var b = btn('Готово', 'btn--primary', function () {
+      editing = null;
+      if (ready(rt)) stage = 'check';
+      ui.map.closePopup();
+      render();
+      draw();
+      focusKey('stage:' + stage);
+    });
+    b.dataset.key = 'done';
+    return b;
+  }
+
+  /** Ліва панель згорнулася: її кнопки побудови переходять у смугу. */
+  function foldChanged() { if (booted) renderStrip(); }
 
   /** До 860 px режим каже шторка, а на самій мапі - кілька слів. */
   function renderHint() {
@@ -853,18 +915,9 @@
     if (rt) {
       title = 'Побудова.';
       text = 'Клік по мапі ставить пункт, клік по лінії вигинає її, перетягування пересуває.';
-      var back = iconBtn('undo', 'Скасувати дію', '', function () {
-        undoStep(rt);
-      });
-      back.disabled = !canUndo(rt);
-      acts = [back, btn('Готово', 'btn--primary', function () {
-        editing = null;
-        if (ready(rt)) stage = 'check';
-        ui.map.closePopup();
-        render();
-        draw();
-        focusKey('stage:' + stage);
-      })];
+      /* Кнопки стоять у панелі, поруч із пунктами. Згорнута панель їх не
+         показує, і тоді вони тут: режим без виходу лишати не можна. */
+      if (app().leftFolded()) acts = buildTools(rt).concat(doneBtn(rt));
     } else if (crossMode) {
       title = 'Нова переправа.';
       text = 'Виберіть стан і клікніть по мапі, де вона стоїть.';
@@ -1436,6 +1489,7 @@
           layState[rt.id] = { result: res };
           if (shape(rt) !== before) {
             (history[rt.id] || (history[rt.id] = [])).push(before);
+            delete future[rt.id];
             if (ch && !ch.routes[rt.id]) ch.routes[rt.id] = { shape: before, undo: undoAt };
           }
           laid.push({ rt: rt, res: res, was: was });
@@ -1636,7 +1690,8 @@
         askPreview();
       });
       inp.addEventListener('change', function () { save('routes', list()); });
-      grid.appendChild(ui.field(f.label, f.memo ? memoBox(f.key, f.label, inp) : inp));
+      grid.appendChild(ui.field(f.label, f.memo ? memoBox(f.key, f.label, inp)
+        : f.pick === 'date' ? dateBox(inp) : f.pick === 'time' ? timeBox(f.label, inp) : inp));
     });
 
     var copy = iconBtn('copy', 'Скопіювати запит', 'btn--primary btn--lg btn--block', function () {
@@ -1655,7 +1710,7 @@
       el('h2', { class: 'ask__title', text: 'Запит на переміщення' }),
       gap, grid,
       el('p', { class: 'rt-note', text: 'Підрозділ, тип рейсу, ціль, кінець руху, засіб і екіпаж ' +
-        'запамʼятаються для наступного запиту. Дата й час – ні.' })
+        'запамʼятаються для наступного запиту, кожне значення через кому – окремо. Дата й час – ні.' })
     ]));
     box.appendChild(bar);
     box.appendChild(el('div', { class: 'ask__view' }, [viewHead,
@@ -1674,9 +1729,67 @@
     if (to) to.focus({ preventScroll: true });
   }
 
+  function fire(inp) {
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  /** Дата: пишеться руками або береться з календаря браузера. */
+  function dateBox(inp) {
+    var cal = el('input', { class: 'pick__native', type: 'date', tabindex: '-1', 'aria-hidden': 'true' });
+    if (!cal.showPicker) return inp;
+    var open = el('button', { class: 'memo__open pick__open', type: 'button',
+      'aria-label': 'Вибрати дату в календарі', html: ui.icon('calendar') });
+    open.addEventListener('click', function () {
+      var m = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(inp.value.trim());
+      var two = function (s) { return ('0' + s).slice(-2); };
+      cal.value = m ? (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + two(m[2]) + '-' + two(m[1]) : '';
+      cal.showPicker();
+    });
+    cal.addEventListener('change', function (ev) {
+      ev.stopPropagation();
+      var d = cal.value.split('-');
+      inp.value = d.length === 3 ? d[2] + '.' + d[1] + '.' + d[0].slice(2) : '';
+      fire(inp);
+      inp.focus();
+    });
+    return el('div', { class: 'memo' }, [inp, cal, open]);
+  }
+
+  /**
+   * Час: години 00-23 і хвилини кроком 5. Власні списки, а не `type="time"`:
+   * той показує 12 чи 24 години за мовою браузера.
+   */
+  function timeBox(label, inp) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(inp.value.trim()), raw = inp.value.trim();
+    function list(what, n, step, now) {
+      var s = el('select', { class: 'select', 'aria-label': label + ', ' + what });
+      s.appendChild(el('option', { value: '', text: '– –' }));
+      var vals = [];
+      for (var i = 0; i < n; i += step) vals.push(('0' + i).slice(-2));
+      if (now && vals.indexOf(now) < 0) vals.push(now);
+      vals.sort().forEach(function (v) { s.appendChild(el('option', { value: v, text: v })); });
+      s.value = now || '';
+      return s;
+    }
+    var h = list('години', 24, 1, m ? ('0' + m[1]).slice(-2) : raw), min = list('хвилини', 60, 5, m ? m[2] : '');
+    function put(from) {
+      if (from === h) min.value = h.value ? min.value || '00' : '';
+      else if (!min.value) h.value = '';
+      else if (!h.value) return;
+      inp.value = h.value && min.value ? h.value + ':' + min.value : '';
+      fire(inp);
+    }
+    h.addEventListener('change', function () { put(h); });
+    min.addEventListener('change', function () { put(min); });
+    return el('div', { class: 'pick__time' }, [h, el('span', { 'aria-hidden': 'true', text: ':' }), min]);
+  }
+
   /**
    * Поле зі збереженими значеннями: набране лишається набраним, а раніше
-   * введене пропонує список - кнопкою в полі або стрілкою вниз.
+   * введене пропонує список - кнопкою в полі або стрілкою вниз. Значень у
+   * полі може бути кілька, через кому: вибране додається, а не заміняє, і
+   * того, що вже є в полі, список не пропонує.
    */
   function memoBox(key, label, inp) {
     var id = 'memo-' + key, at = -1;
@@ -1690,7 +1803,11 @@
     inp.setAttribute('aria-controls', id);
     inp.setAttribute('aria-expanded', 'false');
 
-    function values() { return (settings().logiOptions || {})[key] || []; }
+    function stored() { return (settings().logiOptions || {})[key] || []; }
+    function values() {
+      var has = R.splitValues(inp.value).map(function (x) { return x.toLowerCase(); });
+      return stored().filter(function (v) { return has.indexOf(v.toLowerCase()) < 0; });
+    }
     function close() {
       pop.hidden = true;
       at = -1;
@@ -1698,17 +1815,17 @@
       inp.removeAttribute('aria-activedescendant');
     }
     function pick(v) {
-      inp.value = v;
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
-      inp.dispatchEvent(new Event('change', { bubbles: true }));
-      close();
+      inp.value = R.addValue(inp.value, v);
+      fire(inp);
+      at = -1;
+      if (values().length) paint(); else close();
       inp.focus();
     }
     function drop(v) {
       save('logiOptions', R.forget(settings().logiOptions, key, v));
       at = Math.min(at, values().length - 1);
       if (values().length) paint(); else close();
-      arrow.hidden = !values().length;
+      arrow.hidden = !stored().length;
       inp.focus();
     }
     function paint() {
@@ -1723,13 +1840,16 @@
         li.appendChild(del);
         pop.appendChild(li);
       });
+      if (!values().length) {
+        pop.appendChild(el('li', { class: 'memo__none', text: 'Усі збережені значення вже в полі' }));
+      }
       pop.hidden = false;
       inp.setAttribute('aria-expanded', 'true');
       if (at >= 0) inp.setAttribute('aria-activedescendant', id + '-' + at);
       else inp.removeAttribute('aria-activedescendant');
     }
 
-    arrow.hidden = !values().length;
+    arrow.hidden = !stored().length;
     /* Поле не має губити фокус від натиску на список. */
     [arrow, pop].forEach(function (n) {
       n.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
@@ -1862,6 +1982,7 @@
           settings().routes[at] = r;
           delete layState[r.id];
           delete history[r.id];
+          delete future[r.id];
           upd++;
         } else { settings().routes = list().concat([r]); added++; }
       });
@@ -2132,7 +2253,7 @@
       el('span', { class: 'rt-row__name', text: R.routeName(rt) }),
       el('span', { class: 'rt-row__meta', text:
         lengthWords(rt) +
-        (rt.check === false ? ', не враховується' : hits ? ', збігів: ' + hits.length : '') })
+        (rt.check === false ? ', не враховується' : hits ? ', маркерів поруч: ' + hits.length : '') })
     ]));
     linksOf(rt).through.forEach(function (cr) {
       var st = R.stateOf(cr), g = ui.map.crossGlyph(st.key, 24);
@@ -2336,10 +2457,7 @@
       exp.addEventListener('click', function () { exportOne(rt.id); });
       box.appendChild(exp);
     }
-    var back = iconBtn('undo', 'Скасувати дію', '', function () { undoStep(rt); });
-    back.dataset.key = 'undo';
-    back.disabled = !canUndo(rt);
-    foot.appendChild(back);
+    buildTools(rt).forEach(function (b) { foot.appendChild(b); });
     if (!full) {
       var put = el('button', { class: 'btn btn--icon', type: 'button', 'data-key': 'new-cross',
         title: 'Поставити переправу', 'aria-label': 'Поставити переправу', html: ui.icon('bridge') });
@@ -2470,7 +2588,7 @@
     box.appendChild(el('span', { class: 'rt-tape__km', text: '0' }));
     box.appendChild(el('span', { class: 'rt-tape__km rt-tape__km--end', text: fmtKm(total) }));
     box.setAttribute('aria-label', 'Маршрут завдовжки ' + fmtKm(total) +
-      (list.length ? '. Збіги від старту: ' + list.map(function (h) { return h.along; })
+      (list.length ? '. Маркери від старту: ' + list.map(function (h) { return h.along; })
         .sort(function (a, b) { return a - b; }).map(fmtKm).join(', ') : '') +
       (words.length ? '. Переправи: ' + words.join('; ') : '') + '.');
     box.addEventListener('click', function (ev) {
@@ -2487,11 +2605,11 @@
   function hitCard(rt, list, i, anon) {
     var h = list[i], m = h.m, from = m.from || m.at || m.point;
     var leg = R.legAt(rt, from.lat, from.lon), steps = stepBtns(rt, list, 'hit');
-    var card = el('div', { class: 'rt-hitcard', role: 'group', 'aria-label': 'Збіг' }, [
+    var card = el('div', { class: 'rt-hitcard', role: 'group', 'aria-label': 'Маркер поруч' }, [
       steps[0],
       el('div', { class: 'rt-hitcard__body' }, [
         el('div', { class: 'rt-hitcard__top' }, [
-          el('span', { text: 'Збіг ' + (i + 1) + ' із ' + list.length }),
+          el('span', { text: 'Маркер ' + (i + 1) + ' із ' + list.length }),
           anon ? null : touching(m) ? dangerTag(touchWord(m))
             : el('span', { class: 'rt-hitcard__dist', text: Math.round(m.dist) + ' м' })]),
         el('div', { class: 'rt-hitcard__name' }, [app().catGlyph(m.type),
@@ -2518,10 +2636,10 @@
     if (off) box.appendChild(verdict('mute', rt.check === false
       ? 'Цей маршрут не враховується у загрозах.' : 'Маршрути не враховуються у загрозах.'));
     else if (!hits) box.appendChild(verdict('mute', 'Загрози не оцінено',
-      app().hiddenEnemy() ? 'Дані ворога сховано.' : 'Немає даних ворога.'));
-    else if (!hits.length) box.appendChild(verdict('ok', 'Збігів немає',
+      app().hiddenEnemy() ? 'Перевірку даних ворога вимкнено.' : 'Немає даних ворога.'));
+    else if (!hits.length) box.appendChild(verdict('ok', 'Маркерів поруч немає',
       'У радіусі ' + S.matchResult.radius + ' м, перевірено все надане'));
-    else if (i < 0 || full) box.appendChild(verdict('err', 'Збігів: ' + hits.length,
+    else if (i < 0 || full) box.appendChild(verdict('err', 'Маркерів поруч: ' + hits.length,
       anon ? '' : 'Найближчий – ' + nearWords(hits[0])));
     box.appendChild(routeTape(rt, list, i < 0 ? null : curHit));
     if (full && list.length) {
@@ -2538,7 +2656,7 @@
     if (list.length && !full) {
       if (i < 0) {
         foot.appendChild(ask);
-        var see = btn('Переглянути збіги', 'btn--primary', function () {
+        var see = btn('Переглянути маркери', 'btn--primary', function () {
           showHit(rt, sortedHits(rt)[0].m);
           focusKey('hit1');
         });
@@ -2546,8 +2664,8 @@
         foot.appendChild(see);
         return;
       }
-      var all = el('button', { class: 'btn btn--icon', type: 'button', title: 'Усі збіги списком',
-        'aria-label': 'Усі збіги списком', 'data-key': 'all-hits', html: ui.icon('list') });
+      var all = el('button', { class: 'btn btn--icon', type: 'button', title: 'Усі маркери списком',
+        'aria-label': 'Усі маркери списком', 'data-key': 'all-hits', html: ui.icon('list') });
       all.addEventListener('click', function () { app().setFull(true); });
       foot.appendChild(all);
     }
@@ -2755,6 +2873,7 @@
       if (!yes) return;
       modesOff();
       delete history[rt.id];
+      delete future[rt.id];
       delete layState[rt.id];
       settings().routes = list().filter(function (r) { return r.id !== rt.id; });
       openId = null;
@@ -2767,6 +2886,10 @@
   /* ---- Етап 1: побудувати --------------------------------------------- */
 
   function buildStage(box, rt) {
+    if (editing === rt.id) {
+      box.appendChild(el('div', { class: 'rt-tools', role: 'group', 'aria-label': 'Побудова маршруту' },
+        buildTools(rt).concat(doneBtn(rt))));
+    }
     box.appendChild(stopList(rt));
     if (editing !== rt.id) {
       box.appendChild(btn('Змінити маршрут', 'btn--block', function () { startEdit(rt.id); }));
@@ -2828,7 +2951,7 @@
                   'Між пунктами лишилися прямі лінії. Їх можна вигнути вручну: клацніть ' +
                   'по лінії й перетягніть.',
             acts: [manual(), again('Спробувати ще раз')],
-            foot: 'Перевірка збігів працює і без мережі.' };
+            foot: 'Перевірка на загрози працює і без мережі.' };
     } else if (res.failed) {
       o = { warn: true, title: 'Дорогу прокладено частково',
             text: countLegs(rt, 'road') + ' із ' + R.legCount(rt) + ' ' +
@@ -3062,12 +3185,12 @@
         ? 'Цей маршрут не враховується у загрозах.' : 'Маршрути не враховуються у загрозах.'));
     } else if (!hits) {
       box.appendChild(verdict('mute', 'Загрози не оцінено: ' +
-        (app().hiddenEnemy() ? 'дані ворога сховано.' : 'немає даних ворога.')));
+        (app().hiddenEnemy() ? 'перевірку даних ворога вимкнено.' : 'немає даних ворога.')));
     } else if (!hits.length) {
-      box.appendChild(verdict('ok', 'Збігів немає у радіусі ' + S.matchResult.radius +
+      box.appendChild(verdict('ok', 'Маркерів немає у радіусі ' + S.matchResult.radius +
                                     ' м, перевірено все надане.'));
     } else {
-      box.appendChild(verdict('err', 'Збігів: ' + hits.length,
+      box.appendChild(verdict('err', 'Маркерів поруч: ' + hits.length,
         anon ? '' : 'Найближчий – ' + nearWords(hits[0])));
       hitsView(box, rt, anon);
     }
@@ -3102,7 +3225,7 @@
       info.appendChild(src);
       info.appendChild(el('p', { class: 'rt-note', text:
         'Це стан на зараз за завантаженими даними, а не дозвіл чи заборона рухатися.' +
-        (settings().matchAreas ? '' : ' Полігони у збіги не входять.') }));
+        (settings().matchAreas ? '' : ' Полігони не перевіряються.') }));
       return info;
   }
 
@@ -3147,7 +3270,7 @@
     ui.map.focusMatch(at.lat, at.lon, m.dist);
     if (app().narrow()) {
       var all = sortedHits(rt);
-      announce('Збіг ' + (hitIndex(all) + 1) + ' із ' + all.length + ', ' +
+      announce('Маркер ' + (hitIndex(all) + 1) + ' із ' + all.length + ', ' +
         (app().anonOn() ? C.CATEGORIES[m.type].label.toLowerCase() : nearWords(m)) + '.');
     }
     var row = document.querySelector('#routesPanel .rt-hit[aria-current]');
@@ -3163,7 +3286,7 @@
   /** Попередній і наступний збіг. `where` розрізняє панель і смугу на мапі. */
   function stepBtns(rt, list, where) {
     var i = hitIndex(list);
-    return [['chevron-left', 'Попередній збіг', -1], ['chevron', 'Наступний збіг', 1]].map(function (d) {
+    return [['chevron-left', 'Попередній маркер', -1], ['chevron', 'Наступний маркер', 1]].map(function (d) {
       var b = el('button', { class: 'btn btn--icon', type: 'button', title: d[1], 'aria-label': d[1],
                              'data-key': where + d[2], html: ui.icon(d[0]) });
       /* `aria-disabled`, а не `disabled`: вимкнена кнопка губить фокус, і
@@ -3177,7 +3300,7 @@
   function hitsView(box, rt, anon) {
     var list = sortedHits(rt), i = hitIndex(list);
     var by = anon && hitSort === 'dist' ? 'start' : hitSort;
-    var sorts = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Порядок збігів' });
+    var sorts = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Порядок маркерів' });
     [['dist', 'Найближчі'], ['start', 'Від старту'], ['cat', 'Категорії']].forEach(function (s) {
       if (anon && s[0] === 'dist') return;
       var b = el('button', { type: 'button', text: s[1], 'data-key': 'sort:' + s[0],
@@ -3190,7 +3313,7 @@
       sorts,
       el('div', { class: 'rt-hitnav__step' }, [steps[0],
         el('span', { class: 'rt-hitnav__no', role: 'status',
-          text: i < 0 ? 'Збігів: ' + list.length : (i + 1) + ' із ' + list.length }), steps[1]])
+          text: i < 0 ? 'Маркерів: ' + list.length : (i + 1) + ' із ' + list.length }), steps[1]])
     ]);
     var ul = el('ul', { class: 'rt-hits' });
     list.forEach(function (h, n) { ul.appendChild(hitRow(rt, h, anon, n, n === i)); });
@@ -3541,7 +3664,7 @@
   EA.ui.routes = {
     init: init, render: render, draw: draw,
     matchPoints: matchPoints, exitModes: exitModes, canExit: canExit,
-    canFull: canFull, dropView: dropView, modeChanged: modeChanged,
+    canFull: canFull, dropView: dropView, foldChanged: foldChanged, modeChanged: modeChanged,
     leaveAsk: leaveAsk, takesCoord: takesCoord, addByCoord: addByCoord,
     openLine: openLine, replaceAll: replaceAll,
     refreshHits: refreshHits,

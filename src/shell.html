@@ -38,25 +38,15 @@
     <div class="sr-only" id="headerLive" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <div class="header__side">
-      <div class="privacy-badge" id="privacyBadge" tabindex="0" role="status">
+      <!-- Натиск відкриває повний перелік: що йде в мережу і що ні. -->
+      <button class="privacy-badge" id="privacyBadge" type="button"
+              title="Що йде в мережу, а що ні" aria-haspopup="dialog">
         <span class="privacy-badge__dot"></span>
         <span class="privacy-badge__lines">
           <span id="privacyBadgeText">Офлайн-обробка</span>
           <span class="privacy-badge__sub" id="privacyBadgeVault">дані не зашифровано</span>
         </span>
-        <div class="tooltip" role="tooltip">
-          <strong>Усе рахується у вашому браузері.</strong>
-          Файли не завантажуються на сервер. Розпізнані точки зберігаються в IndexedDB
-          цього пристрою і нікуди не передаються.
-          <hr class="divider">
-          Зовнішніх адрес три: тайли мапи (<span id="tipTileHost" class="mono"></span>),
-          експорт карти, посилання на яку ви вставили, і дороги району для
-          маршрутів. Назовні йдуть лише номери: квадратів, карти, району.
-          Маршрут рахується тут; ваші точки й маршрути не йдуть
-          нікуди. У налаштуваннях є «Лише збережена мапа», «Без мапи» і вимикач
-          читання карт за посиланням.
-        </div>
-      </div>
+      </button>
       <!-- Дія поруч із ярликом, а не в налаштуваннях: стан даних видно тут,
            і рішення щодо нього приймається тут само. -->
       <button class="btn btn--sm" id="btnVaultAction" type="button"></button>
@@ -121,10 +111,9 @@
                    aria-label="Радіус перевірки, м">
           </section>
 
-          <!-- Чотири рядки даних: свої точки й три категорії ворога. Око в
-               рядку ховає з мапи **і** знімає зі збігів - одна дія на одне
-               рішення; два органи на «видно» й «враховується» розходяться,
-               і оператор перестає розуміти, що саме порахували. -->
+          <!-- Чотири рядки даних: свої точки й три категорії ворога. Кнопка в
+               рядку каже два факти: око - чи видно на мапі, лупа - чи
+               перевіряється на загрози. -->
           <section class="data-rows" id="dataRows"></section>
         </div>
 
@@ -151,12 +140,15 @@
       <!-- Координата стоїть над мапою, а не в смузі під нею: це позначка, яку
            ставлять, дивлячись на знімок. -->
       <form class="coord-bar" id="coordGo" autocomplete="off">
-        <label class="sr-only" for="coordGoInput">Координата позначки</label>
+        <label class="sr-only" for="coordGoInput">Координата або населений пункт</label>
         <input class="input coord-bar__input" id="coordGoInput" type="text"
-               placeholder="MGRS, WGS84 або УСК"
-               title="MGRS, WGS84 у градусах, з хвилинами й секундами, УСК-2000 або WKT">
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="coordPlaces"
+               placeholder="Координата або н.п."
+               title="MGRS, WGS84 у градусах, з хвилинами й секундами, УСК-2000, WKT або назва населеного пункту від трьох літер">
         <button class="btn btn--icon coord-bar__go" type="submit" id="coordGoBtn"
                 title="Перевірити" aria-label="Перевірити" data-icon="search"></button>
+        <ul class="memo__list coord-bar__places" id="coordPlaces" role="listbox"
+            aria-label="Населені пункти" hidden></ul>
         <p class="coord-bar__err" id="coordErr" role="alert" hidden></p>
       </form>
 

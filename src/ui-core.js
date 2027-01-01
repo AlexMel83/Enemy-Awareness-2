@@ -57,6 +57,11 @@
       if (c == null) return;
       n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
     });
+    /* Кнопка з самим значком: назву, яку чує читач екрана, має бачити й той,
+       хто навів курсор. */
+    if (tag === 'button' && !n.title && !n.textContent.trim() && attrs && attrs['aria-label']) {
+      n.title = attrs['aria-label'];
+    }
     return n;
   }
   /* A caption and the field it belongs to. Written together because apart they
@@ -141,6 +146,8 @@
     bridge: '<path d="M1.5 5.5h13M3 5.5V13M13 5.5V13M3 11a5 5 0 0110 0"/>',
     move: '<path d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2"/>',
     undo: '<path d="M6 3L2.5 6.5 6 10M2.5 6.5H10a3.5 3.5 0 010 7H6"/>',
+    redo: '<path d="M10 3l3.5 3.5L10 10M13.5 6.5H6a3.5 3.5 0 000 7h4"/>',
+    calendar: '<rect x="2" y="3.5" width="12" height="10.5"/><path d="M2 7h12M5 1.5v3.5M11 1.5v3.5"/>',
     plus: '<path d="M8 3v10M3 8h10"/>',
     table: '<rect x="2" y="3" width="12" height="10"/><path d="M2 6.5h12M6 3v10"/>',
     list: '<path d="M2 4h12M2 8h12M2 12h12"/>',

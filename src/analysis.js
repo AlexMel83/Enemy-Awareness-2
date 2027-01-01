@@ -139,7 +139,7 @@
     // enemy has merely seen the point or has planned a strike on it.
     var byType = {};
     Object.keys(layers).forEach(function (t) {
-      byType[t] = { total: 0, threatened: 0, nearest: null };
+      byType[t] = { total: 0, threatened: 0, nearest: null, markers: 0 };
     });
 
     for (var p = 0; p < pois.length; p++) {
@@ -224,15 +224,33 @@
       }
       byPoi.push({ poi: poi, matches: matches, counts: counts, nearest: matches.length ? matches[0] : null });
     }
+    /* Пара «наш обʼєкт - їхній» і ворожий маркер - різні числа: один маркер
+       поруч із трьома точками дає три пари, а на мапі він один. */
+    var marks = markersOf(byPoi);
+    Object.keys(byType).forEach(function (t) { byType[t].markers = marks.byType[t] || 0; });
     return {
       byPoi: byPoi,
       total: total,
+      markers: marks.total,
       threatened: threatened,
       poiCount: pois.length,
       radius: radius,
       buckets: buckets,
       byType: byType
     };
+  }
+
+  /** Скільки РІЗНИХ ворожих маркерів у цих рядках: разом і за категорією. */
+  function markersOf(byPoi) {
+    var seen = new Set(), by = {};
+    (byPoi || []).forEach(function (e) {
+      e.matches.forEach(function (m) {
+        if (seen.has(m.point)) return;
+        seen.add(m.point);
+        by[m.type] = (by[m.type] || 0) + 1;
+      });
+    });
+    return { total: seen.size, byType: by };
   }
 
   /** Не боєздатну точку на загрози не перевіряють. Стан ставить оператор. */
@@ -257,7 +275,7 @@
   }
 
   EA.matcher = {
-    isUnfit: isUnfit, carryCombat: carryCombat, match: match };
+    isUnfit: isUnfit, carryCombat: carryCombat, markersOf: markersOf, match: match };
 
   /* ================================================================== *
    * Differ
