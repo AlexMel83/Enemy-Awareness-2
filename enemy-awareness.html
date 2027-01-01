@@ -22,7 +22,7 @@
   changing the directive below AND the constant; the build fails if any other
   address appears.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'sha256-6i6YO7su0tvGvoo427nxEqFvAR/ThtCP/QYcXKfQjAE=' 'sha256-QFWHVTi5H+i0dApjRYx5DMk2ofnfPEEjOEjY2icfb/c='; style-src 'sha256-+mM4UMjR/27hDr9lduJseSLugV277nWgu0BlAbGtjS4=' 'sha256-o4+D0xvdUkhF81J+Rgepr5pV+Wdv0JfJHKC1v1lUX5s='; img-src 'self' data: blob: https://*.arcgisonline.com https://mt1.google.com; connect-src https://www.google.com https://overpass-api.de; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'sha256-6i6YO7su0tvGvoo427nxEqFvAR/ThtCP/QYcXKfQjAE=' 'sha256-StSML4sgZIxM9HQiOCXKro9mW9iNPsZ5CC/m5Vqgk98='; style-src 'sha256-+mM4UMjR/27hDr9lduJseSLugV277nWgu0BlAbGtjS4=' 'sha256-o4+D0xvdUkhF81J+Rgepr5pV+Wdv0JfJHKC1v1lUX5s='; img-src 'self' data: blob: https://*.arcgisonline.com https://mt1.google.com; connect-src https://www.google.com https://overpass-api.de; object-src 'none'; base-uri 'none'; form-action 'none';">
 <!--
   The build signature: the size of this file and its SHA-256 taken with the 64
   digits below replaced by zeros. A file cannot contain its own digest, hence
@@ -32,7 +32,7 @@
   application edits this line too. The digest to trust is the published one,
   computed by a tool that is not this file.
 -->
-<meta name="ea-build" content="v=2.1.0;date=2027-01-01;size=001170994;sha256=4d39adaf8f0664a306c15aa7c43c1cd47da5d79b2edb8aee9be49715d23b2101">
+<meta name="ea-build" content="v=2.1.1;date=2027-01-01;size=001171570;sha256=b77a1551b036deac5aab9b5310e85aa4f5a027541e3dc309618ddde4f2cb160e">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
@@ -3714,7 +3714,7 @@ border-left: 1px solid var(--border-strong);
 var EA = root.EA || (root.EA = {});
 EA.CONST = {
 APP_NAME: 'Enemy Awareness',
-APP_VERSION: '2.1.0',
+APP_VERSION: '2.1.1',
 BUILD_DATE: '2027-01-01',
 AUTHOR: 'Мелешко Олександр, позивний «Json»',
 AUTHOR_NAME: 'Мелешко Олександр',
@@ -8723,8 +8723,17 @@ META_NAME: META_NAME
 var EA = root.EA = root.EA || {};
 EA.CHANGELOG = [
 {
+version: '2.1.1',
+date: '2027-01-01',
+changes: [
+'Картка на мапі відкривається під полем пошуку. Раніше на невисокому екрані поле закривало її назву.'
+]
+},
+{
 version: '2.1.0',
 date: '2027-01-01',
+size: 1170994,
+sha256: '28895bf40b4d9e73895ab84a1d2c477eeed61fadb4cfce104681b75b69a16f90',
 changes: [
 'Кнопка в рядку даних має чотири стани: око каже, чи видно дані на мапі, лупа – чи перевіряються вони на загрози. Приховані маркери справді зникають з мапи, і ваші точки теж.',
 'Населений пункт можна знайти за назвою: наберіть від трьох літер у полі координат і виберіть зі списку.',
@@ -11417,6 +11426,11 @@ var was = !!(map && map._popup && map.hasLayer(map._popup));
 if (was) map.closePopup();
 return was;
 }
+function cardTop() {
+var bar = document.getElementById('coordGo'), b = bar && bar.getBoundingClientRect();
+if (!b || !b.height) return 24;
+return Math.max(24, Math.ceil(b.bottom - map.getContainer().getBoundingClientRect().top) + 12);
+}
 function openCard(lat, lon, node, onClose) {
 if (!map || !node) return null;
 if (cardHost && cardHost.active()) {
@@ -11426,7 +11440,7 @@ return null;
 }
 var wide = Math.max(220, Math.min(340, map.getSize().x - 48));
 var card = L.popup({ maxWidth: wide, minWidth: Math.min(260, wide),
-autoPanPaddingTopLeft: [24, 24],
+autoPanPaddingTopLeft: [24, cardTop()],
 autoPanPaddingBottomRight: [64, 24], closeButton: !node.querySelector('.cross-card__head') })
 .setLatLng([lat, lon]).setContent(node);
 if (onClose) card.on('remove', onClose);
