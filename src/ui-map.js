@@ -1404,6 +1404,14 @@
     return was;
   }
 
+  /** Відступ картки від верху мапи: під полем пошуку, яке лежить поверх неї.
+      Міряється, а не задається: висота поля залежить від масштабу й шрифту. */
+  function cardTop() {
+    var bar = document.getElementById('coordGo'), b = bar && bar.getBoundingClientRect();
+    if (!b || !b.height) return 24;
+    return Math.max(24, Math.ceil(b.bottom - map.getContainer().getBoundingClientRect().top) + 12);
+  }
+
   /**
    * Відкрити картку в заданому місці.
    *
@@ -1424,7 +1432,7 @@
        column of every row is unreadable. */
     var wide = Math.max(220, Math.min(340, map.getSize().x - 48));
     var card = L.popup({ maxWidth: wide, minWidth: Math.min(260, wide),
-                         autoPanPaddingTopLeft: [24, 24],
+                         autoPanPaddingTopLeft: [24, cardTop()],
                          /* Праворуч угорі стоїть зум: картка стає поруч. */
                          autoPanPaddingBottomRight: [64, 24], closeButton: !node.querySelector('.cross-card__head') })
       .setLatLng([lat, lon]).setContent(node);
