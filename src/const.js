@@ -7,11 +7,11 @@
 
   EA.CONST = {
     APP_NAME: 'Enemy Awareness',
-    APP_VERSION: '2.0.0',
+    APP_VERSION: '2.1.0',
     /* Set by hand when a build is released. Not the clock: both builders must
        produce a byte-identical file, and a timestamp would make that
        impossible. The date answers "which build is this", nothing more. */
-    BUILD_DATE: '2026-12-31',
+    BUILD_DATE: '2027-01-01',
 
     /* Authorship and licence. Shown in the interface and stamped into every
        generated report. The repository link is a navigation target only:
