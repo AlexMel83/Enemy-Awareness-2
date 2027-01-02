@@ -2095,6 +2095,9 @@ body:has(.map-strip:not([hidden])) .toast-stack { margin-top: 56px; }
 .ask__form, .ask__view { min-width: 0; padding: var(--space-5, 20px); }
 .ask__form { display: grid; gap: var(--space-4); align-content: start; }
 .ask__view { display: flex; flex-direction: column; gap: var(--space-3); border-left: 1px solid var(--border-subtle); }
+.ask { position: relative; }
+.ask__close.btn { position: absolute; z-index: 2; top: var(--space-3); right: var(--space-3); }
+.ask__sub { padding-right: var(--control-height); }
 .ask__title { margin: 0; font-size: var(--text-lead); font-weight: 800; }
 .ask__sub { margin: 0; font-size: var(--text-body-sm); font-weight: 800; }
 .ask__gap { display: grid; gap: var(--space-1); padding: var(--space-3); border: 2px solid var(--status-warn); }
@@ -2961,6 +2964,7 @@ ul.threats__seen { margin: 0; padding: 0; list-style: none; font-size: var(--tex
   .ask__route .rt-steps { padding-inline: 0; margin-inline: 0; }
   /* Два екрани: поля з рядком знизу, а за ним текст. */
   .ask { zoom: 1; }
+  .ask__close.btn { display: none; }
   .ask[data-view="fields"] > .ask__view, .ask[data-view="text"] > :not(.ask__view), .ask__gap { display: none !important; }
   .ask[data-view="text"] { display: flex; flex-direction: column; }
   .ask[hidden] { display: none !important; }
