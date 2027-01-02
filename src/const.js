@@ -7,7 +7,7 @@
 
   EA.CONST = {
     APP_NAME: 'Enemy Awareness',
-    APP_VERSION: '2.2.0',
+    APP_VERSION: '2.2.1',
     /* Set by hand when a build is released. Not the clock: both builders must
        produce a byte-identical file, and a timestamp would make that
        impossible. The date answers "which build is this", nothing more. */

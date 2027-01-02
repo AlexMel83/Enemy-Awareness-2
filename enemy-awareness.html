@@ -23,7 +23,7 @@
   changing the directive below AND the constant; the build fails if any other
   address appears.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'sha256-6i6YO7su0tvGvoo427nxEqFvAR/ThtCP/QYcXKfQjAE=' 'sha256-u11K/IfAMBSwNJhAKKMLz/mRit3IAsQrb8YNcERZeZg='; style-src 'sha256-+mM4UMjR/27hDr9lduJseSLugV277nWgu0BlAbGtjS4=' 'sha256-UDj3YfrB0s6Y3PHVh7RvCIR8XjAhYlNhjmd4QEK11+0='; img-src 'self' data: blob: https://*.arcgisonline.com https://mt1.google.com; connect-src https://www.google.com https://overpass-api.de; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'sha256-6i6YO7su0tvGvoo427nxEqFvAR/ThtCP/QYcXKfQjAE=' 'sha256-wxzTLSD9DPgP4mCDme0atf2s4DMub6whIiYOdtG+gJ4='; style-src 'sha256-+mM4UMjR/27hDr9lduJseSLugV277nWgu0BlAbGtjS4=' 'sha256-UDj3YfrB0s6Y3PHVh7RvCIR8XjAhYlNhjmd4QEK11+0='; img-src 'self' data: blob: https://*.arcgisonline.com https://mt1.google.com; connect-src https://www.google.com https://overpass-api.de; object-src 'none'; base-uri 'none'; form-action 'none';">
 <!--
   The build signature: the size of this file and its SHA-256 taken with the 64
   digits below replaced by zeros. A file cannot contain its own digest, hence
@@ -33,7 +33,7 @@
   application edits this line too. The digest to trust is the published one,
   computed by a tool that is not this file.
 -->
-<meta name="ea-build" content="v=2.2.0;date=2027-01-02;size=000993203;sha256=67c5631e057688e4eaf72681f4f70df5bf8a323951661cf6fb29465440a55a8a">
+<meta name="ea-build" content="v=2.2.1;date=2027-01-02;size=000992003;sha256=80f059b2997c32c9098c0c5f2248e9da36d5fff68100cb71c0c2c86164373308">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
@@ -3705,7 +3705,7 @@ border-left:1px solid var(--border-strong);
 var EA=root.EA||(root.EA={});
 EA.CONST={
 APP_NAME:'Enemy Awareness',
-APP_VERSION:'2.2.0',
+APP_VERSION:'2.2.1',
 BUILD_DATE:'2027-01-02',
 AUTHOR:'Мелешко Олександр, позивний «Json»',
 AUTHOR_NAME:'Мелешко Олександр',
@@ -8725,8 +8725,19 @@ META_NAME:META_NAME
 var EA=root.EA=root.EA||{};
 EA.CHANGELOG=[
 {
+version:'2.2.1',
+date:'2027-01-02',
+changes:[
+'У запиті на переміщення час переміщення – це тривалість, а не час прибуття. Раніше в тексті він стояв як кінець проміжку.',
+'Кінець руху рахується сам: дата й час початку плюс тривалість. Його можна виправити, і тоді застосунок його не змінює.',
+'Запит закривають хрестик і Esc: екран повертається на етап «Перевірити».'
+]
+},
+{
 version:'2.2.0',
 date:'2027-01-02',
+size:991215,
+sha256:'943b612fc12c1a5bdcd62e9af1eb7fa59161238e196ab3a40c61f4d3256134b0',
 changes:[
 'Відкритий маршрут стоїть на мапі сам: пункти з підписами, вузли, переправи й загрози, які його стосуються. Решту загроз, свої точки та інші маршрути показує й ховає кнопка «Загрози» з оком.',
 'Дороги для маршрутів доступні в усіх районах України, з Києвом і Севастополем. Вони завантажуються вже з першого пункту маршруту.',
@@ -8854,22 +8865,6 @@ date:'2026-12-29',
 changes:[
 'Ярлик «Офлайн-обробка» зелений у кожному режимі мапи, також коли запитів до підкладки немає.',
 'У режимі «Лише збережена мапа» ярлик у шапці називає його так само, як налаштування.'
-]
-},
-{
-version:'1.18.0',
-date:'2026-12-29',
-changes:[
-'Налаштування відкриваються на весь екран під шапкою, у пʼяти розділах. Змінене значення повертається до типового однією кнопкою.',
-'Перед першою роботою застосунок питає про мапу й мережу. До вибору назовні не йде жодного запиту.',
-'Можна спробувати застосунок на вбудованому прикладі: він вигаданий, підписаний і ніде не зберігається.',
-'Видалення даних називає збіги, які зникнуть зі списку загроз, і нагадує, що це не означає відсутності загрози.',
-'Редактор точок дає правити координату, шукати за назвою й питає про незбережене перед закриттям.',
-'Довідник населених пунктів стоїть вкладкою в редакторі точок: заповнити порожні назви, завантажити свій перелік або вивантажити чинний.',
-'Замкнений екран займає місце робочого, а в шапці лишається тільки назва застосунку.',
-'Помилка в парольній фразі пояснюється словами під самим полем.',
-'Що показувати на мапі – кола, лінії збігів, порівняння – вибирається в одному місці, у налаштуваннях.',
-'Файл став легшим: прибрано старі стилі й код, яким уже ніхто не користувався.'
 ]
 }
 ];
