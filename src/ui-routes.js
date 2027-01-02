@@ -204,12 +204,15 @@
     }
   }
 
-  /** Завантажити дороги одного району й покласти їх у базу. */
-  function fetchDistrict(id) {
-    if (fetching[id]) return fetching[id];
-    var at = epoch;
+  /**
+   * Запит до сервера OpenStreetMap - один на дороги й на довідник, бо адреса
+   * одна. Текст складають лише `roads.query(номер)` і `gazetteer.query()`, і
+   * координати не може бути в жодному.
+   */
+  function askOsm(text, limit) {
     var stop = new AbortController();
-    var timer = setTimeout(function () { stop.abort(); }, 240000);
+    var timer = setTimeout(function () { stop.abort(); }, limit);
+    function end() { clearTimeout(timer); }
     var job = fetch(C.ROADS_ORIGIN + '/api/interpreter', {
       method: 'POST',
       credentials: 'omit',
@@ -217,23 +220,32 @@
       cache: 'no-store',
       signal: stop.signal,
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: 'data=' + encodeURIComponent(RD.query(id))
+      body: 'data=' + encodeURIComponent(text)
     }).then(function (resp) {
       if (resp.status === 429 || resp.status === 504) {
-        throw new Error('сервер доріг зайнятий, спробуйте за хвилину');
+        throw new Error('сервер OpenStreetMap зайнятий, спробуйте за хвилину');
       }
-      if (!resp.ok) throw new Error('сервер доріг відповів ' + resp.status);
+      if (!resp.ok) throw new Error('сервер OpenStreetMap відповів ' + resp.status);
       return resp.text();
     }, function () {
-      var err = new Error(stop.signal.aborted ? 'сервер доріг не відповів вчасно'
-                                              : 'немає звʼязку із сервером доріг');
+      var err = new Error(stop.signal.aborted ? 'сервер OpenStreetMap не відповів вчасно'
+                                              : 'немає звʼязку із сервером OpenStreetMap');
       err.offline = !stop.signal.aborted;
       throw err;
     }).then(function (text) {
       if (text.length > C.FILE_SIZE.max) throw new Error('відповідь завелика');
-      var json;
-      try { json = JSON.parse(text); }
-      catch (e) { throw new Error('сервер доріг відповів не даними'); }
+      try { return JSON.parse(text); }
+      catch (e) { throw new Error('сервер OpenStreetMap відповів не даними'); }
+    });
+    job.then(end, end);
+    return job;
+  }
+
+  /** Завантажити дороги одного району й покласти їх у базу. */
+  function fetchDistrict(id) {
+    if (fetching[id]) return fetching[id];
+    var at = epoch;
+    var job = askOsm(RD.query(id), 240000).then(function (json) {
       var p = RD.pack(json);
       assertOpen(at);
       var rec = { category: 'roads', district: id, fileName: RD.byId(id).name,
@@ -250,7 +262,6 @@
       });
     });
     function done() {
-      clearTimeout(timer);
       delete fetching[id];
       render();
       draw();
@@ -531,7 +542,8 @@
     var all = inMode();
     ui.map.setRoutes(list().filter(function (rt) {
       return all || (rt.check !== false && settings().routeCheck !== false);
-    }), settings().routeStyle, { editing: editing, chosen: shownPoint || movingPoint });
+    }), settings().routeStyle, { editing: editing, chosen: shownPoint || movingPoint,
+                                 named: all && solo ? openId : null });
     ui.map.setCrossings(all ? crossings() : [], settings().routeStyle, crossView());
     dimMap();
     filterThreats();
@@ -828,7 +840,7 @@
     relay(rt);
   }
 
-  /** Кнопки побудови: відміна, повтор, загрози на мапі. */
+  /** Кнопки побудови: відміна й повтор. */
   function buildTools(rt) {
     return [['undo', 'Скасувати дію', canUndo(rt), undo],
             ['redo', 'Повторити дію', canRedo(rt), redo]].map(function (d) {
@@ -838,26 +850,44 @@
       if (!d[2]) b.setAttribute('aria-disabled', 'true');
       b.addEventListener('click', function () { historyStep(rt, d[3]); });
       return b;
-    }).concat([threatsEye()]);
+    });
   }
 
-  /* Загрози заступають дорогу, яку ведуть. Сховані й далі перевіряються, а
-     ті, що поруч із цим маршрутом, лишаються на мапі. */
-  var hideThreats = false;
-  function threatsEye() {
-    var label = hideThreats ? 'Показати всі загрози на мапі'
-      : 'Сховати загрози, крім тих, що поруч із маршрутом';
-    var b = el('button', { class: 'btn btn--icon', type: 'button', 'data-key': 'threats-eye',
-      title: label, 'aria-label': label, html: ui.icon(hideThreats ? 'eye-off' : 'eye') });
+  /* Вигляд «Лише цей маршрут»: назви пунктів підписано, а з ворожого на мапі
+     стоїть лише те, що загрожує цьому маршруту. Сховане й далі перевіряється.
+     Це погляд, а не налаштування: у базу він не пишеться. */
+  var solo = false;
+
+  /** Чи відомо, котрі загрози його: без цього ховати нічого не можна -
+      порожня мапа читалася б як безпечна. */
+  function soloKnown(rt) {
+    return rt.check !== false && settings().routeCheck !== false && !!hitsOf(rt);
+  }
+  function soloBtn(iconOnly) {
+    var label = 'Лише цей маршрут';
+    var why = solo ? 'Показати всі загрози на мапі'
+      : 'Підписати пункти й сховати загрози, які не стосуються цього маршруту';
+    var b = el('button', { class: 'btn ' + (iconOnly ? 'btn--icon btn--bare' : 'btn--sm') + ' rt-solo',
+      type: 'button', 'data-key': 'solo', title: why, 'aria-pressed': String(solo) }, [
+      el('span', { html: ui.icon('route') }), iconOnly ? null : el('span', { text: label })]);
+    if (iconOnly) b.setAttribute('aria-label', label);
     b.addEventListener('click', function () {
-      hideThreats = !hideThreats;
+      solo = !solo;
       render();
       draw();
     });
     return b;
   }
+  /** Що саме зараз сховано. Мовчазний фільтр загроз забувають вимкнути. */
+  function soloNote(rt) {
+    if (!solo) return null;
+    return soloKnown(rt)
+      ? el('p', { class: 'rt-solo-note', text: 'На мапі лише загрози цього маршруту. Решту сховано, але вона перевіряється.' })
+      : warnLine('Загрози не сховано: цей маршрут зараз не перевіряється, тож невідомо, які з них його.');
+  }
   function filterThreats() {
-    ui.map.setOnlyRoute(hideThreats && inMode() && stage === 'build' && opened() ? openId : null);
+    var rt = inMode() && solo ? opened() : null;
+    ui.map.setOnlyRoute(rt && soloKnown(rt) ? rt.id : null);
   }
 
   /** «Готово»: побудову закінчено. */
@@ -917,7 +947,7 @@
       text = 'Клік по мапі ставить пункт, клік по лінії вигинає її, перетягування пересуває.';
       /* Кнопки стоять у панелі, поруч із пунктами. Згорнута панель їх не
          показує, і тоді вони тут: режим без виходу лишати не можна. */
-      if (app().leftFolded()) acts = buildTools(rt).concat(doneBtn(rt));
+      if (app().leftFolded()) acts = buildTools(rt).concat(soloBtn(true), doneBtn(rt));
     } else if (crossMode) {
       title = 'Нова переправа.';
       text = 'Виберіть стан і клікніть по мапі, де вона стоїть.';
@@ -2755,9 +2785,12 @@
     bar.appendChild(back);
     bar.appendChild(renaming ? renameField(rt)
       : barTitle(R.routeName(rt), phoneLength(rt)));
+    if (R.anchors(rt).length) bar.appendChild(soloBtn(true));
     bar.appendChild(dotsBtn('Дії з маршрутом', 'route-menu', function () { return routeMenu(rt); }));
     if (canFull()) bar.appendChild(fullBtn());
     box.appendChild(stepsBar(rt));
+    var note = R.anchors(rt).length && soloNote(rt);
+    if (note) box.appendChild(el('div', { class: 'rt-solo-row' }, [note]));
     if (stage === 'check') phoneCheck(box, foot, rt);
     else if (stage === 'build') phoneBuild(box, foot, rt);
   }
@@ -2783,6 +2816,9 @@
       dotsBtn('Дії з маршрутом', 'route-menu', function () { return routeMenu(rt); })
     ]));
     if (ready(rt)) box.appendChild(el('p', { class: 'rt-length', text: 'Довжина: ' + lengthWords(rt) }));
+    if (R.anchors(rt).length) {
+      box.appendChild(el('div', { class: 'rt-solo-row' }, [soloBtn(false), soloNote(rt)]));
+    }
 
     box.appendChild(stepsBar(rt));
 
@@ -3378,8 +3414,9 @@
   /** Після перерахунку збігів. Набирання назви це не обриває: `render()`
       повертає фокус і каретку. */
   function refreshHits() {
-    if (inMode() && (!openId || stage === 'check')) render();
+    if (inMode() && (!openId || stage === 'check' || solo)) render();
     dimMap();
+    filterThreats();
   }
 
   /**
@@ -3668,6 +3705,6 @@
     leaveAsk: leaveAsk, takesCoord: takesCoord, addByCoord: addByCoord,
     openLine: openLine, replaceAll: replaceAll,
     refreshHits: refreshHits,
-    layAll: layAll, forgetRoads: forgetRoads, roadsSection: roadsSection
+    layAll: layAll, forgetRoads: forgetRoads, askOsm: askOsm, roadsSection: roadsSection
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

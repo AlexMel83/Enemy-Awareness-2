@@ -478,8 +478,9 @@
   var SEALED_SETTINGS = ['tileIndex', 'deltaLayers',
                          'routes', 'crossings', 'logiOptions'];
   /* Усе, що лежить у сховищі записів. `roads` - дороги завантажених районів:
-     самі вони не таємниця, але перелік районів каже, де працює підрозділ. */
-  var SEALED_CATS = ['poi', 'roads'].concat(Object.keys(C.CATEGORIES));
+     самі вони не таємниця, але перелік районів каже, де працює підрозділ.
+     `places` - довідник населених пунктів, і свій теж. */
+  var SEALED_CATS = ['poi', 'roads', 'places'].concat(Object.keys(C.CATEGORIES));
 
   /** Шифрування ввімкнене, а ключа немає: сесію замкнено. */
   function lockedNow() {

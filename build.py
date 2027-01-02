@@ -284,7 +284,7 @@ def safe_script(s):
 APP_FILES = [
     'src/const.js', 'src/geo.js', 'src/zip.js', 'src/delta.js', 'src/parsers.js', 'src/analysis.js',
     'src/roads-data.js', 'src/roads.js', 'src/routes.js',
-    'src/store.js', 'src/report.js', 'src/gazetteer.js', 'src/gazetteer-data.js',
+    'src/store.js', 'src/report.js', 'src/gazetteer.js',
     'src/integrity.js',
     'src/changelog.js',
     'src/vault.js',
@@ -293,7 +293,26 @@ APP_FILES = [
     'src/ui-core.js', 'src/ui-map.js', 'src/ui-routes.js', 'src/ui-app.js',
 ]
 
-app = '\n'.join(minify_js(safe_script(read(f))) for f in APP_FILES)
+# Only as many releases as "What's new" shows: the rest of the history lives in
+# README and RELEASES.md. Same cut as recentLog() in build.mjs.
+LOG_KEEP = 12
+
+
+def recent_log(src):
+    head = '\n    {\n      version:'
+    at = -1
+    for _ in range(LOG_KEEP + 1):
+        at = src.find(head, at + 1)
+        if at < 0:
+            return src
+    end = src.find('\n  ];', at)
+    if src[at - 1] != ',' or end < 0:
+        raise SystemExit('src/changelog.js: cannot read the list')
+    return src[:at - 1] + src[end:]
+
+
+app = '\n'.join(minify_js(safe_script(recent_log(read(f)) if f == 'src/changelog.js' else read(f)))
+                for f in APP_FILES)
 leaflet_js = safe_script(read('vendor/leaflet.js'))
 leaflet_ver = re.search(r'Leaflet (\d+\.\d+\.\d+)', read('vendor/leaflet.js')).group(1)
 
@@ -310,7 +329,8 @@ html = """<!DOCTYPE html>
                            fetched directly so the operator does not have to
                            download and open it by hand) and the OpenStreetMap
                            data server a whole district of roads is loaded
-                           from, by district number and never by coordinate:
+                           from, by district number and never by coordinate
+                           (and the settlement directory, by a constant query):
                            the route itself is computed on the device. No
                            cookies, no referrer.
     img-src             -> only same-document data:/blob: images plus the tile host

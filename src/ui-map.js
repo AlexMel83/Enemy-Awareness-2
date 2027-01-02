@@ -1648,6 +1648,8 @@
 
   var chosenPoint = null;       // точка, чию картку відкрито
 
+  var namedRoute = null;        // підписаний на час вигляду «Лише цей маршрут»
+
   /** Перемалювати маршрути. `routes` - уже відфільтровані до показаних. */
   function setRoutes(routes, style, opts) {
     var o = opts || {};
@@ -1655,6 +1657,7 @@
     if (style) routeStyle = style;
     if (o.editing !== undefined) editingRoute = o.editing;
     chosenPoint = o.chosen || null;
+    namedRoute = o.named || null;
     renderRoutes();
   }
 
@@ -1902,7 +1905,7 @@
            маршрут через кімнату, а назва - каже. */
         var m = handleMarker(isAnchor ? 'anchor' : 'node', p.lat, p.lon,
                              isAnchor ? anchorNo : null, title,
-                             isAnchor && rt.labels, p === chosenPoint);
+                             isAnchor && (rt.labels || namedRoute === rt.id), p === chosenPoint);
         if (editing) {
           m.options.draggable = true;
           m.on('add', function () { if (m.dragging) m.dragging.enable(); });

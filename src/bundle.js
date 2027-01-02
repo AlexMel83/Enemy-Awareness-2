@@ -63,8 +63,8 @@
          with the picture it would have had. */
       files: newest,
       sets: sets,
-      /* The settlement reference lives in memory only - it disappears with the
-         tab. In a bundle it survives, which is half the point of having one. */
+      /* The settlement directory travels with the set: on a machine without a
+         network this is how it gets there. */
       gazetteer: (EA.gazetteer && EA.gazetteer.snapshot()) || null,
       /* Маршрути й переправи - власна робота, якої ніде більше немає.
          Завантажених доріг тут немає: вони великі, і їх можна взяти знову. */

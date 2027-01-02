@@ -287,7 +287,7 @@ const safeScript = (s) => s.replace(/<\/script/gi, '<\\/script');
 /* Перелік джерел винесений: його читає й збірка, й перевірки. */
 const APP_FILES = ['src/const.js', 'src/geo.js', 'src/zip.js', 'src/delta.js', 'src/parsers.js', 'src/analysis.js',
         'src/roads-data.js', 'src/roads.js', 'src/routes.js',
-        'src/store.js', 'src/report.js', 'src/gazetteer.js', 'src/gazetteer-data.js',
+        'src/store.js', 'src/report.js', 'src/gazetteer.js',
         'src/integrity.js',
         'src/changelog.js',
         'src/vault.js',
@@ -295,13 +295,28 @@ const APP_FILES = ['src/const.js', 'src/geo.js', 'src/zip.js', 'src/delta.js', '
         'src/icons-vendor.js',
         'src/ui-core.js', 'src/ui-map.js', 'src/ui-routes.js', 'src/ui-app.js'];
 
+/* У файл іде рівно стільки випусків, скільки показує «Що нового»: решта
+   історії стоїть у README й RELEASES.md, а носити її з собою нема навіщо. */
+const LOG_KEEP = 12;
+function recentLog(src) {
+  const head = '\n    {\n      version:';
+  let at = -1;
+  for (let i = 0; i <= LOG_KEEP; i++) {
+    at = src.indexOf(head, at + 1);
+    if (at < 0) return src;
+  }
+  const end = src.indexOf('\n  ];', at);
+  if (src[at - 1] !== ',' || end < 0) throw new Error('src/changelog.js: не читається перелік');
+  return src.slice(0, at - 1) + src.slice(end);
+}
+
 const parts = {
   leafletCss,
   appCss: minifyCss(inlineFonts(read('src/styles.css'))),
   shell: read('src/shell.html'),
   leafletJs: safeScript(read('vendor/leaflet.js')),
   app: APP_FILES
-        .map((f) => minifyJs(safeScript(read(f))))
+        .map((f) => minifyJs(safeScript(f === 'src/changelog.js' ? recentLog(read(f)) : read(f))))
         .join('\n')
 };
 
@@ -318,7 +333,8 @@ const html = `<!DOCTYPE html>
                            fetched directly so the operator does not have to
                            download and open it by hand) and the OpenStreetMap
                            data server a whole district of roads is loaded
-                           from, by district number and never by coordinate:
+                           from, by district number and never by coordinate
+                           (and the settlement directory, by a constant query):
                            the route itself is computed on the device. No
                            cookies, no referrer.
     img-src             -> only same-document data:/blob: images plus the tile host

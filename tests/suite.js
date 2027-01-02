@@ -1759,50 +1759,56 @@ window.EA_SUITE = function (ctx) {
   });
 
   /* ========================== населені пункти ============================== */
-  describe('вбудований довідник', () => {
-    it('файл даних існує й розбирається', () => {
-      ok(EA.GAZETTEER_DATA && EA.GAZETTEER_DATA.packed, 'немає EA.GAZETTEER_DATA');
-      ok(EA.GAZETTEER_DATA.count > 1000, String(EA.GAZETTEER_DATA.count));
+  const PLACES = () => ({
+    osm3s: { timestamp_osm_base: '2026-01-01T00:00:00Z' },
+    elements: [
+      { type: 'node', id: 1, lat: 49.00001, lon: 37, tags: { place: 'city', name: 'Кленовськ' } },
+      { type: 'node', id: 2, lat: 49.1, lon: 37.1, tags: { place: 'village', name: 'Мар\'янове', 'name:uk': 'Мар’янове' } },
+      { type: 'node', id: 3, lat: 49.2, lon: 37.2, tags: { place: 'hamlet', name: 'Липове, Верхнє' } },
+      { type: 'node', id: 4, lat: 999, lon: 37.2, tags: { place: 'village', name: 'Ніде' } },
+      { type: 'node', id: 5, lat: 49.3, lon: 37.3 },
+      { type: 'node', id: 6, lat: 49.1, lon: 37.1, tags: { place: 'village', name: 'Мар’янове' } }
+    ]
+  });
+
+  describe('довідник з OpenStreetMap', () => {
+    it('запит завжди той самий і координат не містить', () => {
+      eq(gazetteer.query.length, 0);
+      eq(gazetteer.query(), gazetteer.query({ lat: 49.5, lon: 37.5 }));
+      ok(!/\d+\.\d+/.test(gazetteer.query()), gazetteer.query());
     });
-    it('записів у рядку рівно стільки, скільки обіцяє лічильник', () => {
-      eq(EA.GAZETTEER_DATA.packed.split(';').length, EA.GAZETTEER_DATA.count);
+    it('з відповіді беруться лише придатні записи, без повторів', () => {
+      const p = gazetteer.pack(PLACES());
+      eq(p.packed, 'Кленовськ,c,49.0000,37.0000;Мар’янове,v,49.1000,37.1000');
+      eq(p.count, 2);
+      eq(p.date, '2026-01-01');
     });
-    it('кожен запис - назва, рід і дві координати', () => {
-      const rows = EA.GAZETTEER_DATA.packed.split(';');
-      const bad = rows.filter((r) => {
-        const f = r.split(',');
-        return f.length !== 4 || !f[0] || !/^[ctvh]$/.test(f[1]) ||
-               !isFinite(+f[2]) || !isFinite(+f[3]);
+    it('неповна й порожня відповіді - помилка, а не довідник', () => {
+      [Object.assign(PLACES(), { remark: 'runtime error: timed out' }), { elements: [] }, null, {}].forEach((bad) => {
+        let threw = false;
+        try { gazetteer.pack(bad); } catch (e) { threw = true; }
+        ok(threw, JSON.stringify(bad).slice(0, 60));
       });
-      eq(bad.length, 0, bad.slice(0, 3).join(' | '));
     });
-    it('вантажиться в довідник і знаходить місто за координатою', () => {
-      const n = gazetteer.loadBundled();
-      eq(n, EA.GAZETTEER_DATA.count);
-      ok(gazetteer.isBundled(), 'не позначено як вбудований');
-      const r = gazetteer.resolve(49.9935, 36.2304, 15000);   // обласний центр
-      ok(r && /Харк/.test(r.name), JSON.stringify(r));
-    });
-    it('за межами вшитих районів чесно мовчить', () => {
-      gazetteer.loadBundled();
-      /* Київ: у переліку його немає, і довідник не має підсовувати найближче
-         село за двісті кілометрів. */
+    it('збережене стає довідником, а свій файл його заміняє', () => {
+      const rec = { packed: gazetteer.pack(PLACES()).packed, osmDate: '2026-01-01' };
+      eq(gazetteer.loadOsm(rec), 2);
+      ok(gazetteer.isOsm());
+      eq(gazetteer.resolve(49.001, 37, 15000).label, 'м.Кленовськ');
       eq(gazetteer.resolve(50.45, 30.52, 15000), null);
-    });
-    it('свій довідник заміняє вбудований, а той вертається назад', () => {
-      gazetteer.loadBundled();
-      const was = gazetteer.count();
-      gazetteer.load([{ name: 'Вузол', kind: 'village', lat: 49, lon: 37 }],
-                     { fileName: 'свій.csv' });
-      eq(gazetteer.isBundled(), false);
+      gazetteer.load([{ name: 'Вузол', kind: 'village', lat: 49, lon: 37 }], { fileName: 'свій.csv' });
+      eq(gazetteer.isOsm(), false);
       eq(gazetteer.count(), 1);
-      eq(gazetteer.loadBundled(), was);
-      ok(gazetteer.isBundled());
+      gazetteer.clear();
     });
-    it('перелік районів названо - інакше не видно, де довідник працює', () => {
-      const b = gazetteer.bundledInfo();
-      ok(b && b.regions && b.regions.length > 10, JSON.stringify(b));
-      ok(b.credit, 'немає згадки про джерело даних');
+    it('знімок для набору даних пакується в той самий рядок', () => {
+      const packed = gazetteer.pack(PLACES()).packed;
+      gazetteer.loadOsm({ packed });
+      eq(gazetteer.packEntries(gazetteer.snapshot().entries), packed);
+      gazetteer.clear();
+    });
+    it('райони й джерело названо', () => {
+      ok(gazetteer.REGIONS.length > 10 && /ODbL/.test(gazetteer.CREDIT));
     });
   });
 
@@ -1832,9 +1838,9 @@ window.EA_SUITE = function (ctx) {
       eq(names('н.п. мар’янове'), "Мар'янове");
     });
     it('координата назвою не стає', () => {
-      gazetteer.loadBundled();
+      gazetteer.loadOsm(gazetteer.pack(PLACES()));
       eq(gazetteer.search('37U CQ 26250 85845').length, 0);
-      ok(gazetteer.search('хар').length > 0);
+      ok(gazetteer.search('кле').length > 0);
       gazetteer.clear();
     });
   });
