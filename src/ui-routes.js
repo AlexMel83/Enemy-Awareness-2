@@ -1691,7 +1691,7 @@
     var route = el('div', { class: 'ask__route' }, [
       el('div', { class: 'rt-head rt-head--one' }, [toRoutes,
         el('div', { class: 'sheet__name' }, [title, sub]),
-        dotsBtn('Дії з маршрутом', 'ask-menu', function () { return routeMenu(rt); })]),
+        dotsBtn('Дії з маршрутом', 'ask-menu', function () { return routeMenu(rt); }), closeAskBtn()]),
       stepsBar(rt, true)]);
     var syncNames = namesList(route, rt);
 
@@ -1733,11 +1733,23 @@
       });
     };
 
+    /* Кінець руху рахується сам, доки його не вписали руками: порожнє поле
+       або те саме, що порахували минулого разу, заміняється, інше - ні. */
+    var inputs = {}, counted = R.endText(rt);
+    if (!R.fieldValue(rt, 'back') && counted) rt.fields.back = counted;
+    function countEnd() {
+      var was = counted, now = R.fieldValue(rt, 'back');
+      counted = R.endText(rt);
+      if (now && now !== was) return;
+      rt.fields.back = inputs.back.value = counted;
+    }
+
     R.FIELDS.forEach(function (f) {
-      var inp = el('input', { class: 'input', type: 'text', value: rt.fields[f.key] || '',
+      var inp = inputs[f.key] = el('input', { class: 'input', type: 'text', value: rt.fields[f.key] || '',
                               placeholder: f.placeholder || '', autocomplete: 'off' });
       inp.addEventListener('input', function () {
         rt.fields[f.key] = inp.value.trim();
+        if (f.pick) countEnd();
         askPreview();
       });
       inp.addEventListener('change', function () { save('routes', list()); });
@@ -1757,9 +1769,14 @@
     });
 
     box.appendChild(route);
+    var shut = closeAskBtn();
+    shut.classList.add('ask__close');
+    box.appendChild(shut);
     box.appendChild(el('div', { class: 'ask__form' }, [
       el('h2', { class: 'ask__title', text: 'Запит на переміщення' }),
       gap, grid,
+      el('p', { class: 'rt-note', text: 'Кінець руху рахується з дати, часу початку й тривалості. ' +
+        'Його можна виправити.' }),
       el('p', { class: 'rt-note', text: 'Підрозділ, тип рейсу, ціль, кінець руху, засіб і екіпаж ' +
         'запамʼятаються для наступного запиту, кожне значення через кому – окремо. Дата й час – ні.' })
     ]));
@@ -1770,6 +1787,23 @@
     ]));
     box.dataset.view = 'fields';
     askPreview();
+  }
+
+  /** Закрити запит: назад на етап «Перевірити». Набране вже в маршруті. */
+  function closeAsk() {
+    save('routes', list());
+    setStage('check');
+    focusKey('stage:check');
+  }
+  function closeAskBtn() {
+    var b = el('button', { class: 'btn btn--icon btn--bare', type: 'button',
+      title: 'Закрити запит', 'aria-label': 'Закрити запит', html: ui.icon('close') });
+    b.addEventListener('click', closeAsk);
+    return b;
+  }
+  /** Запит на екрані, а не під таблицею маркерів. */
+  function askShown() {
+    return inMode() && !!opened() && stage === 'ask' && !$('#workspace').dataset.table;
   }
 
   function askScreen(view) {
@@ -3673,6 +3707,7 @@
         askScreen('fields');
         return true;
       }
+      if (askShown()) { closeAsk(); return true; }
       if (inMode() && opened() && stage === 'check' && curHit) {
         curHit = null;
         render();
@@ -3689,6 +3724,7 @@
       return false;
     }
     if (editing) { stopEdit(); focusKey('stage:build'); return true; }
+    if (askShown()) { closeAsk(); return true; }
     return false;
   }
 

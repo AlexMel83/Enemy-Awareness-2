@@ -23,7 +23,7 @@
   changing the directive below AND the constant; the build fails if any other
   address appears.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'sha256-6i6YO7su0tvGvoo427nxEqFvAR/ThtCP/QYcXKfQjAE=' 'sha256-FPkkCPcMqw8xFJmqvXzmdBC4kzxniXxlXCczhBBs6pM='; style-src 'sha256-+mM4UMjR/27hDr9lduJseSLugV277nWgu0BlAbGtjS4=' 'sha256-yLpAPIWZPKj1AJLgxAlZ1eyANnwSov3ByydQDHCU5cw='; img-src 'self' data: blob: https://*.arcgisonline.com https://mt1.google.com; connect-src https://www.google.com https://overpass-api.de; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'sha256-6i6YO7su0tvGvoo427nxEqFvAR/ThtCP/QYcXKfQjAE=' 'sha256-wxzTLSD9DPgP4mCDme0atf2s4DMub6whIiYOdtG+gJ4='; style-src 'sha256-+mM4UMjR/27hDr9lduJseSLugV277nWgu0BlAbGtjS4=' 'sha256-UDj3YfrB0s6Y3PHVh7RvCIR8XjAhYlNhjmd4QEK11+0='; img-src 'self' data: blob: https://*.arcgisonline.com https://mt1.google.com; connect-src https://www.google.com https://overpass-api.de; object-src 'none'; base-uri 'none'; form-action 'none';">
 <!--
   The build signature: the size of this file and its SHA-256 taken with the 64
   digits below replaced by zeros. A file cannot contain its own digest, hence
@@ -33,7 +33,7 @@
   application edits this line too. The digest to trust is the published one,
   computed by a tool that is not this file.
 -->
-<meta name="ea-build" content="v=2.2.0;date=2027-01-02;size=000991215;sha256=189423b56f91f5b3b95e53e6fdbbedd6b34a538c172369aae5d132fde9829e2f">
+<meta name="ea-build" content="v=2.2.1;date=2027-01-02;size=000992003;sha256=80f059b2997c32c9098c0c5f2248e9da36d5fff68100cb71c0c2c86164373308">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
@@ -2244,6 +2244,9 @@ body:has(.map-strip:not([hidden])) .toast-stack{margin-top:56px;}
 .ask__form,.ask__view{min-width:0;padding:var(--space-5,20px);}
 .ask__form{display:grid;gap:var(--space-4);align-content:start;}
 .ask__view{display:flex;flex-direction:column;gap:var(--space-3);border-left:1px solid var(--border-subtle);}
+.ask{position:relative;}
+.ask__close.btn{position:absolute;z-index:2;top:var(--space-3);right:var(--space-3);}
+.ask__sub{padding-right:var(--control-height);}
 .ask__title{margin:0;font-size:var(--text-lead);font-weight:800;}
 .ask__sub{margin:0;font-size:var(--text-body-sm);font-weight:800;}
 .ask__gap{display:grid;gap:var(--space-1);padding:var(--space-3);border:2px solid var(--status-warn);}
@@ -2992,6 +2995,7 @@ grid-template-rows:minmax(0,1fr) auto;
 .ask__route .rt-steps ~ *{margin-inline:0;}
 .ask__route .rt-steps{padding-inline:0;margin-inline:0;}
 .ask{zoom:1;}
+.ask__close.btn{display:none;}
 .ask[data-view="fields"] > .ask__view,.ask[data-view="text"] > :not(.ask__view),.ask__gap{display:none !important;}
 .ask[data-view="text"]{display:flex;flex-direction:column;}
 .ask[hidden]{display:none !important;}
@@ -3701,7 +3705,7 @@ border-left:1px solid var(--border-strong);
 var EA=root.EA||(root.EA={});
 EA.CONST={
 APP_NAME:'Enemy Awareness',
-APP_VERSION:'2.2.0',
+APP_VERSION:'2.2.1',
 BUILD_DATE:'2027-01-02',
 AUTHOR:'Мелешко Олександр, позивний «Json»',
 AUTHOR_NAME:'Мелешко Олександр',
@@ -6686,7 +6690,7 @@ var FIELDS=[
 {key:'goal',label:'Ціль',memo:true,placeholder:'Майно'},
 {key:'date',label:'Дата виїзду',memo:false,pick:'date',placeholder:'01.01.26'},
 {key:'from',label:'Час початку',memo:false,pick:'time',placeholder:'08:00'},
-{key:'to',label:'Орієнтовний час переміщення',memo:false,pick:'time',placeholder:'12:00'},
+{key:'to',label:'Орієнтовна тривалість переміщення',memo:false,pick:'time',placeholder:'04:00'},
 {key:'back',label:'Кінець руху',memo:true,placeholder:'Світловий день'},
 {key:'vehicle',label:'Засіб',memo:true,placeholder:'Назва транспортного засобу'},
 {key:'crew',label:'Екіпаж',memo:true,placeholder:'Перелік позивних'}
@@ -6694,6 +6698,20 @@ var FIELDS=[
 function fieldValue(route,key){
 var v=route&&route.fields?route.fields[key]:'';
 return String(v==null?'':v).trim();
+}
+function endText(route){
+var d=/^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(fieldValue(route,'date'));
+var from=/^(\d{1,2}):(\d{2})$/.exec(fieldValue(route,'from'));
+var long=/^(\d{1,2}):(\d{2})$/.exec(fieldValue(route,'to'));
+if(!d||!from||!long)return '';
+var year=d[3].length===2?2000+ +d[3]:+d[3];
+var start=new Date(Date.UTC(year,d[2]-1,+d[1]));
+if(start.getUTCDate()!==+d[1]||start.getUTCMonth()!==d[2]-1)return '';
+var end=new Date(+start+((+from[1]+ +long[1])*60+ +from[2]+ +long[2])*60000);
+var two=function(n){return('0'+n).slice(-2);};
+return 'дата '+two(end.getUTCDate())+'.'+two(end.getUTCMonth()+1)+'.'+
+two(end.getUTCFullYear()%100)+
+' час '+two(end.getUTCHours())+':'+two(end.getUTCMinutes());
 }
 function places(route,gaz){
 var out=[];
@@ -6714,11 +6732,6 @@ function or(v){return v||BLANK;}
 function logiText(route,opts){
 var o=opts||{};
 var ps=o.places||places(route,o.gazetteer);
-var start=fieldValue(route,'from');
-var end=fieldValue(route,'to');
-var window=start&&end?(start+' - '+end)
-:start?('з '+start)
-:end?('до '+end):BLANK;
 var lines=[
 'Запит на логістику.',
 '',
@@ -6729,7 +6742,8 @@ var lines=[
 'Ціль: '+or(fieldValue(route,'goal')),
 '',
 'Початок руху : '+or(fieldValue(route,'date'))+
-'. Час виїзду орієнтовано '+window+'.',
+'. Час виїзду орієнтовано '+or(fieldValue(route,'from'))+
+' тривалість '+or(fieldValue(route,'to'))+'.',
 'Кінець руху : '+or(fieldValue(route,'back'))+'.',
 'Засіб: '+or(fieldValue(route,'vehicle'))+'.',
 'Екіпаж : '+or(fieldValue(route,'crew'))+'.',
@@ -6786,6 +6800,7 @@ var out=store||{};
 FIELDS.forEach(function(f){
 if(!f.memo)return;
 var v=fieldValue(route,f.key);
+if(f.key==='back'&&/\d\.\d{1,2}\.\d/.test(v))return;
 if(v)out=remember(out,f.key,v);
 });
 return out;
@@ -7021,7 +7036,7 @@ legState:legState,runs:runs,
 legCount:legCount,setLegState:setLegState,bare:bare,
 around:around,pairKey:pairKey,detours:detours,avoids:avoids,
 crossingsOn:crossingsOn,passability:passability,
-places:places,logiText:logiText,missing:missing,fieldValue:fieldValue,
+places:places,endText:endText,logiText:logiText,missing:missing,fieldValue:fieldValue,
 splitValues:splitValues,addValue:addValue,splitStored:splitStored,
 remember:remember,forget:forget,rememberAll:rememberAll,
 exportJson:exportJson,importJson:importJson,
@@ -8710,8 +8725,19 @@ META_NAME:META_NAME
 var EA=root.EA=root.EA||{};
 EA.CHANGELOG=[
 {
+version:'2.2.1',
+date:'2027-01-02',
+changes:[
+'У запиті на переміщення час переміщення – це тривалість, а не час прибуття. Раніше в тексті він стояв як кінець проміжку.',
+'Кінець руху рахується сам: дата й час початку плюс тривалість. Його можна виправити, і тоді застосунок його не змінює.',
+'Запит закривають хрестик і Esc: екран повертається на етап «Перевірити».'
+]
+},
+{
 version:'2.2.0',
 date:'2027-01-02',
+size:991215,
+sha256:'943b612fc12c1a5bdcd62e9af1eb7fa59161238e196ab3a40c61f4d3256134b0',
 changes:[
 'Відкритий маршрут стоїть на мапі сам: пункти з підписами, вузли, переправи й загрози, які його стосуються. Решту загроз, свої точки та інші маршрути показує й ховає кнопка «Загрози» з оком.',
 'Дороги для маршрутів доступні в усіх районах України, з Києвом і Севастополем. Вони завантажуються вже з першого пункту маршруту.',
@@ -8839,22 +8865,6 @@ date:'2026-12-29',
 changes:[
 'Ярлик «Офлайн-обробка» зелений у кожному режимі мапи, також коли запитів до підкладки немає.',
 'У режимі «Лише збережена мапа» ярлик у шапці називає його так само, як налаштування.'
-]
-},
-{
-version:'1.18.0',
-date:'2026-12-29',
-changes:[
-'Налаштування відкриваються на весь екран під шапкою, у пʼяти розділах. Змінене значення повертається до типового однією кнопкою.',
-'Перед першою роботою застосунок питає про мапу й мережу. До вибору назовні не йде жодного запиту.',
-'Можна спробувати застосунок на вбудованому прикладі: він вигаданий, підписаний і ніде не зберігається.',
-'Видалення даних називає збіги, які зникнуть зі списку загроз, і нагадує, що це не означає відсутності загрози.',
-'Редактор точок дає правити координату, шукати за назвою й питає про незбережене перед закриттям.',
-'Довідник населених пунктів стоїть вкладкою в редакторі точок: заповнити порожні назви, завантажити свій перелік або вивантажити чинний.',
-'Замкнений екран займає місце робочого, а в шапці лишається тільки назва застосунку.',
-'Помилка в парольній фразі пояснюється словами під самим полем.',
-'Що показувати на мапі – кола, лінії збігів, порівняння – вибирається в одному місці, у налаштуваннях.',
-'Файл став легшим: прибрано старі стилі й код, яким уже ніхто не користувався.'
 ]
 }
 ];
@@ -12636,7 +12646,7 @@ var sub=el('p',{class:'sheet__sub'});
 var route=el('div',{class:'ask__route'},[
 el('div',{class:'rt-head rt-head--one'},[toRoutes,
 el('div',{class:'sheet__name'},[title,sub]),
-dotsBtn('Дії з маршрутом','ask-menu',function(){return routeMenu(rt);})]),
+dotsBtn('Дії з маршрутом','ask-menu',function(){return routeMenu(rt);}),closeAskBtn()]),
 stepsBar(rt,true)]);
 var syncNames=namesList(route,rt);
 var count=el('div',{class:'ask__count',role:'status'});
@@ -12673,11 +12683,20 @@ text().split(/(не вказано)/).forEach(function(part){
 if(part)out.appendChild(el('span',{class:part==='не вказано'?'ask__blank':'',text:part}));
 });
 };
+var inputs={},counted=R.endText(rt);
+if(!R.fieldValue(rt,'back')&&counted)rt.fields.back=counted;
+function countEnd(){
+var was=counted,now=R.fieldValue(rt,'back');
+counted=R.endText(rt);
+if(now&&now!==was)return;
+rt.fields.back=inputs.back.value=counted;
+}
 R.FIELDS.forEach(function(f){
-var inp=el('input',{class:'input',type:'text',value:rt.fields[f.key]||'',
+var inp=inputs[f.key]=el('input',{class:'input',type:'text',value:rt.fields[f.key]||'',
 placeholder:f.placeholder||'',autocomplete:'off'});
 inp.addEventListener('input',function(){
 rt.fields[f.key]=inp.value.trim();
+if(f.pick)countEnd();
 askPreview();
 });
 inp.addEventListener('change',function(){save('routes',list());});
@@ -12693,9 +12712,14 @@ ui.toast.simple('ok','Запит скопійовано',null,{log:false});
 });
 });
 box.appendChild(route);
+var shut=closeAskBtn();
+shut.classList.add('ask__close');
+box.appendChild(shut);
 box.appendChild(el('div',{class:'ask__form'},[
 el('h2',{class:'ask__title',text:'Запит на переміщення'}),
 gap,grid,
+el('p',{class:'rt-note',text:'Кінець руху рахується з дати, часу початку й тривалості. '+
+'Його можна виправити.'}),
 el('p',{class:'rt-note',text:'Підрозділ, тип рейсу, ціль, кінець руху, засіб і екіпаж '+
 'запамʼятаються для наступного запиту, кожне значення через кому – окремо. Дата й час – ні.'})
 ]));
@@ -12706,6 +12730,20 @@ el('h3',{class:'ask__sub',text:app().narrow()?'Саме це буде скопі
 ]));
 box.dataset.view='fields';
 askPreview();
+}
+function closeAsk(){
+save('routes',list());
+setStage('check');
+focusKey('stage:check');
+}
+function closeAskBtn(){
+var b=el('button',{class:'btn btn--icon btn--bare',type:'button',
+title:'Закрити запит','aria-label':'Закрити запит',html:ui.icon('close')});
+b.addEventListener('click',closeAsk);
+return b;
+}
+function askShown(){
+return inMode()&&!!opened()&&stage==='ask'&&!$('#workspace').dataset.table;
 }
 function askScreen(view){
 var box=$('#routeAsk');
@@ -14307,6 +14345,7 @@ if(inMode()&&opened()&&stage==='ask'&&$('#routeAsk').dataset.view==='text'){
 askScreen('fields');
 return true;
 }
+if(askShown()){closeAsk();return true;}
 if(inMode()&&opened()&&stage==='check'&&curHit){
 curHit=null;
 render();
@@ -14323,6 +14362,7 @@ return true;
 return false;
 }
 if(editing){stopEdit();focusKey('stage:build');return true;}
+if(askShown()){closeAsk();return true;}
 return false;
 }
 function canExit(){

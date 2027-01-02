@@ -413,7 +413,7 @@
     { key: 'goal',    label: 'Ціль',             memo: true,  placeholder: 'Майно' },
     { key: 'date',    label: 'Дата виїзду',      memo: false, pick: 'date', placeholder: '01.01.26' },
     { key: 'from',    label: 'Час початку',      memo: false, pick: 'time', placeholder: '08:00' },
-    { key: 'to',      label: 'Орієнтовний час переміщення', memo: false, pick: 'time', placeholder: '12:00' },
+    { key: 'to',      label: 'Орієнтовна тривалість переміщення', memo: false, pick: 'time', placeholder: '04:00' },
     { key: 'back',    label: 'Кінець руху',      memo: true,  placeholder: 'Світловий день' },
     { key: 'vehicle', label: 'Засіб',            memo: true,  placeholder: 'Назва транспортного засобу' },
     { key: 'crew',    label: 'Екіпаж',           memo: true,  placeholder: 'Перелік позивних' }
@@ -422,6 +422,26 @@
   function fieldValue(route, key) {
     var v = route && route.fields ? route.fields[key] : '';
     return String(v == null ? '' : v).trim();
+  }
+
+  /**
+   * Кінець руху: дата й час початку плюс тривалість (`to`). Порожньо, коли
+   * чогось із трьох бракує. Рахується в UTC: мова про годинник на стіні, і
+   * пояс пристрою тут ні до чого.
+   */
+  function endText(route) {
+    var d = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(fieldValue(route, 'date'));
+    var from = /^(\d{1,2}):(\d{2})$/.exec(fieldValue(route, 'from'));
+    var long = /^(\d{1,2}):(\d{2})$/.exec(fieldValue(route, 'to'));
+    if (!d || !from || !long) return '';
+    var year = d[3].length === 2 ? 2000 + +d[3] : +d[3];
+    var start = new Date(Date.UTC(year, d[2] - 1, +d[1]));
+    if (start.getUTCDate() !== +d[1] || start.getUTCMonth() !== d[2] - 1) return '';
+    var end = new Date(+start + ((+from[1] + +long[1]) * 60 + +from[2] + +long[2]) * 60000);
+    var two = function (n) { return ('0' + n).slice(-2); };
+    return 'дата ' + two(end.getUTCDate()) + '.' + two(end.getUTCMonth() + 1) + '.' +
+           two(end.getUTCFullYear() % 100) +
+           ' час ' + two(end.getUTCHours()) + ':' + two(end.getUTCMinutes());
   }
 
   /**
@@ -463,11 +483,6 @@
   function logiText(route, opts) {
     var o = opts || {};
     var ps = o.places || places(route, o.gazetteer);
-    var start = fieldValue(route, 'from');
-    var end = fieldValue(route, 'to');
-    var window = start && end ? (start + ' - ' + end)
-               : start ? ('з ' + start)
-               : end ? ('до ' + end) : BLANK;
 
     var lines = [
       'Запит на логістику.',
@@ -479,7 +494,8 @@
       'Ціль: ' + or(fieldValue(route, 'goal')),
       '',
       'Початок руху : ' + or(fieldValue(route, 'date')) +
-        '. Час виїзду орієнтовано ' + window + '.',
+        '. Час виїзду орієнтовано ' + or(fieldValue(route, 'from')) +
+        ' тривалість ' + or(fieldValue(route, 'to')) + '.',
       'Кінець руху : ' + or(fieldValue(route, 'back')) + '.',
       'Засіб: ' + or(fieldValue(route, 'vehicle')) + '.',
       'Екіпаж : ' + or(fieldValue(route, 'crew')) + '.',
@@ -556,6 +572,8 @@
     FIELDS.forEach(function (f) {
       if (!f.memo) return;
       var v = fieldValue(route, f.key);
+      /* Кінець руху з датою - це один рейс, а не звичка. */
+      if (f.key === 'back' && /\d\.\d{1,2}\.\d/.test(v)) return;
       if (v) out = remember(out, f.key, v);
     });
     return out;
@@ -880,7 +898,7 @@
     legCount: legCount, setLegState: setLegState, bare: bare,
     around: around, pairKey: pairKey, detours: detours, avoids: avoids,
     crossingsOn: crossingsOn, passability: passability,
-    places: places, logiText: logiText, missing: missing, fieldValue: fieldValue,
+    places: places, endText: endText, logiText: logiText, missing: missing, fieldValue: fieldValue,
     splitValues: splitValues, addValue: addValue, splitStored: splitStored,
     remember: remember, forget: forget, rememberAll: rememberAll,
     exportJson: exportJson, importJson: importJson,
