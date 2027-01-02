@@ -4,16 +4,16 @@
  * A name reaches a point of interest from one of four places:
  *
  *   1. a column in the imported file       (automatic, nothing to do)
- *   2. the BUNDLED directory                (automatic, src/gazetteer-data.js)
+ *   2. the OpenStreetMap directory          (downloaded once, kept in IndexedDB)
  *   3. typed in by hand                    (on request)
  *   4. a settlement file the operator imports – a CSV/KML of names and
- *      coordinates, which REPLACES the bundled one and can be put back.
+ *      coordinates, which REPLACES the downloaded one and can be put back.
  *
- * The bundled directory covers the districts the application was asked to
- * cover and nothing more; it is public geography, it ships inside the file,
- * and matching runs entirely on this device. Up to 1.12.0 nothing was bundled
- * and every operator had to find a list themselves - which meant that in
- * practice reports said "не вказано" where they could have named the place.
+ * Up to 2.1.1 the directory shipped inside the file. It is public geography,
+ * the same for everyone, so now the browser fetches it once. The request is a
+ * constant (`query`): it asks for all of Ukraine every time and carries nothing
+ * about the operator. Matching runs entirely on this device. The network call
+ * itself stands in `ui-routes.js`, next to the roads; this file is pure.
  *
  * Online geocoding is deliberately NOT implemented: it would mean sending the
  * coordinates of own objects to a third party, which is the one thing the
@@ -39,70 +39,105 @@
 
   var entries = [];   // [{name, kind, lat, lon}]
   var index = null;   // SpatialHash over `entries`
+  var folded = null;  // names folded for search, same order as `entries`
   var meta = null;    // { fileName, importedAt, count, bundled }
 
-  /* Рід у вбудованому переліку стоїть однією літерою: 2 000 разів написане
-     'village' важить більше за самі назви. */
-  var PACKED_KIND = { c: 'city', t: 'town', v: 'village', h: 'hamlet' };
+  /* ---- Перелік з OpenStreetMap ----------------------------------------- */
+
+  var CREDIT = 'OpenStreetMap, ODbL';
 
   /**
-   * Вбудований перелік, розпакований з одного рядка.
+   * Текст запиту. Аргументів немає навмисно: запит завжди той самий, слово в
+   * слово, і завжди про всю Україну, тож про те, де працює підрозділ, він не
+   * каже нічого, а змінений район роботи нового запиту не потребує.
    *
-   * Розпаковується ЛІНИВО й лише раз: на старті застосунку його ще ніхто не
-   * питав, а дві тисячі обʼєктів, зібраних даремно, - це затримка на тому
-   * самому кадрі, де оператор чекає на мапу.
+   * Таблиця замість JSON: з усіма тегами відповідь важила б у десять разів
+   * більше. Останнім рядком іде кількість записів. 60199 - Україна в OSM.
    */
-  function unpackBundled() {
-    var d = EA.GAZETTEER_DATA;
-    if (!d || !d.packed) return [];
-    var rows = d.packed.split(';'), out = [];
+  function query() {
+    return '[out:csv("name:uk",name,place,::lat,::lon,::count;false;"|")][timeout:120];' +
+      'area(3600060199)->.a;node(area.a)["place"~"^(city|town|village|hamlet)$"]["name"];' +
+      'out body qt;out count;';
+  }
+
+  /* Рід стоїть однією літерою: 2 000 разів написане 'village' важить більше
+     за самі назви. */
+  var PACKED_KIND = { c: 'city', t: 'town', v: 'village', h: 'hamlet' };
+  var KIND_LETTER = { city: 'c', town: 't', village: 'v', hamlet: 'h' };
+
+  /** Записи одним рядком: «назва,рід,шир,дов;…». У базі це найдешевше. */
+  function packEntries(list) {
+    var seen = Object.create(null), out = [];
+    (list || []).forEach(function (e) {
+      var name = String((e && e.name) || '').trim();
+      /* Кома й крапка з комою - роздільники самого рядка. */
+      if (!name || name.length > 80 || /[,;]/.test(name) || !geo.isValidLatLon(e.lat, e.lon)) return;
+      /* Чотири знаки - близько 11 м: питають, яке село найближче, а не де
+         стоїть сільрада. */
+      var row = name + ',' + (KIND_LETTER[e.kind] || 'o') + ',' + e.lat.toFixed(4) + ',' + e.lon.toFixed(4);
+      if (!seen[row]) { seen[row] = true; out.push(row); }
+    });
+    return out.sort().join(';');
+  }
+
+  function unpack(packed) {
+    var rows = String(packed || '').split(';'), out = [];
     for (var i = 0; i < rows.length; i++) {
       var f = rows[i].split(',');
       if (f.length !== 4) continue;
-      var lat = +f[2], lon = +f[3];
-      if (!geo.isValidLatLon(lat, lon)) continue;
+      var lat = parseFloat(f[2]), lon = parseFloat(f[3]);
+      if (!f[0] || !geo.isValidLatLon(lat, lon)) continue;
       out.push({ name: f[0], kind: PACKED_KIND[f[1]] || 'other', lat: lat, lon: lon });
     }
     return out;
   }
 
-  /** Вбудований перелік у роботу. Повертає кількість записів. */
-  function loadBundled() {
-    var d = EA.GAZETTEER_DATA;
-    if (!d || !d.packed) return 0;
-    return load(unpackBundled(), {
-      fileName: 'вбудований довідник',
-      regions: d.regions || '',
-      credit: d.credit || '',
-      importedAt: null,
-      bundled: true
+  /** Відповідь сервера -> { packed, count }. Це чужі дані: з них беруться
+      лише назва, рід і дві координати. */
+  function pack(text) {
+    var rows = String(text || '').trim().split(/\r?\n/);
+    var total = /^\|{5}(\d+)$/.exec(rows.pop());
+    /* Обірвана відповідь теж приходить із кодом 200: пів переліку мовчки
+       казали б «такого села немає». */
+    if (!total || +total[1] !== rows.length) throw new Error('сервер віддав неповну відповідь');
+    var packed = packEntries(rows.map(function (row) {
+      var f = row.split('|');
+      return f.length === 6 ? { name: f[0] || f[1], kind: f[2], lat: parseFloat(f[3]), lon: parseFloat(f[4]) } : null;
+    }));
+    if (!packed) throw new Error('у відповіді немає жодного населеного пункту');
+    return { packed: packed, count: packed.split(';').length };
+  }
+
+  /** Збережений перелік у роботу. Повертає кількість записів.
+      Ключ `bundled` читають і старіші версії, тож у наборі даних він той самий. */
+  function loadOsm(rec) {
+    return load(unpack(rec && rec.packed), {
+      fileName: 'довідник з OpenStreetMap', credit: CREDIT, full: !!(rec && rec.full),
+      date: (rec && rec.osmDate) || '', importedAt: (rec && rec.importedAt) || null, bundled: true
     });
   }
 
-  /** Чи зараз у роботі вбудований перелік, а не чужий файл. */
-  function isBundled() { return !!(meta && meta.bundled); }
-
-  /** Що саме вбудовано - для інтерфейсу, без розпакування переліку. */
-  function bundledInfo() {
-    var d = EA.GAZETTEER_DATA;
-    return d && d.packed
-      ? { regions: d.regions || '', credit: d.credit || '', count: d.count || 0 }
-      : null;
-  }
+  /** Чи зараз у роботі перелік з OpenStreetMap, а не файл оператора. */
+  function isOsm() { return !!(meta && meta.bundled); }
 
   function load(list, info) {
     entries = (list || []).filter(function (e) {
       return e && e.name && geo.isValidLatLon(e.lat, e.lon);
     });
     meta = info || null;
-    index = null;
+    index = folded = null;
     return entries.length;
   }
-  function clear() { entries = []; index = null; meta = null; }
+  function clear() { entries = []; index = folded = null; meta = null; }
   /* A copy, not the array itself: the bundle writes this out, and a caller
      that could edit it in place would edit the live index behind our back. */
   function snapshot() {
     return entries.length ? { entries: entries.slice(), meta: meta } : null;
+  }
+  /** Те, що йде в набір даних. Перелік з OpenStreetMap - стисло: тридцять
+      тисяч окремих записів важили б більше за всі точки. */
+  function forBundle() {
+    return isOsm() && entries.length ? { packed: packEntries(entries), meta: meta } : snapshot();
   }
   function count() { return entries.length; }
   function info() { return meta; }
@@ -139,19 +174,24 @@
 
   /**
    * Пошук за назвою, щонайменше за трьома символами. Спершу точний збіг, далі
-   * ті, що так починаються, далі ті, де так починається одне зі слів.
+   * ті, що так починаються, далі ті, де так починається одне зі слів. Іванівок
+   * в Україні десятки, тож серед рівних першою йде найближча до `near`.
    */
-  function search(text, limit) {
+  function search(text, limit, near) {
     var q = fold(text), out = [];
     if (q.length < 3) return out;
+    folded = folded || entries.map(function (e) { return fold(e.name); });
     for (var i = 0; i < entries.length; i++) {
-      var n = fold(entries[i].name), at = n.indexOf(q);
+      var n = folded[i], at = n.indexOf(q);
       while (at > 0 && !/[\s-]/.test(n.charAt(at - 1))) at = n.indexOf(q, at + 1);
       if (at < 0) continue;
-      out.push({ e: entries[i], n: n, r: n === q ? 0 : at === 0 ? 1 : 2 });
+      out.push({ e: entries[i], n: n, r: n === q ? 0 : at === 0 ? 1 : 2,
+                 d: near ? geo.haversine(near.lat, near.lon, entries[i].lat, entries[i].lon) : 0 });
     }
     out.sort(function (a, b) {
-      return a.r - b.r || (KIND_RANK[a.e.kind] - KIND_RANK[b.e.kind]) || a.n.localeCompare(b.n, 'uk');
+      /* Місто - перед рештою, а далеке селище не важливіше за сусіднє село. */
+      return a.r - b.r || ((b.e.kind === 'city') - (a.e.kind === 'city')) || a.d - b.d ||
+             (KIND_RANK[a.e.kind] - KIND_RANK[b.e.kind]) || a.n.localeCompare(b.n, 'uk');
     });
     return out.slice(0, limit || 20).map(function (x) { return x.e; });
   }
@@ -230,7 +270,8 @@
 
   EA.gazetteer = {
     load: load, clear: clear, count: count, info: info, snapshot: snapshot,
-    loadBundled: loadBundled, isBundled: isBundled, bundledInfo: bundledInfo,
+    query: query, pack: pack, packEntries: packEntries, unpack: unpack,
+    loadOsm: loadOsm, isOsm: isOsm, forBundle: forBundle, CREDIT: CREDIT,
     resolve: resolve, label: label, labelOf: labelOf,
     placeOnly: placeOnly, search: search, fold: fold,
     fromPoints: fromPoints, coverage: coverage,

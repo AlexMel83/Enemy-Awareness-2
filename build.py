@@ -153,6 +153,24 @@ _WORD = re.compile(r'[\w$]')
 _VALUE_BEFORE = re.compile(r'[\w$)\]]')
 
 
+TIGHT = '{}()[];,:?=<>&|!*%'
+
+
+def tight_js(a, b):
+    # May the space between `a` and `b` go? Mirrors tightJs() in build.mjs.
+    if a in ('', '\n', ' '):
+        return True
+    if a == '-' and b == '>':
+        return False
+    if a in TIGHT or b in TIGHT:
+        return True
+    return (a in '+-') != (b in '+-')
+
+
+def tight_css(a, b):
+    return a in ('', '\n', ' ') or a in '{};,:' or b in '{};,'
+
+
 def minify_js(src):
     out = []
     i, n = 0, len(src)
@@ -219,6 +237,11 @@ def minify_js(src):
             last = word
             i = j
             continue
+        if c == ' ':
+            if nxt != ' ' and not (nxt and tight_js(out[-1][-1] if out else '', nxt)):
+                out.append(c)
+            i += 1
+            continue
         out.append(c)
         if not c.isspace():
             last = c
@@ -249,6 +272,12 @@ def minify_css(src):
             end = src.find('*/', i + 2)
             i = n if end < 0 else end + 2
             continue
+        if c == ' ':
+            nxt = src[i + 1] if i + 1 < n else ''
+            if nxt != ' ' and not (nxt and tight_css(out[-1][-1] if out else '', nxt)):
+                out.append(c)
+            i += 1
+            continue
         out.append(c)
         i += 1
     text = ''.join(out)
@@ -258,22 +287,26 @@ def minify_css(src):
 # Ті самі випадки, що й у build.mjs: мінімізатор, який зʼїдає скісну риску
 # всередині рядка, псує файл тихо.
 MIN_CASES = [
-    ('var s = "a // b";', 'var s = "a // b";'),
-    ("var s = 'text /* not a comment */ here';", "var s = 'text /* not a comment */ here';"),
-    ('var u = "http://example.com/a";', 'var u = "http://example.com/a";'),
-    ('var re = /\\/\\*/;', 'var re = /\\/\\*/;'),
+    ('var s = "a // b";', 'var s="a // b";'),
+    ("var s = 'text /* not a comment */ here';", "var s='text /* not a comment */ here';"),
+    ('var u = "http://example.com/a";', 'var u="http://example.com/a";'),
+    ('var re = /\\/\\*/;', 'var re=/\\/\\*/;'),
     ('return /x/.test(s);', 'return /x/.test(s);'),
-    ('var half = (a + b) / 2; // hvist', 'var half = (a + b) / 2;'),
+    ('var half = (a + b) / 2; // hvist', 'var half=(a+b)/ 2;'),
     ('/* blok\n   na dva ryadky */\ncode();', 'code();'),
     ('  vidstup();  ', 'vidstup();'),
-    ('var cls = /[",;\\n]/.test(s);', 'var cls = /[",;\\n]/.test(s);'),
+    ('var cls = /[",;\\n]/.test(s);', 'var cls=/[",;\\n]/.test(s);'),
+    ('x = a + +b - -c + d++ + e;', 'x=a+ +b- -c+d++ +e;'),
+    ('while (n-- > 0) { f(`a  b`); }', 'while(n-- >0){f(`a  b`);}'),
+    ('if (/x/g in o) return typeof y;', 'if(/x/g in o)return typeof y;'),
 ]
 for _inp, _want in MIN_CASES:
     _got = minify_js(_inp)
     if _got != _want:
         raise SystemExit('minifikator zipsuvav kod: %r -> %r, ochikuvalos %r'
                          % (_inp, _got, _want))
-if minify_css('.a { color: red; } /* nota */') != '.a { color: red; }':
+if minify_css('.a :hover > b, i { margin: 0 calc(1px + 2px); } /* nota */') != \
+        '.a :hover > b,i{margin:0 calc(1px + 2px);}':
     raise SystemExit('minifikator styliv pratsyuye ne tak')
 
 def safe_script(s):
@@ -284,7 +317,7 @@ def safe_script(s):
 APP_FILES = [
     'src/const.js', 'src/geo.js', 'src/zip.js', 'src/delta.js', 'src/parsers.js', 'src/analysis.js',
     'src/roads-data.js', 'src/roads.js', 'src/routes.js',
-    'src/store.js', 'src/report.js', 'src/gazetteer.js', 'src/gazetteer-data.js',
+    'src/store.js', 'src/report.js', 'src/gazetteer.js',
     'src/integrity.js',
     'src/changelog.js',
     'src/vault.js',
@@ -293,7 +326,26 @@ APP_FILES = [
     'src/ui-core.js', 'src/ui-map.js', 'src/ui-routes.js', 'src/ui-app.js',
 ]
 
-app = '\n'.join(minify_js(safe_script(read(f))) for f in APP_FILES)
+# Only as many releases as "What's new" shows: the rest of the history lives in
+# README and RELEASES.md. Same cut as recentLog() in build.mjs.
+LOG_KEEP = 12
+
+
+def recent_log(src):
+    head = '\n    {\n      version:'
+    at = -1
+    for _ in range(LOG_KEEP + 1):
+        at = src.find(head, at + 1)
+        if at < 0:
+            return src
+    end = src.find('\n  ];', at)
+    if src[at - 1] != ',' or end < 0:
+        raise SystemExit('src/changelog.js: cannot read the list')
+    return src[:at - 1] + src[end:]
+
+
+app = '\n'.join(minify_js(safe_script(recent_log(read(f)) if f == 'src/changelog.js' else read(f)))
+                for f in APP_FILES)
 leaflet_js = safe_script(read('vendor/leaflet.js'))
 leaflet_ver = re.search(r'Leaflet (\d+\.\d+\.\d+)', read('vendor/leaflet.js')).group(1)
 
@@ -310,7 +362,8 @@ html = """<!DOCTYPE html>
                            fetched directly so the operator does not have to
                            download and open it by hand) and the OpenStreetMap
                            data server a whole district of roads is loaded
-                           from, by district number and never by coordinate:
+                           from, by district number and never by coordinate
+                           (and the settlement directory, by a constant query):
                            the route itself is computed on the device. No
                            cookies, no referrer.
     img-src             -> only same-document data:/blob: images plus the tile host

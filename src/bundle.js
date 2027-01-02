@@ -63,9 +63,9 @@
          with the picture it would have had. */
       files: newest,
       sets: sets,
-      /* The settlement reference lives in memory only - it disappears with the
-         tab. In a bundle it survives, which is half the point of having one. */
-      gazetteer: (EA.gazetteer && EA.gazetteer.snapshot()) || null,
+      /* The settlement directory travels with the set: on a machine without a
+         network this is how it gets there. */
+      gazetteer: (EA.gazetteer && EA.gazetteer.forBundle()) || null,
       /* Маршрути й переправи - власна робота, якої ніде більше немає.
          Завантажених доріг тут немає: вони великі, і їх можна взяти знову. */
       routes: ((state.settings && state.settings.routes) || []).map(EA.routes.bare),
@@ -93,6 +93,12 @@
     return Array.isArray(list) ? list.map(clean).filter(Boolean) : null;
   }
 
+  /** Населені пункти набору: до 2.2.0 записами, далі одним рядком. */
+  function bundlePlaces(data) {
+    var g = (data && data.gazetteer) || {};
+    return Array.isArray(g.entries) ? g.entries : g.packed ? EA.gazetteer.unpack(g.packed) : [];
+  }
+
   function counts(data) {
     var d = data || {};
     var poiSets = bundleSets(d, 'poi');
@@ -100,7 +106,7 @@
       poi: poiSets.length
         ? poiSets.reduce(function (n, r) { return n + ((r && r.pointCount) || 0); }, 0)
         : ((d.poi && d.poi.pointCount) || (d.poi && d.poi.points ? d.poi.points.length : 0)),
-      gazetteer: (d.gazetteer && d.gazetteer.entries ? d.gazetteer.entries.length : 0),
+      gazetteer: bundlePlaces(d).length,
       routes: (bundleRoutes(d) || []).length,
       crossings: (bundleCrossings(d) || []).length
     };
@@ -188,7 +194,7 @@
   }
 
   EA.bundle = {
-    sets: bundleSets, routes: bundleRoutes, crossings: bundleCrossings,
+    sets: bundleSets, places: bundlePlaces, routes: bundleRoutes, crossings: bundleCrossings,
     FORMAT: FORMAT,
     VERSION: VERSION,
     collect: collect,

@@ -1067,31 +1067,6 @@
   }
 
   /**
-   * Збіги одного маршруту - з того самого результату, що й доповідь.
-   *
-   * Власного рахунку тут немає навмисно: два рахунки одного маршруту рано чи
-   * пізно розійшлися б, і картка сказала б не те, що доповідь. `null` -
-   * маршруту в зіставленні не було зовсім, а це не те саме, що «збігів немає».
-   */
-  function routeHits(result, routeId) {
-    var b = (result && result.byPoi) || [];
-    for (var i = 0; i < b.length; i++) {
-      if (b[i].poi.__route !== routeId) continue;
-      var m = b[i].matches;
-      if (!m.length) return { total: 0, text: '' };
-      var near = m[0], cat = CONST().CATEGORIES[near.type];
-      return {
-        total: m.length,
-        text: 'Маркерів поруч: ' + m.length + '. Найближчий – ' +
-              (near.inside ? 'у межах ділянки, ' + cat.label.toLowerCase()
-               : near.dist < 1 ? 'перетин ' + cat.withLabel
-               : Math.round(near.dist) + ' м, ' + cat.label.toLowerCase()) + '.'
-      };
-    }
-    return null;
-  }
-
-  /**
    * Один абзац доповіді - про одне джерело, без завершальної фрази.
    *
    * Абзац починається категорією й часом даних: доповідь читають
@@ -1350,7 +1325,7 @@
     build: build, serialise: serialise,
     toMarkdown: toMarkdown, toCSV: toCSV, toHTML: toHTML, toJSON: toJSON, toKML: toKML,
     brief: brief, briefItems: briefItems, BRIEF_TAIL: BRIEF_TAIL, quoted: quoted,
-    probeItems: probeItems, probeBrief: probeBrief, routeHits: routeHits,
+    probeItems: probeItems, probeBrief: probeBrief,
     NA: NA, SYS_LABEL: SYS_LABEL, systemOrder: systemOrder, fmtTs: fmtTs,
     plural: plural, nMatches: nMatches, nPoints: nPoints, nObjects: nObjects,
     csvEscape: csvEscape,

@@ -39,43 +39,70 @@
 
   function all() {
     if (districts) return districts;
-    districts = ((EA.ROADS_DATA && EA.ROADS_DATA.districts) || []).map(function (d) {
-      return {
-        id: d.id, name: d.name,
-        rings: d.ring.split('|').map(function (r) {
-          var y = 0, x = 0;
-          return r.split(' ').map(function (s) {
-            var p = s.split(',');
-            y += +p[0]; x += +p[1];
-            return { lat: y / 1000, lon: x / 1000 };
-          });
-        })
-      };
+    var data = EA.ROADS_DATA, list = [];
+    data.names.forEach(function (row) {
+      var at = row.indexOf(':'), region = row.slice(0, at);
+      row.slice(at + 1).split(';').forEach(function (s) {
+        var p = s.split(',');
+        /* Київ і Севастополь стоять без області, і вони не райони. */
+        list.push({ id: +p[0], name: p[1] + (region ? ' район' : ''), region: region,
+                    lines: [], n: -90, s: 90, e: -180, w: 180 });
+      });
     });
-    return districts;
+    /* Межа двох сусідів лежить один раз і дістається обом. */
+    var get = reader(fromBase64(data.lines)), y = 0, x = 0;
+    for (var left = get(); left > 0; left--) {
+      var who = [list[get()], list[get() - 1]], line = [];
+      for (var k = get(); k > 0; k--) {
+        y += get(); x += get();
+        line.push({ lat: y / data.step, lon: x / data.step });
+      }
+      who.forEach(function (d) {
+        if (!d) return;
+        d.lines.push(line);
+        line.forEach(function (v) {
+          d.n = Math.max(d.n, v.lat); d.s = Math.min(d.s, v.lat);
+          d.e = Math.max(d.e, v.lon); d.w = Math.min(d.w, v.lon);
+        });
+      });
+    }
+    return (districts = list.sort(function (a, b) {
+      return a.region.localeCompare(b.region, 'uk') || a.name.localeCompare(b.name, 'uk');
+    }));
   }
 
   function byId(id) {
     return all().filter(function (d) { return d.id === id; })[0] || null;
   }
 
-  function inside(lat, lon, ring) {
+  /** Чи точка в районі. Порядок ліній не важить: рахуються лише перетини. */
+  function inside(d, lat, lon) {
+    if (lat > d.n || lat < d.s || lon > d.e || lon < d.w) return false;
     var hit = false;
-    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      var a = ring[i], b = ring[j];
-      if ((a.lat > lat) !== (b.lat > lat) &&
-          lon < (b.lon - a.lon) * (lat - a.lat) / (b.lat - a.lat) + a.lon) hit = !hit;
-    }
+    d.lines.forEach(function (line) {
+      for (var i = 1; i < line.length; i++) {
+        var a = line[i], b = line[i - 1];
+        if ((a.lat > lat) !== (b.lat > lat) &&
+            lon < (b.lon - a.lon) * (lat - a.lat) / (b.lat - a.lat) + a.lon) hit = !hit;
+      }
+    });
     return hit;
   }
 
+  /** Те саме із запасом `BORDER_M`: межі спрощені. */
   function covers(d, lat, lon) {
-    return d.rings.some(function (ring) {
-      if (inside(lat, lon, ring)) return true;
-      var n = geo.nearestOnPath(lat, lon, ring);
-      return !!n && n.dist <= BORDER_M;
+    var gapY = BORDER_M / 111000, gapX = gapY * 2;
+    if (lat > d.n + gapY || lat < d.s - gapY || lon > d.e + gapX || lon < d.w - gapX) return false;
+    return inside(d, lat, lon) || d.lines.some(function (line) {
+      return geo.nearestOnPath(lat, lon, line).dist <= BORDER_M;
     });
   }
+
+  /** Район, у якому лежить точка; null - за межами України. */
+  function districtAt(lat, lon) {
+    return all().filter(function (d) { return inside(d, lat, lon); })[0] || null;
+  }
+  function fullName(d) { return d.name + (d.region ? ', ' + d.region : ''); }
 
   /**
    * Які райони потрібні для шляху через ці точки.
@@ -695,7 +722,7 @@
 
   EA.roads = {
     known: known, knownOn: knownOn,
-    districts: all, byId: byId, districtsFor: districtsFor, query: query,
+    districts: all, byId: byId, districtsFor: districtsFor, districtAt: districtAt, fullName: fullName, query: query,
     pack: pack, unpack: unpack, build: build, snap: snap,
     route: route, leg: leg, nodesOf: nodesOf
   };

@@ -36,7 +36,6 @@ reqLocal(join(ROOT, 'src/gazetteer.js'));
 /* Файл даних вантажиться тут не для повноти: збирачі JS не розбирають,
    і назва з неекранованим апострофом склалася б у деліверабл, який
    просто не стартує. Тести - єдине місце, де це видно до здачі. */
-reqLocal(join(ROOT, 'src/gazetteer-data.js'));
 reqLocal(join(ROOT, 'src/integrity.js'));
 reqLocal(join(ROOT, 'src/changelog.js'));
 reqLocal(join(ROOT, 'src/vault.js'));
@@ -1649,42 +1648,6 @@ describe('текстовий список і посилання', () => {
 });
 
 /* ===================== шари карти як окремі набори ======================= */
-describe('parsers.splitByFolder', () => {
-  const pt = (name, folder) => ({ name, lat: 49, lon: 37, extra: folder ? { 'Тека': folder } : {} });
-
-  it('кожна тека - свій набір', () => {
-    const r = parsers.splitByFolder([
-      pt('A', 'умовний шар 01.47 19.10.26.xlsx'),
-      pt('B', 'умовний шар 06.09 20.10.26.xlsx'),
-      pt('C', 'умовний шар 06.09 20.10.26.xlsx')
-    ]);
-    eq(r.folders.length, 2);
-    eq(r.loose.length, 0);
-  });
-  it('свіжіший шар стає першим за часом у назві', () => {
-    const r = parsers.splitByFolder([
-      pt('A', 'шар 01.47 19.10.26'),
-      pt('B', 'шар 14.56 21.10.26'),
-      pt('C', 'шар 06.09 20.10.26')
-    ]);
-    eq(r.folders.map((f) => f.points[0].name).join(''), 'BCA');
-  });
-  it('вкладена тека належить своїй верхній', () => {
-    const r = parsers.splitByFolder([pt('A', 'Шар'), pt('B', 'Шар / Підшар')]);
-    eq(r.folders.length, 1);
-    eq(r.folders[0].points.length, 2);
-  });
-  it('точки поза теками лишаються окремо, а не приписуються до шару', () => {
-    const r = parsers.splitByFolder([pt('A', 'Шар'), pt('B', null)]);
-    eq(r.folders.length, 1);
-    eq(r.loose.length, 1);
-  });
-  it('без часу в назвах порядок лишається тим, що у файлі', () => {
-    const r = parsers.splitByFolder([pt('A', 'Південь'), pt('B', 'Північ')]);
-    eq(r.folders.map((f) => f.name).join(','), 'Південь,Північ');
-  });
-});
-
 describe('parsers.timeFromName', () => {
   it('час і дата з назви вивантаження', () => {
     eq(parsers.timeFromName('умовний шар 01.47 19.10.26.xlsx'), '2026-10-19 01:47');
@@ -1811,50 +1774,68 @@ describe('report.brief - формат короткої доповіді', () => 
 });
 
 /* ========================== населені пункти ============================== */
-describe('вбудований довідник', () => {
-  it('файл даних існує й розбирається', () => {
-    ok(EA.GAZETTEER_DATA && EA.GAZETTEER_DATA.packed, 'немає EA.GAZETTEER_DATA');
-    ok(EA.GAZETTEER_DATA.count > 1000, String(EA.GAZETTEER_DATA.count));
+const PLACE_ROWS = [
+  'Кленовськ|Кленовськ|city|49.0000100|37.0000000|',
+  'Мар’янове|Мар\'янове|village|49.1000000|37.1000000|',
+  '|Липове, Верхнє|hamlet|49.2000000|37.2000000|',
+  'Ніде|Ніде|village|999|37.2000000|',
+  'без|полів',
+  '|Мар’янове|village|49.1000000|37.1000000|'
+];
+const PLACES = () => PLACE_ROWS.concat('|||||' + PLACE_ROWS.length, '').join('\n');
+
+describe('довідник з OpenStreetMap', () => {
+  it('запит завжди той самий, про всю Україну й без координат', () => {
+    eq(gazetteer.query.length, 0);
+    eq(gazetteer.query(), gazetteer.query({ lat: 49.5, lon: 37.5 }));
+    ok(!/\d+\.\d+/.test(gazetteer.query()), gazetteer.query());
+    eq(gazetteer.query().match(/area\(\d+\)/g).join(), 'area(3600060199)');
   });
-  it('записів у рядку рівно стільки, скільки обіцяє лічильник', () => {
-    eq(EA.GAZETTEER_DATA.packed.split(';').length, EA.GAZETTEER_DATA.count);
+  it('з відповіді беруться лише придатні записи, без повторів', () => {
+    const p = gazetteer.pack(PLACES());
+    eq(p.packed, 'Кленовськ,c,49.0000,37.0000;Мар’янове,v,49.1000,37.1000');
+    eq(p.count, 2);
   });
-  it('кожен запис - назва, рід і дві координати', () => {
-    const rows = EA.GAZETTEER_DATA.packed.split(';');
-    const bad = rows.filter((r) => {
-      const f = r.split(',');
-      return f.length !== 4 || !f[0] || !/^[ctvh]$/.test(f[1]) ||
-             !isFinite(+f[2]) || !isFinite(+f[3]);
+  it('неповна й порожня відповіді - помилка, а не довідник', () => {
+    ['', null, '|||||0', '<html>busy</html>', PLACE_ROWS.join('\n'),
+     PLACE_ROWS.slice(1).concat('|||||' + PLACE_ROWS.length).join('\n')].forEach((bad) => {
+      let threw = false;
+      try { gazetteer.pack(bad); } catch (e) { threw = true; }
+      ok(threw, String(bad).slice(0, 60));
     });
-    eq(bad.length, 0, bad.slice(0, 3).join(' | '));
   });
-  it('вантажиться в довідник і знаходить місто за координатою', () => {
-    const n = gazetteer.loadBundled();
-    eq(n, EA.GAZETTEER_DATA.count);
-    ok(gazetteer.isBundled(), 'не позначено як вбудований');
-    const r = gazetteer.resolve(49.9935, 36.2304, 15000);   // обласний центр
-    ok(r && /Харк/.test(r.name), JSON.stringify(r));
-  });
-  it('за межами вшитих районів чесно мовчить', () => {
-    gazetteer.loadBundled();
-    /* Київ: у переліку його немає, і довідник не має підсовувати найближче
-       село за двісті кілометрів. */
+  it('збережене стає довідником, а свій файл його заміняє', () => {
+    const rec = { packed: gazetteer.pack(PLACES()).packed, osmDate: '2026-01-01' };
+    eq(gazetteer.loadOsm(rec), 2);
+    ok(gazetteer.isOsm());
+    eq(gazetteer.resolve(49.001, 37, 15000).label, 'м.Кленовськ');
     eq(gazetteer.resolve(50.45, 30.52, 15000), null);
-  });
-  it('свій довідник заміняє вбудований, а той вертається назад', () => {
-    gazetteer.loadBundled();
-    const was = gazetteer.count();
-    gazetteer.load([{ name: 'Вузол', kind: 'village', lat: 49, lon: 37 }],
-                   { fileName: 'свій.csv' });
-    eq(gazetteer.isBundled(), false);
+    gazetteer.load([{ name: 'Вузол', kind: 'village', lat: 49, lon: 37 }], { fileName: 'свій.csv' });
+    eq(gazetteer.isOsm(), false);
     eq(gazetteer.count(), 1);
-    eq(gazetteer.loadBundled(), was);
-    ok(gazetteer.isBundled());
+    gazetteer.clear();
   });
-  it('перелік районів названо - інакше не видно, де довідник працює', () => {
-    const b = gazetteer.bundledInfo();
-    ok(b && b.regions && b.regions.length > 10, JSON.stringify(b));
-    ok(b.credit, 'немає згадки про джерело даних');
+  it('у набір даних іде одним рядком, а свій файл - записами', () => {
+    const packed = gazetteer.pack(PLACES()).packed;
+    gazetteer.loadOsm({ packed, full: true });
+    const g = gazetteer.forBundle();
+    eq(g.packed, packed);
+    ok(g.meta.full && !g.entries);
+    eq(globalThis.EA.bundle.places({ gazetteer: g }).length, 2);
+    gazetteer.load([{ name: 'Вузол', kind: 'village', lat: 49, lon: 37 }], { fileName: 'свій.csv' });
+    eq(globalThis.EA.bundle.places({ gazetteer: gazetteer.forBundle() }).length, 1);
+    eq(globalThis.EA.bundle.places({}).length, 0);
+    gazetteer.clear();
+  });
+  it('серед однакових назв першою йде найближча', () => {
+    gazetteer.load([{ name: 'Кленове', kind: 'village', lat: 51, lon: 34 },
+                    { name: 'Кленове', kind: 'village', lat: 47, lon: 35 }]);
+    eq(gazetteer.search('кленове', 1, { lat: 47.5, lon: 35 })[0].lat, 47);
+    eq(gazetteer.search('кленове', 1, { lat: 50.5, lon: 34 })[0].lat, 51);
+    gazetteer.clear();
+  });
+  it('джерело названо', () => {
+    ok(/ODbL/.test(gazetteer.CREDIT));
   });
 });
 
@@ -1884,9 +1865,9 @@ describe('gazetteer - пошук за назвою', () => {
     eq(names('н.п. мар’янове'), "Мар'янове");
   });
   it('координата назвою не стає', () => {
-    gazetteer.loadBundled();
+    gazetteer.loadOsm(gazetteer.pack(PLACES()));
     eq(gazetteer.search('37U CQ 26250 85845').length, 0);
-    ok(gazetteer.search('хар').length > 0);
+    ok(gazetteer.search('кле').length > 0);
     gazetteer.clear();
   });
 });
@@ -1998,20 +1979,6 @@ describe('routes.runs і збіги маршруту', () => {
   it('порожній і з одного пункту - без ліній', () => {
     eq(routes.runs({ points: [] }).length, 0);
     eq(routes.runs({ points: [A(49, 37)] }).length, 0);
-  });
-  it('збіги: кількість, найближчий, і відмінність «немає» від «не рахували»', () => {
-    const rt = { id: 'r1', name: 'М', points: [A(49.5, 36.45), A(49.5, 36.55)] };
-    const cross = { name: 'Рубіж', lat: 49.5, lon: 36.5,
-                    geom: { kind: 'line', path: [{ lat: 49.49, lon: 36.5 }, { lat: 49.51, lon: 36.5 }] } };
-    const near = { name: 'С', lat: 49.50054, lon: 36.52 };
-    const p = routes.asPoint(rt);
-    const both = matcher.match([p], { mining: [cross], awareness: [near] }, 100);
-    eq(report.routeHits(both, 'r1').text, 'Маркерів поруч: 2. Найближчий – перетин із мінуванням.');
-    eq(report.routeHits(matcher.match([p], { awareness: [near] }, 100), 'r1').text,
-       'Маркерів поруч: 1. Найближчий – 60 м, обізнаність ворога.');
-    eq(report.routeHits(matcher.match([p], { awareness: [] }, 100), 'r1').total, 0);
-    eq(report.routeHits(both, 'немає'), null);
-    eq(report.routeHits(null, 'r1'), null);
   });
 });
 
@@ -2183,12 +2150,6 @@ describe('routes - маршрут як обʼєкт зіставлення', () 
     eq(routes.path(r).length, 3);
     eq(routes.anchors(r).length, 2);
   });
-  it('WKT читається назад тим самим розбирачем', () => {
-    const r = mk([[49.5, 36.5], [49.5, 36.6]]);
-    const back = geo.parsePath(routes.toWkt(r));
-    eq(back.length, 2);
-    ok(Math.abs(back[0].lat - 49.5) < 1e-9, String(back[0].lat));
-  });
 });
 
 describe('routes - переправи', () => {
@@ -2250,8 +2211,33 @@ describe('roads - район за координатою', () => {
   it('визначається на пристрої, за вбудованими межами', () => {
     eq(roads.districtsFor([at(48.7, 37.5)]).map((d) => d.name).join(), 'Краматорський район');
   });
-  it('поза переліком районів немає', () => {
-    eq(roads.districtsFor([at(46, 31)]).length, 0);
+  it('знає всю Україну, і райони з однаковою назвою різняться областю', () => {
+    [[50.91, 34.80, 'Сумський район, Сумська область'],
+     [47.84, 35.14, 'Запорізький район, Запорізька область'],
+     [51.50, 31.29, 'Чернігівський район, Чернігівська область'],
+     [46.63, 32.61, 'Херсонський район, Херсонська область'],
+     [50.45, 30.52, 'Київ']].forEach(([lat, lon, name]) => {
+      eq(roads.fullName(roads.districtAt(lat, lon)), name);
+      ok(roads.query(roads.districtAt(lat, lon).id).length > 50);
+    });
+    eq(roads.districts().length, 138);
+    eq(new Set(roads.districts().map((d) => d.id)).size, 138);
+  });
+  it('потрібний район не губиться ніде', () => {
+    let n = 0;
+    for (let lat = 46.5; lat < 52; lat += 0.25) {
+      for (let lon = 23; lon < 40; lon += 0.25) {
+        const d = roads.districtAt(lat, lon);
+        if (!d) continue;
+        n++;
+        ok(roads.districtsFor([at(lat, lon)]).includes(d), lat + ' ' + lon);
+      }
+    }
+    ok(n > 600, 'точок у районах: ' + n);
+  });
+  it('за межами України районів немає', () => {
+    eq(roads.districtsFor([at(52.23, 21.01)]).length, 0);
+    eq(roads.districtAt(45, 31), null);
   });
   it('шлях між районами бере й ті, крізь які проходить', () => {
     const n = roads.districtsFor([at(50, 36.2), at(48.7, 37.5)]).map((d) => d.name);

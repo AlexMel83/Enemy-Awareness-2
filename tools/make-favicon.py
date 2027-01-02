@@ -18,7 +18,7 @@ import png  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src', 'emblem.png')
 OUT = os.path.join(ROOT, 'src', 'favicon.png')
-SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 128
+SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 64
 
 BACKGROUND = (0x0E, 0x0F, 0x11)
 DARK = 48      # brightest channel below this is background, not drawing

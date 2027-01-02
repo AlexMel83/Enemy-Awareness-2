@@ -237,7 +237,7 @@
         '• Перевірте, що файл не порожній і має розширення .kml або .csv.<br>' +
         '• Якщо проблема у сховищі – закрийте інші вкладки застосунку та перезавантажте сторінку.<br>' +
         '• У приватному режимі браузера IndexedDB часто недоступний; відкрийте файл у звичайному вікні.<br>' +
-        '• Якщо помилка повторюється – «Очистити всі дані» в налаштуваннях поверне застосунок у вихідний стан.'
+        '• Якщо помилка повторюється – «Стерти всі дані» в налаштуваннях поверне застосунок у вихідний стан.'
     }));
     var close = el('button', { class: 'btn btn--primary', text: 'Зрозуміло' });
     var m = ui.modal({ title: 'Подробиці помилки', body: body, footer: [close] });
@@ -1275,6 +1275,191 @@
   }
 
   /* ================================================================== *
+   * Довідник населених пунктів
+   *
+   * Лежить у базі браузера, категорія `places`, щонайбільше двома записами:
+   * перелік з OpenStreetMap (`packed`) і свій файл оператора (`own`). У роботі
+   * свій, доки він є. Перелік завантажується один раз: на першому запуску або
+   * коли його забракло. Запит завжди той самий (`gazetteer.query()`), тож про
+   * район роботи не каже нічого. У режимах без мережі - лише кнопкою.
+   * ================================================================== */
+  var placesRead = null;            // база читається раз
+  var placesJob = null;             // завантаження, яке вже йде
+  var placesEpoch = 0;              // міняється із замком сесії
+  var placesFailedAt = 0;
+  var osmPlaces = null, ownPlaces = null;
+
+  function netAllowed() {
+    return !!S.settings.privacyAccepted && (S.settings.mapMode || C.DEFAULTS.mapMode) === 'online';
+  }
+
+  function usePlaces() {
+    if (ownPlaces) EA.gazetteer.load(ownPlaces.entries, ownPlaces.meta);
+    else if (osmPlaces) EA.gazetteer.loadOsm(osmPlaces);
+    else EA.gazetteer.clear();
+    ui.routes.render();
+  }
+
+  function readPlaces() {
+    if (!placesRead) {
+      var at = placesEpoch;
+      placesRead = store.getFiles('places').then(function (rows) {
+        if (at !== placesEpoch) return;
+        rows.forEach(function (r) {
+          if (r.own) ownPlaces = ownPlaces || r;
+          else osmPlaces = osmPlaces || r;
+        });
+        usePlaces();
+      }).catch(function (err) { placesRead = null; throw err; });
+    }
+    return placesRead;
+  }
+
+  function savePlaces(rec) {
+    return store.putFile(rec, 0).catch(function (err) {
+      /* Довідник уже в памʼяті й працює, але завтра його не буде. */
+      ui.toast.simple('warn', 'Довідник не збережено в базу', err && err.message);
+    });
+  }
+
+  function fetchPlaces() {
+    if (placesJob) return placesJob;
+    var at = placesEpoch;
+    var job = ui.routes.askOsm(EA.gazetteer.query(), 150000, true).then(function (text) {
+      var got = EA.gazetteer.pack(text);
+      /* Відповідь після замка лягла б у базу відкритим текстом. */
+      if (at !== placesEpoch) throw new Error('сесію замкнено');
+      var rec = { category: 'places', fileName: 'OpenStreetMap', packed: got.packed, full: true,
+                  pointCount: got.count, osmDate: new Date().toISOString().slice(0, 10), importedAt: Date.now() };
+      if (osmPlaces && osmPlaces.id != null) rec.id = osmPlaces.id;
+      osmPlaces = rec;
+      if (!ownPlaces) usePlaces();
+      return savePlaces(rec);
+    }).then(fillWaiting);
+    function end() { if (placesJob === job) placesJob = null; }
+    placesJob = job;
+    job.then(end, function () { placesFailedAt = Date.now(); end(); });
+    return job;
+  }
+
+  /**
+   * Довідник у роботу: з бази, а немає там - з мережі. Віддає кількість назв.
+   * `force` - натиск оператора: він діє і в режимах без мережі.
+   */
+  function ensurePlaces(force) {
+    return readPlaces().then(function () {
+      if (EA.gazetteer.count()) {
+        /* Перелік із набору, збереженого до 2.2.0, знає лише кілька районів. */
+        var partial = !ownPlaces && osmPlaces && !osmPlaces.full;
+        if (partial && netAllowed() && Date.now() - placesFailedAt >= 60000) {
+          return fetchPlaces().catch(function () {});
+        }
+        return fillWaiting();
+      }
+      if (!force && (!netAllowed() || Date.now() - placesFailedAt < 60000)) return null;
+      return fetchPlaces();
+    }).then(function () { return EA.gazetteer.count(); });
+  }
+
+  /** Те саме, коли відповіді ніхто не чекає: без довідника застосунок працює. */
+  function warmPlaces() {
+    ensurePlaces().catch(function (err) {
+      console.warn('[EA] довідник населених пунктів:', err && err.message);
+    });
+  }
+
+  /** Точки, додані до появи довідника, дістають назви, щойно він є. */
+  function fillWaiting() {
+    var wait = store.sets('poi').filter(function (r) { return r.placesWait; });
+    if (!wait.length || !EA.gazetteer.count()) return null;
+    return Promise.all(wait.map(function (r) {
+      autoSettlements(r.points);
+      var rec = Object.assign({}, r);
+      delete rec.placesWait;
+      return store.putPoi(rec);
+    })).then(reloadAll).then(function () { runMatching(false); });
+  }
+
+  /** Свій файл замість переліку з OpenStreetMap. */
+  function setOwnPlaces(entries, meta) {
+    var rec = { category: 'places', own: true, fileName: meta.fileName || 'довідник',
+                entries: entries, meta: meta, pointCount: entries.length, importedAt: Date.now() };
+    if (ownPlaces && ownPlaces.id != null) rec.id = ownPlaces.id;
+    ownPlaces = rec;
+    usePlaces();
+    return savePlaces(rec).then(fillWaiting);
+  }
+
+  /** Повернутися до переліку з OpenStreetMap; немає його в базі - завантажити. */
+  function dropOwnPlaces() {
+    var was = ownPlaces;
+    return (osmPlaces ? Promise.resolve(null) : fetchPlaces()).then(function () {
+      if (!was) return null;
+      ownPlaces = null;
+      usePlaces();
+      return was.id != null ? store.deleteFile(was.id) : null;
+    });
+  }
+
+  /** Довідник із набору даних: він заміняє поточний, як і решта набору. */
+  function restorePlaces(g) {
+    var meta = g.meta || {};
+    var list = EA.bundle.places({ gazetteer: g }).filter(function (e) {
+      return e && e.name && geo.isValidLatLon(e.lat, e.lon);
+    }).map(function (e) {
+      return { name: String(e.name), kind: String(e.kind || 'other'), lat: e.lat, lon: e.lon };
+    });
+    if (!list.length) return Promise.resolve(null);
+    return readPlaces().then(function () {
+      if (!meta.bundled) return setOwnPlaces(list, { fileName: String(meta.fileName || 'довідник'), importedAt: Date.now() });
+      var date = /^\d{4}-\d\d-\d\d$/.test(meta.date || '') ? meta.date : '';
+      var job = null;
+      var full = meta.full === true;
+      if (!osmPlaces || (full && !osmPlaces.full) ||
+          (full === !!osmPlaces.full && date > (osmPlaces.osmDate || ''))) {
+        var packed = EA.gazetteer.packEntries(list);
+        var rec = { category: 'places', fileName: 'OpenStreetMap', packed: packed, full: full,
+                    pointCount: packed.split(';').length, osmDate: date, importedAt: Date.now() };
+        if (osmPlaces && osmPlaces.id != null) rec.id = osmPlaces.id;
+        osmPlaces = rec;
+        job = savePlaces(rec);
+      }
+      return Promise.resolve(job).then(dropOwnPlaces).then(usePlaces).then(warmPlaces);
+    });
+  }
+
+  function forgetPlaces() {
+    placesEpoch++;
+    placesRead = placesJob = osmPlaces = ownPlaces = null;
+    EA.gazetteer.clear();
+  }
+
+  function nPlaces(n) {
+    return n.toLocaleString('uk-UA') + ' ' +
+      EA.report.plural(n, 'населений пункт', 'населені пункти', 'населених пунктів');
+  }
+  /** Що зараз із довідником - одним рядком. */
+  function placesState() {
+    var n = EA.gazetteer.count(), m = EA.gazetteer.info();
+    if (ownPlaces) return 'Свій довідник «' + ownPlaces.fileName + '»: ' + nPlaces(n);
+    if (placesJob) return 'Завантажую довідник';
+    if (!n) return 'Ще не завантажено';
+    return nPlaces(n) + (m && m.date ? ', дані на ' + m.date : '');
+  }
+  /** Кнопка завантаження: підпис і дія. `paint` перемальовує місце, де вона стоїть. */
+  function placesAction(paint) {
+    var label = ownPlaces ? 'Повернути перелік OpenStreetMap' : osmPlaces ? 'Оновити' : 'Завантажити';
+    return { label: label, run: function () {
+      var job = ownPlaces ? dropOwnPlaces() : fetchPlaces();
+      paint();
+      job.then(function () { paint(); }, function (err) {
+        paint();
+        ui.toast.simple('err', 'Довідник не завантажено', err.message + '.');
+      });
+    } };
+  }
+
+  /* ================================================================== *
    * Підсумок додавання
    *
    * Квитанція стоїть там, де була дія - у зоні додавання, а не в стопці
@@ -1684,8 +1869,7 @@
     /* Шари одного файла - одна порція даних, і лягають вони одним набором.
        Застосунок питав, чи вважати їх окремими наборами, і питав на кожному
        імпорті карти; відповідь при цьому завжди була та сама, бо шари
-       прийшли разом. Розбирач уміє їх розкласти (`parsers.splitByFolder`),
-       але інтерфейс цього більше не пропонує.
+       прийшли разом.
 
        Заміна теж не питає: вставлене посилання чи обраний файл - це вже
        розпорядження «працюй із цим», і діалог «замінити джерело?» стояв
@@ -1721,7 +1905,10 @@
     var before = snapshotCategory('poi');
     var kept = EA.matcher.carryCombat((S.poi && S.poi.points) || [], points);
     var write = function () {
+      var blind = !EA.gazetteer.count();
+      if (!blind) autoSettlements(points);
       return store.putPoi({
+        placesWait: blind || undefined,
         fileName: meta.fileName, fileSize: meta.fileSize, fileType: meta.fileType,
         importedAt: Date.now(), pointCount: points.length, hash: hash,
         meta: extra || {}, points: points
@@ -1742,7 +1929,10 @@
                        : (had ? 'Замість попередніх точок.' : ''),
          kept ? 'Стан боєздатності збережено, точок: ' + kept + '.' : '']
           .filter(Boolean).join(' ') || null, 'ok', 'poi');
-      offerSettlements(true);
+      /* Довідника ще немає: назви стануть самі, щойно він завантажиться. */
+      if (EA.gazetteer.count()) offerSettlements(true);
+      else ensurePlaces().then(function (n) { if (!n) offerSettlements(true); },
+                               function () { offerSettlements(true); });
       EA.bus.emit('source-done', { ok: true, category: 'poi', points: points });
     });
   }
@@ -2266,21 +2456,18 @@
       if (!f) return;
       loadGazetteerFile(f).then(function (n) {
         paintGaz();
-        ui.toast.simple('ok', 'Довідник завантажено', f.name + ': ' + n + ' ' +
-          EA.report.plural(n, 'населений пункт', 'населені пункти', 'населених пунктів') + '.');
+        ui.toast.simple('ok', 'Довідник завантажено', f.name + ': ' + nPlaces(n) + '.');
       }).catch(function (err) { fail('Довідник не завантажено', err); });
     });
 
     function paintGaz(result) {
       ui.clear(gazPane);
-      var cur = EA.gazetteer.info(), b = EA.gazetteer.bundledInfo();
-      var n = EA.gazetteer.count(), own = !!(cur && !cur.bundled);
+      var n = EA.gazetteer.count(), own = !!ownPlaces;
+      var act = placesAction(function () { if (gazPane.isConnected) paintGaz(); });
       gazPane.appendChild(el('div', { class: 'poi-ed__new' }, [
-        el('strong', { text: (own ? 'Свій довідник: ' : 'Вбудований довідник: ') + n + ' ' +
-          EA.report.plural(n, 'населений пункт', 'населені пункти', 'населених пунктів') }),
-        el('p', { class: 'hint', text: own ? cur.fileName + '. Він замінив вбудований.'
-          : (b ? b.regions + '. ' : '') + 'Поза цими районами довідник мовчить: назву впишіть ' +
-            'самі або завантажте свій перелік.' })
+        el('strong', { role: 'status', text: placesState() }),
+        el('p', { class: 'hint', text: own ? 'Він замінив перелік з OpenStreetMap.'
+          : 'Уся Україна. За її межами довідник мовчить: назву впишіть самі або завантажте свій перелік.' })
       ]));
       var rad = el('input', { class: 'input input--num', type: 'number', min: 100, max: 50000,
                               step: 100, value: String(limit) });
@@ -2294,16 +2481,16 @@
           { disabled: !n }),
         setRow('Радіус пошуку, м',
           'Найближчий населений пункт далі за цю відстань не підставляється', rad, { key: 'gaz-radius' }),
-        actionRow('Свій довідник', 'CSV або KML із назвами й координатами. Замінить вбудований',
-          'Завантажити довідник', function () { gazPicker.value = ''; gazPicker.click(); }),
+        actionRow('Свій довідник', 'CSV або KML із назвами й координатами. Замінить перелік з OpenStreetMap',
+          'Вибрати файл', function () { gazPicker.value = ''; gazPicker.click(); }),
         actionRow('Вивантажити поточний', 'Той самий CSV можна виправити й завантажити назад',
           'Вивантажити', saveGazetteer, { icon: 'download', disabled: !n }),
-        actionRow('Повернути вбудований', own ? 'Свій довідник буде прибрано'
-          : 'Зараз уже використовується вбудований', 'Повернути',
-          function () { EA.gazetteer.loadBundled(); paintGaz(); }, { disabled: !own || !b })
+        actionRow('Перелік з OpenStreetMap', own ? 'Свій довідник буде прибрано'
+          : 'Завантажується один раз і лежить у цьому браузері. Про ваші точки в запиті нічого немає',
+          act.label, act.run, { disabled: !!placesJob })
       ].forEach(function (r) { gazPane.appendChild(r); });
       gazPane.appendChild(el('p', { class: 'hint', role: 'status', text: result ||
-        'Пошук іде на пристрої, координати нікуди не надсилаються.' }));
+        'Пошук іде на цьому пристрої, координати нікуди не надсилаються.' }));
       gazPane.appendChild(gazPicker);
     }
 
@@ -2430,7 +2617,8 @@
     return Promise.all(sets.map(function (r) {
       var pts = byId.get(r.id);
       if (!pts.length) return store.deleteFile(r.id);
-      return store.putPoi(Object.assign({}, r, { points: pts, pointCount: pts.length }));
+      /* Назви щойно переглянув оператор: самі вони більше не підставляються. */
+      return store.putPoi(Object.assign({}, r, { points: pts, pointCount: pts.length, placesWait: undefined }));
     })).then(reloadAll).then(function () { runMatching(false); });
   }
 
@@ -2450,7 +2638,7 @@
     }).join('\r\n'), 'text/csv;charset=utf-8');
   }
 
-  /** Read a settlement file the operator picked and index it in memory. */
+  /** Read a settlement file the operator picked and keep it in the base. */
   function loadGazetteerFile(file) {
     return readFileBytes(file).then(function (bytes) {
       if (/\.kmz$/i.test(file.name) || EA.zip.isZip(bytes)) {
@@ -2473,9 +2661,10 @@
         pts = parsers.rowsToPoints(parsed.headers, parsed.rows, mapping, S.settings).points;
       }
       if (!pts.length) throw new Error('Довідник «' + file.name + '» не містить прохідних записів.');
-      var n = EA.gazetteer.load(EA.gazetteer.fromPoints(pts, 'type'),
-                                { fileName: file.name, importedAt: Date.now(), count: pts.length });
-      return n;
+      return readPlaces().then(function () {
+        return setOwnPlaces(EA.gazetteer.fromPoints(pts, 'type'),
+                            { fileName: file.name, importedAt: Date.now(), count: pts.length });
+      }).then(function () { return EA.gazetteer.count(); });
     });
   }
 
@@ -2957,6 +3146,7 @@
     sheet = null;
     sheetFull = false;
     ui.routes.forgetRoads();
+    forgetPlaces();
     ui.routes.draw();
     ui.routes.render();
     ui.map.setMatches(null);
@@ -3075,6 +3265,7 @@
           runMatching(false);
           ui.map.fitAll();
           ui.routes.layAll();
+          warmPlaces();
           armLockTimer();
           applyPrivacyBadge();
           focusOn('#threatList button');
@@ -3293,10 +3484,12 @@
     /* Набір, старіший за маршрути, поточних не чіпає. */
     jobs.push(ui.routes.replaceAll(EA.bundle.routes(data), EA.bundle.crossings(data)));
     return Promise.all(jobs).then(function () {
-      if (data.gazetteer && data.gazetteer.entries) {
-        EA.gazetteer.load(data.gazetteer.entries, data.gazetteer.meta);
+      if (EA.bundle.counts(data).gazetteer) {
+        return restorePlaces(data.gazetteer);
       }
-      return reloadAll();
+      return null;
+    }).then(reloadAll).then(function () {
+      return null;
     }).then(function () {
       runMatching(false);
       ui.map.fitAll();
@@ -3351,7 +3544,7 @@
     var rows = el('tbody');
     [['Мої точки', 'poi']].concat(CATS.map(function (cat) {
       return [C.CATEGORIES[cat].label, cat];
-    })).concat([['Довідник', 'gazetteer', !(data.gazetteer && data.gazetteer.entries)],
+    })).concat([['Довідник', 'gazetteer', !c.gazetteer],
                 ['Маршрути', 'routes', !EA.bundle.routes(data)],
                 ['Переправи', 'crossings', !EA.bundle.crossings(data)]]).forEach(function (r) {
       rows.appendChild(el('tr', {}, [
@@ -3368,7 +3561,7 @@
           el('strong', { text: 'Поточні дані буде замінено. ' }),
           el('span', { text: 'Якщо вони ще потрібні, спершу збережіть їх окремим набором.' })
         ]),
-        el('p', { class: 'hint', text: 'Маршрути з файла нікуди не надсилаються.' })]),
+        el('p', { class: 'hint', text: 'Дані з файла лишаються на цьому пристрої.' })]),
       confirmLabel: 'Відновити набір'
     }).then(function (go) {
       if (!go) return null;
@@ -3527,7 +3720,7 @@
    * README section is generated from, so the two cannot drift apart.
    * ------------------------------------------------------------------ */
   function buildChangelogSection() {
-    var log = (EA.CHANGELOG || []).slice(0, 12);
+    var log = EA.CHANGELOG || [];
     var box = el('div', { class: 'changelog', dataset: { open: 'true' } });
     if (!log.length) return box;
 
@@ -6556,9 +6749,10 @@
     return setRow(title, null, inp, { key: key, reset: back, extra: [out], cls: 'set-row--range' });
   }
 
-  function infoDialog(title, body) {
+  function infoDialog(title, body, focus) {
     var ok = el('button', { class: 'btn btn--primary', type: 'button', text: 'Готово' });
-    var m = ui.modal({ title: title, body: body, footer: [ok], onClose: function () { paintSettings(); } });
+    var m = ui.modal({ title: title, body: body, footer: [ok], focus: focus,
+                       onClose: function () { paintSettings(); } });
     ok.addEventListener('click', m.close);
     return m;
   }
@@ -6568,6 +6762,7 @@
   function applyMode() {
     ui.map.applyTiles(S.settings);
     applyPrivacyBadge();
+    warmPlaces();
   }
 
   function vaultRow() {
@@ -6593,21 +6788,24 @@
       ]);
     };
     infoDialog('Дозволені адреси', el('div', { class: 'stack' }, [
-      line('Підкладка', C.TILE_ORIGINS, 'Запит іде лише до обраного сервера: ' + tileHost() +
-           '. Назовні йдуть номери квадратів.'),
+      el('p', { text: 'Ваших даних застосунок не надсилає нікуди. З цих адрес він лише завантажує довідкові матеріали.' }),
+      line('Знімки мапи', C.TILE_ORIGINS, 'Лише з обраного сервера: ' + tileHost() +
+           '. У запиті номер квадрата мапи, який ви відкрили.'),
       line('Карта за посиланням', [C.MAP_LINK_ORIGIN],
-           'Лише у відповідь на вставлене посилання. Назовні йде номер карти.'),
-      line('Дороги району', [C.ROADS_ORIGIN],
-           'Назовні йде лише номер району. Маршрут рахується на цьому пристрої.'),
-      el('p', { class: 'hint', text: 'Координати ваших точок, маршрутів і переправ не надсилаються нікуди. ' +
-        'Іншу адресу браузер не відкриє: перелік записано в політику безпеки цього файла.' })
+           'Лише коли ви вставили посилання. У запиті номер цієї карти.'),
+      line('Дороги й назви населених пунктів', [C.ROADS_ORIGIN],
+           'Дороги – один раз на район, у запиті лише його номер. Назви – один раз на всю Україну, ' +
+           'запит в усіх однаковий.'),
+      el('p', { class: 'hint', text: 'Як і кожен сайт, ці сервери бачать вашу IP-адресу. ' +
+        'Іншої адреси браузер не відкриє: перелік записано в політику безпеки цього файла.' })
     ]));
   }
 
   function roadsDialog() {
     infoDialog('Дороги районів', el('div', { class: 'stack' }, [
-      el('p', { class: 'hint', text: 'Завантажене більше не питається. Назовні, на ' +
-        C.ROADS_ORIGIN.replace(/^https?:\/\//, '') + ', іде лише номер району.' }),
+      el('p', { class: 'hint', text: 'Дороги завантажуються один раз і лежать у цьому браузері, ' +
+        'а маршрут рахується на пристрої. У запиті до ' + C.ROADS_ORIGIN.replace(/^https?:\/\//, '') +
+        ' є лише номер району, ваших координат немає.' }),
       ui.routes.roadsSection(),
       el('p', { class: 'hint', text: 'Дані: ' + EA.ROADS_DATA.credit + '.' })
     ]));
@@ -6820,6 +7018,7 @@
   var SECTION_ROWS = {
     privacy: function () {
       var n = ui.map.tileIndexSize();
+      var places = placesAction(function () { if (settingsAt === 'privacy') paintSettings(); });
       return [
         selRow('Мапа', 'Сервер підкладки бачить, який район ви переглядаєте', 'mapMode', [
           ['online', 'Завантажувати з мережі'], ['frozen', 'Лише збережена мапа'], ['offline', 'Без мапи']
@@ -6830,10 +7029,13 @@
             ui.map.applyTiles(S.settings);
             paintSettings();
           }, { disabled: !n }),
-        actionRow('Дозволені адреси', 'Куди застосунок узагалі може звернутися',
+        actionRow('Дозволені адреси', 'Звідки завантажуються мапа, дороги й назви. Ваших даних у запитах немає',
           'Показати адреси', addressesDialog),
         actionRow('Дороги районів', 'Завантажуються один раз, коли в районі вперше будують маршрут. ' +
-          'Назовні йде лише номер району', 'Переглянути райони', roadsDialog),
+          'Маршрут рахується на пристрої', 'Переглянути райони', roadsDialog),
+        actionRow('Довідник населених пунктів', placesState() +
+          '. Завантажується один раз, пошук іде на пристрої', places.label, places.run,
+          { disabled: !!placesJob }),
         switchRow('Читати карту за посиланням',
           'Без входу й без cookie. Вимкнено: файл завантажує браузер', 'fetchLinks'),
         switchRow('Перехоплювати F12 і меню правої кнопки',
@@ -6971,9 +7173,10 @@
       uskZoneWidth: S.settings.uskZoneWidth
     });
     if (!coord) {
-      var place = EA.gazetteer.search(raw, 1)[0];
+      var place = EA.gazetteer.search(raw, 1, ui.map.center())[0];
       if (place) { goToPlace(place); return; }
     }
+    if (!coord && !EA.gazetteer.count() && /^[^\d]{3,}$/.test(raw)) { waitForPlaces(raw); return; }
     coordError(coord ? '' : coordTrouble(raw));
     if (!coord) { inp.focus(); return; }
 
@@ -7011,6 +7214,23 @@
   }
 
   /* ---- Населений пункт у тому самому полі ------------------------------ */
+
+  /** Шукають назву, а довідника ще немає: завантажити й повторити пошук. */
+  function waitForPlaces(raw) {
+    var inp = $('#coordGoInput');
+    var same = function () { return inp.value.trim() === raw; };
+    inp.focus();
+    if (!netAllowed()) {
+      coordError('Довідник населених пунктів не завантажено. Кнопка – в налаштуваннях, «Приватність і мережа».');
+      return;
+    }
+    coordError('Завантажую довідник населених пунктів…');
+    ensurePlaces(true).then(function () {
+      if (same()) { coordError(''); goToCoord(); }
+    }, function (err) {
+      if (same()) coordError('Довідник не завантажено: ' + err.message + '.');
+    });
+  }
 
   /** Чи це рівно назва з довідника. */
   function isPlace(v) {
@@ -7056,13 +7276,22 @@
     inp.addEventListener('input', function () {
       if (placeShown) { placeShown = false; if (!liveProbe) ui.map.clearProbe(); }
       var v = inp.value.trim();
-      found = document.activeElement !== inp || coordIsWhole(v) ? [] : EA.gazetteer.search(v, 20);
+      if (!EA.gazetteer.count() && /^[^\d]{3,}$/.test(v)) {
+        ensurePlaces().then(function (n) {
+          if (n && document.activeElement === inp && inp.value.trim() === v) {
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }).catch(function () {});
+      }
+      found = document.activeElement !== inp || coordIsWhole(v) ? [] : EA.gazetteer.search(v, 20, ui.map.center());
       ui.clear(pop);
       at = -1;
       if (!found.length) { close(); return; }
       found.forEach(function (e, i) {
+        var d = EA.roads.districtAt(e.lat, e.lon);
         var li = el('li', { class: 'memo__item', role: 'option', id: 'place-' + i, 'aria-selected': 'false' }, [
           el('span', {}, [el('span', { class: 'place__name', text: EA.gazetteer.label(e) }),
+            d ? el('span', { class: 'place__in', text: EA.roads.fullName(d) }) : null,
             el('span', { class: 'place__at', text:
               geo.formatAll(e.lat, e.lon, S.settings)[S.settings.displaySystem] || geo.formatDD(e.lat, e.lon) })])]);
         li.addEventListener('click', function () { goToPlace(e); });
@@ -7202,32 +7431,35 @@
   /** Повний перелік тверджень про приватність - за посиланням із вікна запуску. */
   function privacyDialog() {
     var POINTS = [
-      ['Обробка лише в браузері',
-       'Файли не вивантажуються на жоден сервер; розбір KML/CSV і всі обчислення – на цьому пристрої.'],
+      ['Ваші дані нікуди не надсилаються',
+       'Файли, точки, маршрути, переправи й координати лишаються на цьому пристрої. ' +
+       'Застосунок лише завантажує довідкові матеріали: знімки мапи, дороги й назви населених пунктів.'],
+      ['Усі обчислення – на цьому пристрої',
+       'Розбір файлів, пошук загроз, прокладання маршруту, визначення населеного пункту, доповідь і ' +
+       'запит рахує сам браузер. Сервера в застосунку немає.'],
       ['Зберігання лише тут',
        'Точки, джерела й налаштування лежать в IndexedDB цього браузера. Нічого не синхронізується.'],
-      ['Три зовнішні адреси, і всі три відомі',
-       'Тайли мапи з ' + tileHost() + ' – квадрати карти за номером; ' +
-       'провайдера підкладки ви обираєте самі, і запит іде лише до нього. ' +
-       'Експорт карти, посилання на яку ви вставили, з ' +
-       C.MAP_LINK_ORIGIN.replace(/^https?:\/\//, '') +
-       ' – без куків і без реферера, лише коли ви самі вставили посилання. ' +
-       'І дороги району з ' + C.ROADS_ORIGIN.replace(/^https?:\/\//, '') +
-       ', коли в ньому вперше будують маршрут: туди йде лише номер району. ' +
-       'Сам маршрут рахується на цьому пристрої, і координати ваших точок, ' +
-       'маршрутів і переправ не надсилаються нікуди.'],
+      ['Що завантажується',
+       'Знімки мапи з ' + tileHost() + ', за номером квадрата. ' +
+       'Дороги району з ' + C.ROADS_ORIGIN.replace(/^https?:\/\//, '') +
+       ', один раз, коли в ньому вперше будують маршрут: у запиті лише номер району. ' +
+       'Назви населених пунктів усієї України звідти ж, один раз, завжди тим самим запитом. ' +
+       'Карта з ' + C.MAP_LINK_ORIGIN.replace(/^https?:\/\//, '') +
+       ', лише коли ви самі вставили посилання на неї. Дороги й назви далі лежать у цьому браузері.'],
+      ['Що бачать ці сервери',
+       'Вашу IP-адресу й те, що саме завантажено: який шматок мапи відкрито, дороги якого району. ' +
+       'Ваших точок, маршрутів і переправ у запитах немає. Якщо й район перегляду має лишитися ' +
+       'невідомим, виберіть «Без мапи».'],
       ['Мапу можна не завантажувати',
        'Режим «Лише збережена мапа» бере квадрати з кешу самого браузера й запитує ' +
-       'лише ті, які ви вже переглядали. «Без мапи» – нуль запитів.'],
-      ['Жодного геокодування',
-       'Довідник населених пунктів лежить усередині цього файла, і зіставлення ' +
-       'з ним іде тут, на пристрої: координати ваших обʼєктів нікуди не ' +
-       'надсилаються. Назву так само можна взяти з вашого файла, вписати руками ' +
-       'або підставити свій довідник.'],
+       'лише ті, які ви вже переглядали. «Без мапи» – нуль запитів. В обох режимах дороги й довідник ' +
+       'самі не завантажуються, лише кнопкою.'],
+      ['Назви населених пунктів – теж тут',
+       'Найближче село застосунок шукає у збереженому довіднику, а не питає про нього сервер. ' +
+       'Назву так само можна взяти з вашого файла, вписати руками або підставити свій довідник.'],
       ['Жодної телеметрії',
-       'Запитів у коді рівно два – карта за вашим посиланням і дороги району; ' +
-       'збірка перевіряє, що третього немає. Ні XHR, ні WebSocket, ні ' +
-       'аналітики. У режимі «Без мапи» дороги самі не завантажуються.'],
+       'Ні входу, ні аналітики, ні синхронізації. Інших адрес, крім названих вище, браузер не відкриє: ' +
+       'це заборонено політикою безпеки самого файла, і збірка це перевіряє.'],
       ['Чужий файл не виконує код',
        'Назви з імпортованих файлів показуються як текст, а не як розмітка. CSP дозволяє ' +
        'лише два вбудовані скрипти за їхніми хешами: стороннього коду браузер не запустить.'],
@@ -7237,13 +7469,15 @@
        'звірка з опублікованим хешем або збірка з джерел.']
     ];
 
-    var dl = el('dl', { class: 'claims' });
+    /* Фокус на самому тексті: перша кнопка стоїть під ним, і вікно
+       відкривалося на кінці переліку. */
+    var dl = el('dl', { class: 'claims', tabindex: '0', 'aria-label': 'Приватність' });
     POINTS.forEach(function (p2) {
       dl.appendChild(el('dt', { text: p2[0] }));
       dl.appendChild(el('dd', { text: p2[1] }));
     });
     infoDialog('Докладно про приватність',
-      el('div', { class: 'stack' }, [dl, buildIntegritySection({ compact: true })]));
+      el('div', { class: 'stack' }, [dl, buildIntegritySection({ compact: true })]), dl);
   }
 
   /**
@@ -7272,13 +7506,13 @@
 
     var seal = el('input', { type: 'checkbox' });
     var body = el('div', { class: 'stack first-run' }, [
-      el('p', { text: 'Файли й розрахунки лишаються на цьому пристрої. Назовні йдуть лише ' +
-                      'запити, які ви дозволите. Облікових записів, синхронізації та ' +
-                      'аналітики немає.' }),
+      el('p', { text: 'Застосунок не надсилає ваших даних нікуди: файли, точки й маршрути ' +
+                      'лишаються на цьому пристрої, і всі обчислення йдуть тут само. ' +
+                      'З мережі він лише завантажує мапу, дороги й назви населених пунктів.' }),
       set,
-      el('p', { class: 'hint', text: 'Карту за посиланням застосунок читає, коли ви його ' +
-        'вставите. Дороги району завантажує, коли ви вперше будуєте в ньому маршрут: ' +
-        'назовні йде лише номер району.' }),
+      el('p', { class: 'hint', text: 'Довідник населених пунктів завантажується один раз, зараз, ' +
+        'якщо ви лишите мапу з мережі. Дороги – один раз на район, коли ви вперше будуєте ' +
+        'в ньому маршрут. Карта за посиланням – коли ви його вставите.' }),
       !EA.vault.available() ? null : el('label', { class: 'first-run__seal' }, [seal, el('span', {}, [
         el('strong', { text: 'Зашифрувати дані фразою' }),
         el('span', { class: 'hint', text: 'Фразу неможливо відновити: забудете її, і дані ' +
@@ -8156,11 +8390,6 @@
       ui.map.loadTileIndex(S.settings.tileIndex);
       ui.map.init(S.settings);
       ui.map.setPopupBuilder(buildPointPopup);
-      /* Довідник у роботі з першої секунди: інакше перший же імпорт пише
-         «не вказано» там, де назва вже є в застосунку, а оператор про це
-         не знає. Чужий довідник, відновлений із набору даних, стає на його
-         місце нижче по ходу завантаження. */
-      EA.gazetteer.loadBundled();
       ui.map.setClusterMinVisible(S.settings.clusterMinVisible);
       ui.map.setClusterEnabled(S.settings.clusterEnabled);
       applyMapLayers();
@@ -8186,6 +8415,7 @@
       if (S.settings.vault && !EA.vault.isUnlocked()) return;
       runMatching(false);
       ui.routes.layAll();
+      warmPlaces();
       if (!S.settings.privacyAccepted) showFirstRun();
       if (!ui.map.fitAll()) ui.map.renderPoints();
     }).catch(function (err) {

@@ -862,23 +862,6 @@
     };
   }
 
-  /**
-   * Маршрут у WKT-рядок для CSV.
-   *
-   * Той самий запис, яким застосунок уже читає лінії з вивантажень, тож
-   * вивантажений маршрут можна завантажити назад звичайним імпортом точок
-   * інтересу - без родів точок і без полів запиту, самою лінією.
-   */
-  function toWkt(route) {
-    var p = path(route);
-    if (p.length < 2) {
-      return p.length ? ('POINT (' + p[0].lon + ' ' + p[0].lat + ')') : '';
-    }
-    return 'LINESTRING (' + p.map(function (c) {
-      return c.lon + ' ' + c.lat;
-    }).join(', ') + ')';
-  }
-
   /* ------------------------------------------------------------------ *
    * Export
    * ------------------------------------------------------------------ */
@@ -900,7 +883,7 @@
     places: places, logiText: logiText, missing: missing, fieldValue: fieldValue,
     splitValues: splitValues, addValue: addValue, splitStored: splitStored,
     remember: remember, forget: forget, rememberAll: rememberAll,
-    exportJson: exportJson, importJson: importJson, toWkt: toWkt,
+    exportJson: exportJson, importJson: importJson,
     cleanRoute: cleanRoute, cleanCrossing: cleanCrossing
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

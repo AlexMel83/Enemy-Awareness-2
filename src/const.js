@@ -7,11 +7,11 @@
 
   EA.CONST = {
     APP_NAME: 'Enemy Awareness',
-    APP_VERSION: '2.1.1',
+    APP_VERSION: '2.2.0',
     /* Set by hand when a build is released. Not the clock: both builders must
        produce a byte-identical file, and a timestamp would make that
        impossible. The date answers "which build is this", nothing more. */
-    BUILD_DATE: '2027-01-01',
+    BUILD_DATE: '2027-01-02',
 
     /* Authorship and licence. Shown in the interface and stamped into every
        generated report. The repository link is a navigation target only:
@@ -65,7 +65,8 @@
      * Звідси завантажується РАЙОН ЦІЛКОМ, один раз, у базу браузера, а
      * маршрут рахується на пристрої (`roads.js`). У запит іде лише номер
      * району зі сталого переліку: ні пункти, ні переправи, ні точки інтересу
-     * в нього не потрапляють. Без куків і без реферера. */
+     * в нього не потрапляють. Без куків і без реферера. Звідси ж довідник
+     * населених пунктів: той запит завжди однаковий, про всю Україну. */
     ROADS_ORIGIN: 'https://overpass-api.de',
 
     /* The monitor an imported Delta object came from. This is a NAVIGATION

@@ -711,7 +711,8 @@
    * маркер, до якого перейшли зі списку, має зʼявитися на своєму місці.
    * ---------------------------------------------------------------- */
   var hiddenLayers = {};        // { poi: true, mining: true }
-  var onlyRoute = null;         // видно лише загрози цього маршруту
+  var onlyRoute = null;         // видно лише цей маршрут і його загрози
+  var allThreats = false;       // котрі загрози його, невідомо: видно всі
   var routeMarks = new Set();   // ті самі загрози
   var peek = null;              // { own, theirs } - сховане, до якого перейшли
 
@@ -720,10 +721,12 @@
     peek = null;
     if (map) { map.closePopup(); refilter(); }
   }
-  /** Лишити з ворожого те, що поруч із цим маршрутом; null - усе. */
-  function setOnlyRoute(id) {
-    if (onlyRoute === (id || null)) return;
+  /** Лишити цей маршрут і те, що йому загрожує; null - усе. Власні точки
+      ховаються завжди, а загрози - лише коли відомо, котрі його. */
+  function setOnlyRoute(id, unsure) {
+    if (onlyRoute === (id || null) && allThreats === !!unsure) return;
     onlyRoute = id || null;
+    allThreats = !!unsure;
     peek = null;
     if (map) refilter();
   }
@@ -734,7 +737,8 @@
   function isShown(key, p) {
     if (peek && (peek.own === p || peek.theirs === p)) return true;
     if (hiddenLayers[key]) return false;
-    return key === 'poi' || !onlyRoute || routeMarks.has(p);
+    if (!onlyRoute) return true;
+    return key !== 'poi' && (allThreats || routeMarks.has(p));
   }
   /** Чи видно збіг: сховане не лишає по собі ліній у порожнечу. */
   function matchShown(own, m) {
@@ -1648,6 +1652,9 @@
 
   var chosenPoint = null;       // точка, чию картку відкрито
 
+  var namedRoute = null;        // видно лише його: пункти підписано
+  var openedRoute = null;       // його ручні вузли видно й поза правкою
+
   /** Перемалювати маршрути. `routes` - уже відфільтровані до показаних. */
   function setRoutes(routes, style, opts) {
     var o = opts || {};
@@ -1655,6 +1662,8 @@
     if (style) routeStyle = style;
     if (o.editing !== undefined) editingRoute = o.editing;
     chosenPoint = o.chosen || null;
+    namedRoute = o.named || null;
+    openedRoute = o.open || null;
     renderRoutes();
   }
 
@@ -1894,15 +1903,15 @@
            увести дорогу своїм шляхом, клацають по лінії - з цього робиться
            звичайний вузол, який уже тягається. */
         if (p.road) return;
-        /* Поза правкою не показуються й ручні вузли: вони нічого не
-           позначають, а опорні точки з номерами - позначають. */
-        if (!editing && !isAnchor) return;
+        /* Поза правкою ручні вузли видно лише у відкритого маршруту: в
+           інших вони нічого не позначають. */
+        if (!editing && !isAnchor && openedRoute !== rt.id) return;
         var title = isAnchor ? (p.name || ('Пункт ' + anchorNo)) : 'Вузол';
         /* Назви пунктів на знімку: номер нічого не каже тому, хто читає
            маршрут через кімнату, а назва - каже. */
         var m = handleMarker(isAnchor ? 'anchor' : 'node', p.lat, p.lon,
                              isAnchor ? anchorNo : null, title,
-                             isAnchor && rt.labels, p === chosenPoint);
+                             isAnchor && (rt.labels || namedRoute === rt.id), p === chosenPoint);
         if (editing) {
           m.options.draggable = true;
           m.on('add', function () { if (m.dragging) m.dragging.enable(); });
@@ -2090,6 +2099,7 @@
        самими чужими назвами, і підказка там має бути так само елементом. */
     textTooltip: textTooltip,
     setPopupBuilder: setPopupBuilder, openCard: openCard, setCardHost: setCardHost, updateCard: updateCard,
+    center: function () { var c = map && map.getCenter(); return c ? { lat: c.lat, lon: c.lng } : null; },
     setHiddenLayers: setHiddenLayers, setOnlyRoute: setOnlyRoute,
     closePopup: closePopup, setOwnPointsHidden: setOwnPointsHidden, setProbe: setProbe, clearProbe: clearProbe,
     focusMatch: focusMatch, zoomForDistance: zoomForDistance, maxZoom: maxZoom,
