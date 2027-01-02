@@ -1325,12 +1325,12 @@
   function fetchPlaces() {
     if (placesJob) return placesJob;
     var at = placesEpoch;
-    var job = ui.routes.askOsm(EA.gazetteer.query(), 120000).then(function (json) {
-      var got = EA.gazetteer.pack(json);
+    var job = ui.routes.askOsm(EA.gazetteer.query(), 150000, true).then(function (text) {
+      var got = EA.gazetteer.pack(text);
       /* Відповідь після замка лягла б у базу відкритим текстом. */
       if (at !== placesEpoch) throw new Error('сесію замкнено');
-      var rec = { category: 'places', fileName: 'OpenStreetMap', packed: got.packed,
-                  pointCount: got.count, osmDate: got.date, importedAt: Date.now() };
+      var rec = { category: 'places', fileName: 'OpenStreetMap', packed: got.packed, full: true,
+                  pointCount: got.count, osmDate: new Date().toISOString().slice(0, 10), importedAt: Date.now() };
       if (osmPlaces && osmPlaces.id != null) rec.id = osmPlaces.id;
       osmPlaces = rec;
       if (!ownPlaces) usePlaces();
@@ -1348,7 +1348,14 @@
    */
   function ensurePlaces(force) {
     return readPlaces().then(function () {
-      if (EA.gazetteer.count()) return fillWaiting();
+      if (EA.gazetteer.count()) {
+        /* Перелік із набору, збереженого до 2.2.0, знає лише кілька районів. */
+        var partial = !ownPlaces && osmPlaces && !osmPlaces.full;
+        if (partial && netAllowed() && Date.now() - placesFailedAt >= 60000) {
+          return fetchPlaces().catch(function () {});
+        }
+        return fillWaiting();
+      }
       if (!force && (!netAllowed() || Date.now() - placesFailedAt < 60000)) return null;
       return fetchPlaces();
     }).then(function () { return EA.gazetteer.count(); });
@@ -1397,7 +1404,7 @@
   /** Довідник із набору даних: він заміняє поточний, як і решта набору. */
   function restorePlaces(g) {
     var meta = g.meta || {};
-    var list = g.entries.filter(function (e) {
+    var list = EA.bundle.places({ gazetteer: g }).filter(function (e) {
       return e && e.name && geo.isValidLatLon(e.lat, e.lon);
     }).map(function (e) {
       return { name: String(e.name), kind: String(e.kind || 'other'), lat: e.lat, lon: e.lon };
@@ -1407,15 +1414,17 @@
       if (!meta.bundled) return setOwnPlaces(list, { fileName: String(meta.fileName || 'довідник'), importedAt: Date.now() });
       var date = /^\d{4}-\d\d-\d\d$/.test(meta.date || '') ? meta.date : '';
       var job = null;
-      if (!osmPlaces || date > (osmPlaces.osmDate || '')) {
+      var full = meta.full === true;
+      if (!osmPlaces || (full && !osmPlaces.full) ||
+          (full === !!osmPlaces.full && date > (osmPlaces.osmDate || ''))) {
         var packed = EA.gazetteer.packEntries(list);
-        var rec = { category: 'places', fileName: 'OpenStreetMap', packed: packed,
+        var rec = { category: 'places', fileName: 'OpenStreetMap', packed: packed, full: full,
                     pointCount: packed.split(';').length, osmDate: date, importedAt: Date.now() };
         if (osmPlaces && osmPlaces.id != null) rec.id = osmPlaces.id;
         osmPlaces = rec;
         job = savePlaces(rec);
       }
-      return Promise.resolve(job).then(dropOwnPlaces).then(usePlaces);
+      return Promise.resolve(job).then(dropOwnPlaces).then(usePlaces).then(warmPlaces);
     });
   }
 
@@ -1860,8 +1869,7 @@
     /* Шари одного файла - одна порція даних, і лягають вони одним набором.
        Застосунок питав, чи вважати їх окремими наборами, і питав на кожному
        імпорті карти; відповідь при цьому завжди була та сама, бо шари
-       прийшли разом. Розбирач уміє їх розкласти (`parsers.splitByFolder`),
-       але інтерфейс цього більше не пропонує.
+       прийшли разом.
 
        Заміна теж не питає: вставлене посилання чи обраний файл - це вже
        розпорядження «працюй із цим», і діалог «замінити джерело?» стояв
@@ -2459,8 +2467,7 @@
       gazPane.appendChild(el('div', { class: 'poi-ed__new' }, [
         el('strong', { role: 'status', text: placesState() }),
         el('p', { class: 'hint', text: own ? 'Він замінив перелік з OpenStreetMap.'
-          : EA.gazetteer.REGIONS + '. Поза цими районами довідник мовчить: назву впишіть ' +
-            'самі або завантажте свій перелік.' })
+          : 'Уся Україна. За її межами довідник мовчить: назву впишіть самі або завантажте свій перелік.' })
       ]));
       var rad = el('input', { class: 'input input--num', type: 'number', min: 100, max: 50000,
                               step: 100, value: String(limit) });
@@ -3477,7 +3484,7 @@
     /* Набір, старіший за маршрути, поточних не чіпає. */
     jobs.push(ui.routes.replaceAll(EA.bundle.routes(data), EA.bundle.crossings(data)));
     return Promise.all(jobs).then(function () {
-      if (data.gazetteer && data.gazetteer.entries) {
+      if (EA.bundle.counts(data).gazetteer) {
         return restorePlaces(data.gazetteer);
       }
       return null;
@@ -3537,7 +3544,7 @@
     var rows = el('tbody');
     [['Мої точки', 'poi']].concat(CATS.map(function (cat) {
       return [C.CATEGORIES[cat].label, cat];
-    })).concat([['Довідник', 'gazetteer', !(data.gazetteer && data.gazetteer.entries)],
+    })).concat([['Довідник', 'gazetteer', !c.gazetteer],
                 ['Маршрути', 'routes', !EA.bundle.routes(data)],
                 ['Переправи', 'crossings', !EA.bundle.crossings(data)]]).forEach(function (r) {
       rows.appendChild(el('tr', {}, [
@@ -7163,7 +7170,7 @@
       uskZoneWidth: S.settings.uskZoneWidth
     });
     if (!coord) {
-      var place = EA.gazetteer.search(raw, 1)[0];
+      var place = EA.gazetteer.search(raw, 1, ui.map.center())[0];
       if (place) { goToPlace(place); return; }
     }
     if (!coord && !EA.gazetteer.count() && /^[^\d]{3,}$/.test(raw)) { waitForPlaces(raw); return; }
@@ -7273,13 +7280,15 @@
           }
         }).catch(function () {});
       }
-      found = document.activeElement !== inp || coordIsWhole(v) ? [] : EA.gazetteer.search(v, 20);
+      found = document.activeElement !== inp || coordIsWhole(v) ? [] : EA.gazetteer.search(v, 20, ui.map.center());
       ui.clear(pop);
       at = -1;
       if (!found.length) { close(); return; }
       found.forEach(function (e, i) {
+        var d = EA.roads.districtAt(e.lat, e.lon);
         var li = el('li', { class: 'memo__item', role: 'option', id: 'place-' + i, 'aria-selected': 'false' }, [
           el('span', {}, [el('span', { class: 'place__name', text: EA.gazetteer.label(e) }),
+            d ? el('span', { class: 'place__in', text: EA.roads.fullName(d) }) : null,
             el('span', { class: 'place__at', text:
               geo.formatAll(e.lat, e.lon, S.settings)[S.settings.displaySystem] || geo.formatDD(e.lat, e.lon) })])]);
         li.addEventListener('click', function () { goToPlace(e); });

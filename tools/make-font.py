@@ -10,8 +10,8 @@ shows and compressing with WOFF2 leaves the same typeface at a fraction of the
 size.
 
 What stays: Latin-1, the Cyrillic block with the Ukrainian letters, the
-typographic punctuation the interface uses, and the variable weight axis
-(200-1000) - the design asks for several weights from one file.
+typographic punctuation the interface uses, and the variable weight axis, cut
+to 400-800 - the weights the design asks for.
 
 What happens to a character outside the subset: the browser falls back to a
 system font for that one character. A name in an unexpected alphabet stays
@@ -54,6 +54,8 @@ UNICODES = ','.join([
 def main():
     try:
         from fontTools import subset
+        from fontTools.ttLib import TTFont
+        from fontTools.varLib import instancer
     except ImportError:
         sys.stderr.write('Потрібен fonttools: python -m pip install "fonttools[woff]"\n')
         return 1
@@ -72,6 +74,10 @@ def main():
         '--desubroutinize',
     ]
     subset.main(args)
+    font = TTFont(OUT)
+    font = instancer.instantiateVariableFont(font, {'wght': (400, 400, 800)})
+    font.flavor = 'woff2'
+    font.save(OUT)
 
     after = os.path.getsize(OUT)
     out = sys.stdout

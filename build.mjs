@@ -129,8 +129,8 @@ const inlineFonts = (css) => css.replace(/url\(\s*['"]?\.\/fonts\/([^)'"]+?)['"]
 });
 
 /* --- minification ----------------------------------------------------------
-   Comments and indentation only: no renaming, no joining of lines, no clever
-   rewrites. That keeps two properties the project needs. The two builders must
+   Comments, indentation and spaces next to punctuation: no renaming, no
+   joining of lines, no clever rewrites. That keeps two properties the project needs. The two builders must
    agree byte for byte, and a hand-written minifier is the only kind that can be
    mirrored exactly in Python; and a stack trace from the shipped file still
    points at the same line as the source.
@@ -214,6 +214,12 @@ function minifyJs(src) {
       continue;
     }
 
+    if (c === ' ') {
+      if (next !== ' ' && !(next && tightJs(out[out.length - 1], next))) out += c;
+      i++;
+      continue;
+    }
+
     out += c;
     if (!/\s/.test(c)) lastSignificant = c;
     i++;
@@ -221,6 +227,21 @@ function minifyJs(src) {
 
   return out.split('\n').map(function (l) { return l.trim(); })
             .filter(function (l) { return l.length; }).join('\n');
+}
+
+/* Чи можна прибрати пробіл між символами `a` і `b`. Плюс і мінус - лише коли
+   поруч не другий такий самий: `a + +b` без пробілу стає `a++b`. Скісної риски
+   тут немає: після неї стоять прапорці регулярного виразу. */
+const TIGHT = '{}()[];,:?=<>&|!*%';
+function tightJs(a, b) {
+  if (!a || a === '\n' || a === ' ') return true;
+  if (a === '-' && b === '>') return false;
+  if (TIGHT.includes(a) || TIGHT.includes(b)) return true;
+  return '+-'.includes(a) !== '+-'.includes(b);
+}
+/* У стилях пробіл перед двокрапкою значущий (`a :hover`), після неї - ні. */
+function tightCss(a, b) {
+  return !a || a === '\n' || a === ' ' || '{};,:'.includes(a) || '{};,'.includes(b);
 }
 
 /* Стилі простіші: рядків із лапками, що переносяться, тут немає, а data: URI
@@ -247,6 +268,12 @@ function minifyCss(src) {
       i = end < 0 ? n : end + 2;
       continue;
     }
+    if (c === ' ') {
+      const b = src[i + 1];
+      if (b !== ' ' && !(b && tightCss(out[out.length - 1], b))) out += c;
+      i++;
+      continue;
+    }
     out += c;
     i++;
   }
@@ -260,15 +287,18 @@ function minifyCss(src) {
    ones that break naive strippers; the build refuses to produce a file if any
    of them stops holding. */
 const MIN_CASES = [
-  ['var s = "a // b";', 'var s = "a // b";'],
-  ["var s = 'text /* not a comment */ here';", "var s = 'text /* not a comment */ here';"],
-  ['var u = "http://example.com/a";', 'var u = "http://example.com/a";'],
-  ['var re = /\\/\\*/;', 'var re = /\\/\\*/;'],
+  ['var s = "a // b";', 'var s="a // b";'],
+  ["var s = 'text /* not a comment */ here';", "var s='text /* not a comment */ here';"],
+  ['var u = "http://example.com/a";', 'var u="http://example.com/a";'],
+  ['var re = /\\/\\*/;', 'var re=/\\/\\*/;'],
   ['return /x/.test(s);', 'return /x/.test(s);'],
-  ['var half = (a + b) / 2; // хвіст', 'var half = (a + b) / 2;'],
+  ['var half = (a + b) / 2; // хвіст', 'var half=(a+b)/ 2;'],
   ['/* блок\n   на два рядки */\ncode();', 'code();'],
   ['  відступ();  ', 'відступ();'],
-  ['var cls = /[",;\\n]/.test(s);', 'var cls = /[",;\\n]/.test(s);']
+  ['var cls = /[",;\\n]/.test(s);', 'var cls=/[",;\\n]/.test(s);'],
+  ['x = a + +b - -c + d++ + e;', 'x=a+ +b- -c+d++ +e;'],
+  ['while (n-- > 0) { f(`a  b`); }', 'while(n-- >0){f(`a  b`);}'],
+  ['if (/x/g in o) return typeof y;', 'if(/x/g in o)return typeof y;']
 ];
 for (const [input, want] of MIN_CASES) {
   const got = minifyJs(input);
@@ -277,7 +307,8 @@ for (const [input, want] of MIN_CASES) {
                     ' -> ' + JSON.stringify(got) + ', очікувалось ' + JSON.stringify(want));
   }
 }
-if (minifyCss('.a { color: red; } /* нота */') !== '.a { color: red; }') {
+if (minifyCss('.a :hover > b, i { margin: 0 calc(1px + 2px); } /* нота */') !==
+    '.a :hover > b,i{margin:0 calc(1px + 2px);}') {
   throw new Error('мінімізатор стилів працює не так, як очікувалось');
 }
 

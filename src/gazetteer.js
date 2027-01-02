@@ -11,7 +11,7 @@
  *
  * Up to 2.1.1 the directory shipped inside the file. It is public geography,
  * the same for everyone, so now the browser fetches it once. The request is a
- * constant (`query`): it names the same regions every time and carries nothing
+ * constant (`query`): it asks for all of Ukraine every time and carries nothing
  * about the operator. Matching runs entirely on this device. The network call
  * itself stands in `ui-routes.js`, next to the roads; this file is pure.
  *
@@ -39,28 +39,25 @@
 
   var entries = [];   // [{name, kind, lat, lon}]
   var index = null;   // SpatialHash over `entries`
+  var folded = null;  // names folded for search, same order as `entries`
   var meta = null;    // { fileName, importedAt, count, bundled }
 
   /* ---- Перелік з OpenStreetMap ----------------------------------------- */
 
-  /* Області пошуку: 3600000000 + номер відношення OSM. Номери, а не назви:
-     «Покровський район» є і в Дніпропетровській області. */
-  var AREAS = [
-    [3600071254, 'Харківська область'],
-    [3611978037, 'Краматорський район, Донецька область'],
-    [3611984324, 'Покровський район, Донецька область']
-  ];
   var CREDIT = 'OpenStreetMap, ODbL';
-  var REGIONS = AREAS.map(function (a) { return a[1]; }).join(', ');
 
   /**
    * Текст запиту. Аргументів немає навмисно: запит завжди той самий, слово в
-   * слово, тож про те, де працює підрозділ, він не каже нічого.
+   * слово, і завжди про всю Україну, тож про те, де працює підрозділ, він не
+   * каже нічого, а змінений район роботи нового запиту не потребує.
+   *
+   * Таблиця замість JSON: з усіма тегами відповідь важила б у десять разів
+   * більше. Останнім рядком іде кількість записів. 60199 - Україна в OSM.
    */
   function query() {
-    return '[out:json][timeout:90];(' +
-      AREAS.map(function (a) { return 'area(' + a[0] + ');'; }).join('') + ')->.a;' +
-      'node(area.a)["place"~"^(city|town|village|hamlet)$"]["name"];out body qt;';
+    return '[out:csv("name:uk",name,place,::lat,::lon,::count;false;"|")][timeout:120];' +
+      'area(3600060199)->.a;node(area.a)["place"~"^(city|town|village|hamlet)$"]["name"];' +
+      'out body qt;out count;';
   }
 
   /* Рід стоїть однією літерою: 2 000 разів написане 'village' важить більше
@@ -95,28 +92,27 @@
     return out;
   }
 
-  /** Відповідь сервера -> { packed, count, date }. Це чужі дані: з них
-      беруться лише назва, рід і дві координати. */
-  function pack(json) {
-    /* Обірвана відповідь приходить із кодом 200 і полем `remark`: пів
-       переліку мовчки казали б «такого села немає». */
-    if (json && json.remark) throw new Error('сервер віддав неповну відповідь');
-    var packed = packEntries(((json && Array.isArray(json.elements)) ? json.elements : [])
-      .filter(function (e) { return e && e.type === 'node' && e.tags; })
-      .map(function (e) {
-        return { name: e.tags['name:uk'] || e.tags.name, kind: e.tags.place, lat: e.lat, lon: e.lon };
-      }));
+  /** Відповідь сервера -> { packed, count }. Це чужі дані: з них беруться
+      лише назва, рід і дві координати. */
+  function pack(text) {
+    var rows = String(text || '').trim().split(/\r?\n/);
+    var total = /^\|{5}(\d+)$/.exec(rows.pop());
+    /* Обірвана відповідь теж приходить із кодом 200: пів переліку мовчки
+       казали б «такого села немає». */
+    if (!total || +total[1] !== rows.length) throw new Error('сервер віддав неповну відповідь');
+    var packed = packEntries(rows.map(function (row) {
+      var f = row.split('|');
+      return f.length === 6 ? { name: f[0] || f[1], kind: f[2], lat: parseFloat(f[3]), lon: parseFloat(f[4]) } : null;
+    }));
     if (!packed) throw new Error('у відповіді немає жодного населеного пункту');
-    var ts = json.osm3s && json.osm3s.timestamp_osm_base;
-    return { packed: packed, count: packed.split(';').length,
-             date: /^\d{4}-\d\d-\d\d/.test(ts || '') ? String(ts).slice(0, 10) : '' };
+    return { packed: packed, count: packed.split(';').length };
   }
 
   /** Збережений перелік у роботу. Повертає кількість записів.
       Ключ `bundled` читають і старіші версії, тож у наборі даних він той самий. */
   function loadOsm(rec) {
     return load(unpack(rec && rec.packed), {
-      fileName: 'довідник з OpenStreetMap', regions: REGIONS, credit: CREDIT,
+      fileName: 'довідник з OpenStreetMap', credit: CREDIT, full: !!(rec && rec.full),
       date: (rec && rec.osmDate) || '', importedAt: (rec && rec.importedAt) || null, bundled: true
     });
   }
@@ -129,14 +125,19 @@
       return e && e.name && geo.isValidLatLon(e.lat, e.lon);
     });
     meta = info || null;
-    index = null;
+    index = folded = null;
     return entries.length;
   }
-  function clear() { entries = []; index = null; meta = null; }
+  function clear() { entries = []; index = folded = null; meta = null; }
   /* A copy, not the array itself: the bundle writes this out, and a caller
      that could edit it in place would edit the live index behind our back. */
   function snapshot() {
     return entries.length ? { entries: entries.slice(), meta: meta } : null;
+  }
+  /** Те, що йде в набір даних. Перелік з OpenStreetMap - стисло: тридцять
+      тисяч окремих записів важили б більше за всі точки. */
+  function forBundle() {
+    return isOsm() && entries.length ? { packed: packEntries(entries), meta: meta } : snapshot();
   }
   function count() { return entries.length; }
   function info() { return meta; }
@@ -173,19 +174,24 @@
 
   /**
    * Пошук за назвою, щонайменше за трьома символами. Спершу точний збіг, далі
-   * ті, що так починаються, далі ті, де так починається одне зі слів.
+   * ті, що так починаються, далі ті, де так починається одне зі слів. Іванівок
+   * в Україні десятки, тож серед рівних першою йде найближча до `near`.
    */
-  function search(text, limit) {
+  function search(text, limit, near) {
     var q = fold(text), out = [];
     if (q.length < 3) return out;
+    folded = folded || entries.map(function (e) { return fold(e.name); });
     for (var i = 0; i < entries.length; i++) {
-      var n = fold(entries[i].name), at = n.indexOf(q);
+      var n = folded[i], at = n.indexOf(q);
       while (at > 0 && !/[\s-]/.test(n.charAt(at - 1))) at = n.indexOf(q, at + 1);
       if (at < 0) continue;
-      out.push({ e: entries[i], n: n, r: n === q ? 0 : at === 0 ? 1 : 2 });
+      out.push({ e: entries[i], n: n, r: n === q ? 0 : at === 0 ? 1 : 2,
+                 d: near ? geo.haversine(near.lat, near.lon, entries[i].lat, entries[i].lon) : 0 });
     }
     out.sort(function (a, b) {
-      return a.r - b.r || (KIND_RANK[a.e.kind] - KIND_RANK[b.e.kind]) || a.n.localeCompare(b.n, 'uk');
+      /* Місто - перед рештою, а далеке селище не важливіше за сусіднє село. */
+      return a.r - b.r || ((b.e.kind === 'city') - (a.e.kind === 'city')) || a.d - b.d ||
+             (KIND_RANK[a.e.kind] - KIND_RANK[b.e.kind]) || a.n.localeCompare(b.n, 'uk');
     });
     return out.slice(0, limit || 20).map(function (x) { return x.e; });
   }
@@ -265,7 +271,7 @@
   EA.gazetteer = {
     load: load, clear: clear, count: count, info: info, snapshot: snapshot,
     query: query, pack: pack, packEntries: packEntries, unpack: unpack,
-    loadOsm: loadOsm, isOsm: isOsm, REGIONS: REGIONS, CREDIT: CREDIT,
+    loadOsm: loadOsm, isOsm: isOsm, forBundle: forBundle, CREDIT: CREDIT,
     resolve: resolve, label: label, labelOf: labelOf,
     placeOnly: placeOnly, search: search, fold: fold,
     fromPoints: fromPoints, coverage: coverage,

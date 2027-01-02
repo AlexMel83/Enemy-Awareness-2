@@ -209,7 +209,7 @@
    * одна. Текст складають лише `roads.query(номер)` і `gazetteer.query()`, і
    * координати не може бути в жодному.
    */
-  function askOsm(text, limit) {
+  function askOsm(text, limit, plain) {
     var stop = new AbortController();
     var timer = setTimeout(function () { stop.abort(); }, limit);
     function end() { clearTimeout(timer); }
@@ -234,6 +234,7 @@
       throw err;
     }).then(function (text) {
       if (text.length > C.FILE_SIZE.max) throw new Error('відповідь завелика');
+      if (plain) return text;
       try { return JSON.parse(text); }
       catch (e) { throw new Error('сервер OpenStreetMap відповів не даними'); }
     });
@@ -282,9 +283,7 @@
     var ids = RD.districtsFor(points).map(function (d) { return d.id; });
     if (!ids.length) {
       var none = new Error('для цієї місцевості доріг немає');
-      none.outside = RD.districts().map(function (d) {
-        return d.name.replace(/ район$/, '');
-      }).join(', ');
+      none.outside = true;
       return Promise.reject(none);
     }
     return readPacks().then(function () {
@@ -408,7 +407,13 @@
   function layRoute(rt, opts) {
     var o = opts || {};
     var pts = roadPoints(rt);
-    if (!pts.length) return Promise.resolve({ legs: 0, failed: 0, stuck: [] });
+    if (!pts.length) {
+      /* Перший пункт уже каже, де працюватимуть: доки ставлять другий,
+         дороги встигають завантажитися. */
+      var one = R.anchors(rt);
+      if (one.length === 1 && netAllowed()) graphFor(one).catch(function () {});
+      return Promise.resolve({ legs: 0, failed: 0, stuck: [] });
+    }
     return graphFor(pts, o.force).then(function (got) {
       /* Поки район вантажився, маршрут могли видалити або перевести на
          ведення вручну: дорога поверх ручної лінії скасувала б рішення,
@@ -540,11 +545,12 @@
     /* В «Обстановці» видно лише те, що перевіряється: решта маршрутів і
        переправи - робота режиму «Маршрути». */
     var all = inMode();
-    ui.map.setRoutes(list().filter(function (rt) {
+    var only = soloRoute();
+    ui.map.setRoutes(only ? [only] : list().filter(function (rt) {
       return all || (rt.check !== false && settings().routeCheck !== false);
     }), settings().routeStyle, { editing: editing, chosen: shownPoint || movingPoint,
-                                 named: all && solo ? openId : null });
-    ui.map.setCrossings(all ? crossings() : [], settings().routeStyle, crossView());
+                                 named: only && only.id, open: all ? openId : null });
+    ui.map.setCrossings(only && !crossMode ? crossingsOf(only) : all ? crossings() : [], settings().routeStyle, crossView());
     dimMap();
     filterThreats();
     EA.bus.emit('routes-drawn', {});
@@ -552,8 +558,8 @@
 
   /** Що мапа має знати про переправи, крім них самих. */
   function crossView() {
-    var rt = opened(), loud = {}, old = [];
-    list().forEach(function (r) {
+    var rt = opened(), loud = {}, old = [], only = soloRoute();
+    (only ? [only] : list()).forEach(function (r) {
       R.detours(r).forEach(function (d) {
         if (!d.ids.some(function (id) { return crossById(id); })) return;
         if (oldRoads[d.key]) old.push(oldRoads[d.key]);
@@ -569,7 +575,17 @@
     var on = {}, mine = rt ? knownOf(rt).map(function (k) { return k.c; }) : [];
     mine.forEach(function (c) { on[c.id] = true; });
     return { moving: movingCross, selected: shownCross || shownKnown, loud: loud, old: old, onRoute: on,
-             known: !inMode() ? [] : rt && stage === 'check' && app().narrow() ? mine : knownList() };
+             known: !inMode() ? [] : (only && !crossMode) || (rt && stage === 'check' && app().narrow())
+               ? mine.concat(knownList().filter(function (c) { return c.id === shownKnown && !on[c.id]; }))
+               : knownList() };
+  }
+
+  /** Переправи маршруту: на ньому, обійдені ним і та, з якою зараз працюють. */
+  function crossingsOf(rt) {
+    var l = linksOf(rt), near = l.through.concat(l.past);
+    return crossings().filter(function (cr) {
+      return near.indexOf(cr) >= 0 || cr.id === shownCross || cr.id === movingCross;
+    });
   }
 
   /* Котрі переправи маршрут проходить і котрі обходить. Рахується по всій
@@ -757,6 +773,7 @@
 
   function startEdit(id) {
     modesOff();
+    if (openId !== id) showRest = !ready(byId(id));
     editing = openId = id;
     stage = 'build';
     ui.map.closePopup();
@@ -853,41 +870,45 @@
     });
   }
 
-  /* Вигляд «Лише цей маршрут»: назви пунктів підписано, а з ворожого на мапі
-     стоїть лише те, що загрожує цьому маршруту. Сховане й далі перевіряється.
-     Це погляд, а не налаштування: у базу він не пишеться. */
-  var solo = false;
+  /* Відкритий маршрут стоїть на мапі сам: зі своїми пунктами, вузлами,
+     переправами й загрозами. Решту - інші загрози, точки інтересу й маршрути -
+     вмикає кнопка «Загрози». Сховане й далі перевіряється. Це погляд, а не
+     налаштування: у базу він не пишеться, і кожен відкритий маршрут починає
+     з нього. Новий маршрут починає з повної мапи: його ще нема з чого вести. */
+  var showRest = false;
 
-  /** Чи відомо, котрі загрози його: без цього ховати нічого не можна -
-      порожня мапа читалася б як безпечна. */
-  function soloKnown(rt) {
-    return rt.check !== false && settings().routeCheck !== false && !!hitsOf(rt);
-  }
-  function soloBtn(iconOnly) {
-    var label = 'Лише цей маршрут';
-    var why = solo ? 'Показати всі загрози на мапі'
-      : 'Підписати пункти й сховати загрози, які не стосуються цього маршруту';
+  /** Маршрут, який зараз стоїть на мапі сам, або null. */
+  function soloRoute() { return inMode() && !showRest ? opened() : null; }
+
+  /** Джерела ворога є, а котрі загрози його - невідомо. Ховати їх тоді не
+      можна: порожня мапа читалася б як безпечна. */
+  function threatsUnsure(rt) { return !!app().loadedCats().length && !hitsOf(rt); }
+
+  function restBtn(iconOnly) {
     var b = el('button', { class: 'btn ' + (iconOnly ? 'btn--icon btn--bare' : 'btn--sm') + ' rt-solo',
-      type: 'button', 'data-key': 'solo', title: why, 'aria-pressed': String(solo) }, [
-      el('span', { html: ui.icon('route') }), iconOnly ? null : el('span', { text: label })]);
-    if (iconOnly) b.setAttribute('aria-label', label);
+      type: 'button', 'data-key': 'solo', 'aria-pressed': String(showRest),
+      title: showRest ? 'Лишити на мапі тільки цей маршрут і його загрози'
+                      : 'Показати решту загроз, точки інтересу й інші маршрути' }, [
+      el('span', { html: ui.icon(showRest ? 'eye' : 'eye-off') }),
+      iconOnly ? null : el('span', { text: 'Загрози' })]);
+    if (iconOnly) b.setAttribute('aria-label', 'Загрози');
     b.addEventListener('click', function () {
-      solo = !solo;
+      showRest = !showRest;
       render();
       draw();
     });
     return b;
   }
   /** Що саме зараз сховано. Мовчазний фільтр загроз забувають вимкнути. */
-  function soloNote(rt) {
-    if (!solo) return null;
-    return soloKnown(rt)
-      ? el('p', { class: 'rt-solo-note', text: 'На мапі лише загрози цього маршруту. Решту сховано, але вона перевіряється.' })
-      : warnLine('Загрози не сховано: цей маршрут зараз не перевіряється, тож невідомо, які з них його.');
+  function restNote(rt) {
+    if (showRest) return null;
+    return threatsUnsure(rt)
+      ? warnLine('Загрози не сховано: цей маршрут зараз не перевіряється, тож невідомо, які з них його.')
+      : el('p', { class: 'rt-solo-note', text: 'На мапі лише цей маршрут і його загрози. Решту сховано, але вона перевіряється.' });
   }
   function filterThreats() {
-    var rt = inMode() && solo ? opened() : null;
-    ui.map.setOnlyRoute(rt && soloKnown(rt) ? rt.id : null);
+    var rt = soloRoute();
+    ui.map.setOnlyRoute(rt && rt.id, rt && threatsUnsure(rt));
   }
 
   /** «Готово»: побудову закінчено. */
@@ -947,7 +968,7 @@
       text = 'Клік по мапі ставить пункт, клік по лінії вигинає її, перетягування пересуває.';
       /* Кнопки стоять у панелі, поруч із пунктами. Згорнута панель їх не
          показує, і тоді вони тут: режим без виходу лишати не можна. */
-      if (app().leftFolded()) acts = buildTools(rt).concat(soloBtn(true), doneBtn(rt));
+      if (app().leftFolded()) acts = buildTools(rt).concat(restBtn(true), doneBtn(rt));
     } else if (crossMode) {
       title = 'Нова переправа.';
       text = 'Виберіть стан і клікніть по мапі, де вона стоїть.';
@@ -2083,6 +2104,7 @@
     R.upgradeFileLine(rt);
     modesOff();
     openId = id;
+    showRest = !ready(rt);
     curHit = null;
     renaming = false;
     ui.map.closePopup();
@@ -2263,6 +2285,7 @@
       settings().routes = list().concat([rt]);
       save('routes', list());
       openId = rt.id;
+      showRest = true;
       stage = 'build';
       startEdit(rt.id);
     });
@@ -2785,11 +2808,11 @@
     bar.appendChild(back);
     bar.appendChild(renaming ? renameField(rt)
       : barTitle(R.routeName(rt), phoneLength(rt)));
-    if (R.anchors(rt).length) bar.appendChild(soloBtn(true));
+    if (R.anchors(rt).length) bar.appendChild(restBtn(true));
     bar.appendChild(dotsBtn('Дії з маршрутом', 'route-menu', function () { return routeMenu(rt); }));
     if (canFull()) bar.appendChild(fullBtn());
     box.appendChild(stepsBar(rt));
-    var note = R.anchors(rt).length && soloNote(rt);
+    var note = R.anchors(rt).length && restNote(rt);
     if (note) box.appendChild(el('div', { class: 'rt-solo-row' }, [note]));
     if (stage === 'check') phoneCheck(box, foot, rt);
     else if (stage === 'build') phoneBuild(box, foot, rt);
@@ -2817,7 +2840,7 @@
     ]));
     if (ready(rt)) box.appendChild(el('p', { class: 'rt-length', text: 'Довжина: ' + lengthWords(rt) }));
     if (R.anchors(rt).length) {
-      box.appendChild(el('div', { class: 'rt-solo-row' }, [soloBtn(false), soloNote(rt)]));
+      box.appendChild(el('div', { class: 'rt-solo-row' }, [restBtn(false), restNote(rt)]));
     }
 
     box.appendChild(stepsBar(rt));
@@ -2957,19 +2980,22 @@
    * видно на мапі.
    */
   function roadBlock(rt) {
-    if (!ready(rt)) return null;
     var st = layState[rt.id] || {}, res = st.result || {};
-    var o = null;
+    var o = null, loading = Object.keys(fetching).length > 0;
+    if (!ready(rt) && (!loading || !R.anchors(rt).length)) return null;
     var manual = function (label) {
       return btn(label || 'Вести вручну', 'btn--block', function () { setManual(rt, true); });
     };
     var again = function (label) {
       return btn(label, 'btn--block', function () { relay(rt, { force: true }); });
     };
-    if (isManual(rt)) {
+    if (!ready(rt)) {
+      o = { busy: true, title: 'Завантажую дороги району',
+            text: 'Ставте наступний пункт, не чекаючи: лінія ляже на дороги сама.', acts: [] };
+    } else if (isManual(rt)) {
       o = { text: 'Маршрут ведеться вручну, дороги його не перекладають.',
             acts: [btn('Прокласти по дорогах', 'btn--block', function () { setManual(rt, false); })] };
-    } else if (st.busy && Object.keys(fetching).length) {
+    } else if (st.busy && loading) {
       o = { busy: true, title: 'Завантажую дороги району',
             text: 'Це один раз на район, до кількох хвилин. Назовні йде лише номер ' +
                   'району. Коли дороги будуть, лінія ляже на них сама.', acts: [manual()] };
@@ -2979,7 +3005,7 @@
                   'піде лише номер району.', acts: [again('Завантажити дороги'), manual()] };
     } else if (st.outside) {
       o = { warn: true, title: 'Для цієї місцевості доріг немає',
-            text: 'Є такі райони: ' + st.outside + '. Маршрут можна вести вручну.', acts: [manual()] };
+            text: 'Дороги є лише в межах України. Маршрут можна вести вручну.', acts: [manual()] };
     } else if (st.error) {
       o = { warn: true,
             title: st.offline ? 'Дороги не завантажено: немає звʼязку' : 'Дороги не завантажено',
@@ -3414,7 +3440,7 @@
   /** Після перерахунку збігів. Набирання назви це не обриває: `render()`
       повертає фокус і каретку. */
   function refreshHits() {
-    if (inMode() && (!openId || stage === 'check' || solo)) render();
+    if (inMode() && (!openId || stage === 'check' || soloRoute())) render();
     dimMap();
     filterThreats();
   }
@@ -3425,12 +3451,25 @@
    */
   function roadsSection() {
     var box = el('div', { class: 'stack' });
+    function load(d) {
+      var job = fetchDistrict(d.id);
+      paint();
+      job.then(paint, function (err) {
+        paint();
+        ui.toast.simple('err', 'Дороги не завантажено', d.name + ': ' + err.message + '.');
+      });
+    }
     function paint() {
       ui.clear(box);
+      var held = [], rest = [];
       RD.districts().forEach(function (d) {
+        (packs[d.id] || fetching[d.id] ? held : rest).push(d);
+      });
+      if (!held.length) box.appendChild(el('p', { class: 'hint', text: 'Ще нічого не завантажено.' }));
+      held.forEach(function (d) {
         var rec = packs[d.id], busy = !!fetching[d.id];
         var row = el('div', { class: 'road-row' }, [
-          el('span', { class: 'road-row__name', text: d.name }),
+          el('span', { class: 'road-row__name', text: RD.fullName(d) }),
           el('span', { class: 'road-row__state', text: busy ? 'завантажую…'
             : rec ? (rec.osmDate ? 'дані на ' + rec.osmDate : 'дату не вказано') + ', ' +
                     ui.fmtBytes(rec.pack.length) + ', ' + (!Array.isArray(rec.cross) ? 'без мостів: оновіть'
@@ -3438,12 +3477,7 @@
             : 'не завантажено' })
         ]);
         var get = btn(rec ? 'Оновити' : 'Завантажити', '', function () {
-          var job = fetchDistrict(d.id);
-          paint();
-          job.then(paint, function (err) {
-            paint();
-            ui.toast.simple('err', 'Дороги не завантажено', d.name + ': ' + err.message + '.');
-          });
+          load(d);
         });
         get.disabled = busy;
         get.classList.add('btn--sm');
@@ -3466,6 +3500,18 @@
         }
         box.appendChild(row);
       });
+      /* Районів 138: перелік усіх сховав би ті, що вже є. */
+      var sel = el('select', { class: 'select', 'aria-label': 'Район для завантаження' },
+        [el('option', { value: '', text: 'Виберіть район' })]), group = null;
+      rest.forEach(function (d) {
+        var name = d.region || 'Міста';
+        if (!group || group.label !== name) sel.appendChild(group = el('optgroup', { label: name }));
+        group.appendChild(el('option', { value: d.id, text: d.name }));
+      });
+      var add = btn('Завантажити', '', function () {
+        if (sel.value) load(RD.byId(+sel.value)); else sel.focus();
+      });
+      box.appendChild(el('div', { class: 'road-add' }, [sel, add]));
     }
     paint();
     readPacks().then(paint, function () {});

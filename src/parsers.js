@@ -766,37 +766,6 @@
   }
   function pad2(v) { return String(v).length < 2 ? '0' + v : String(v); }
 
-  /**
-   * One map, several uploads.
-   *
-   * A map built by a unit carries a folder per export - five dated layers of
-   * mined ground, say - and reading it as one set throws away the only thing
-   * that tells them apart. Each top-level folder becomes a group of its own,
-   * newest first when every folder names its time; a nested folder belongs to
-   * the one above it, because "Шар / Підшар" is one layer, not two.
-   *
-   * Points outside any folder come back separately: they are not a layer, and
-   * guessing which one they belong to would invent a fact.
-   */
-  function splitByFolder(points) {
-    var byFolder = new Map(), loose = [];
-    (points || []).forEach(function (pt) {
-      var folder = pt.extra && pt.extra['Тека'];
-      if (!folder) { loose.push(pt); return; }
-      var top = String(folder).split(' / ')[0];
-      if (!byFolder.has(top)) byFolder.set(top, []);
-      byFolder.get(top).push(pt);
-    });
-    var out = [];
-    byFolder.forEach(function (pts, name) {
-      out.push({ name: name, points: pts, time: timeFromName(name) });
-    });
-    if (out.length && out.every(function (f) { return !!f.time; })) {
-      out.sort(function (a, b) { return a.time < b.time ? 1 : a.time > b.time ? -1 : 0; });
-    }
-    return { folders: out, loose: loose };
-  }
-
   function parseTextList(text, opts) {
     var o = opts || {};
     var lines = String(text == null ? '' : text).split(/\r?\n/);
@@ -908,7 +877,7 @@
 
   EA.parsers = {
     geomFrom: geomFrom, geomAnchor: geomAnchor, autoName: autoName,
-    timeFromName: timeFromName, splitByFolder: splitByFolder,
+    timeFromName: timeFromName,
     normaliseText: normaliseText,
     detectDelimiter: detectDelimiter,
     tokenise: tokenise,
